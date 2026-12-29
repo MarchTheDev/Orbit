@@ -336,6 +336,11 @@ impl Sessions {
 /// The program itself is always included, even when that walk cannot read the
 /// folder: a Wine `.exe` is still the name the running process carries.
 fn watch_names(target: &LaunchTarget, dirs: &[std::path::PathBuf]) -> Vec<String> {
+    // A ROM's folder holds other games, not programs, and an emulator can sit in
+    // a folder with half the system. The emulator itself is all there is to watch.
+    if matches!(target, LaunchTarget::Rom { .. }) {
+        return Vec::new();
+    }
     let mut names = program_names(dirs);
     if let Some(name) = target
         .primary_path()

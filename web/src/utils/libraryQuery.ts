@@ -31,6 +31,7 @@ export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
 export const START_LABELS: Record<Exclude<LibraryQuery['start'], 'any'>, string> = {
   steam: 'Steam',
   lutris: 'Lutris',
+  rom: 'ROMs',
   local: 'This PC',
   tracked: 'Timed by hand',
 };
@@ -75,7 +76,7 @@ function hasGenre(game: Game, genre: string): boolean {
 /** What starts this game. */
 export function startOf(game: Game): Exclude<LibraryQuery['start'], 'any'> {
   if (isSteamGame(game)) return 'steam';
-  if (game.launch.kind === 'lutris') return 'lutris';
+  if (game.launch.kind === 'lutris' || game.launch.kind === 'rom') return game.launch.kind;
   return game.launch.kind === 'none' ? 'tracked' : 'local';
 }
 

@@ -91,6 +91,14 @@ pub enum LaunchTarget {
         #[serde(default)]
         prefix: Option<String>,
     },
+    /// A ROM, opened with whatever emulator its system uses.
+    Rom {
+        system: String,
+        path: PathBuf,
+        /// Filled in just before starting. See `roms::with_emulator`.
+        #[serde(skip)]
+        emulator: Option<crate::roms::Emulator>,
+    },
 }
 
 /// One line of a game's own environment.
@@ -198,6 +206,7 @@ impl LaunchTarget {
                     "Lutris".to_string()
                 }
             }
+            LaunchTarget::Rom { path, .. } => file_name(path),
         }
     }
 
@@ -214,6 +223,7 @@ impl LaunchTarget {
             LaunchTarget::Steam { .. } => None,
             LaunchTarget::Wine { path, .. } => Some(path),
             LaunchTarget::Lutris { exe, .. } => exe.as_deref().map(Path::new),
+            LaunchTarget::Rom { path, .. } => Some(path),
         }
     }
 }
@@ -302,6 +312,20 @@ pub fn spawn(target: &LaunchTarget) -> Result<Option<Child>, String> {
             }
             hand_to_lutris(slug, *game_id)?;
             Ok(None)
+        }
+        LaunchTarget::Rom { path, emulator, .. } => {
+            let emulator = emulator.as_ref().ok_or("Choose an emulator for this system on the ROMs page first.")?;
+            for needed in [&emulator.program, path] {
+                if !needed.exists() {
+                    return Err(format!("{} is not there any more.", needed.display()));
+                }
+            }
+            let mut cmd = command_for_path(&emulator.program);
+            cmd.args(crate::roms::arguments(&emulator.args, path));
+            if let Some(dir) = emulator.program.parent() {
+                cmd.current_dir(dir);
+            }
+            quiet(&mut cmd).map(Some).map_err(|e| format!("Could not start {}: {e}", emulator.program.display()))
         }
     }
 }

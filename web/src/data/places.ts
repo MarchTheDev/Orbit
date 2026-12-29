@@ -17,6 +17,7 @@ export const PLACE_GROUPS: PlaceGroup[] = [
     places: [
       { page: 'home', label: 'Home' },
       { page: 'library', label: 'Library' },
+      { page: 'roms', label: 'ROMs' },
     ],
   },
   {

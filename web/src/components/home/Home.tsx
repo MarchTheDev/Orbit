@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react';
+import { useRoms } from '../../services/romLibrary';
 import type { Game, Page } from '../../types';
 import { fmtDate, fmtMinutes } from '../../utils/format';
 import { inLibraryShelf } from '../../utils/library';
 import { storyProgress } from '../../utils/libraryQuery';
 import type { UpcomingBacklogEntry } from '../../utils/releaseCalendar';
 import { releaseCountdown } from '../../utils/releaseCalendar';
+import { romShelves } from '../../utils/roms';
+import { SystemCards } from '../roms/SystemCards';
 import { GameTile } from '../ui/GameTile';
 import { ContinuePanel } from './ContinuePanel';
 import { TimeDial } from './TimeDial';
@@ -23,6 +26,7 @@ export function Home({
   onOpen,
   onNavigate,
   onAdd,
+  onSystem,
 }: {
   games: Game[];
   upcoming: UpcomingBacklogEntry[];
@@ -33,7 +37,10 @@ export function Home({
   onOpen: (id: string) => void;
   onNavigate: (page: Page) => void;
   onAdd: () => void;
+  /** Open the ROMs of one console. */
+  onSystem: (system: string) => void;
 }) {
+  const roms = useRoms();
   const shelf = games.filter((game) => inLibraryShelf(game) && !game.hidden);
   if (shelf.length === 0) {
     return (
@@ -78,6 +85,15 @@ export function Home({
         <Lane title="Coming out" more="Releases" onMore={() => onNavigate('releases')}>
           {upcoming.slice(0, ROW).map(({ game, release }) => <GameTile key={game.id} game={game} line={releaseCountdown(release)} onOpen={onOpen} />)}
         </Lane>
+        {roms.files.length > 0 && (
+          <section className="orbit-section">
+            <div className="orbit-section-head">
+              <h2>ROM shelves</h2>
+              <button type="button" className="orbit-btn-plain" onClick={() => onNavigate('roms')}>ROMs</button>
+            </div>
+            <SystemCards shelves={romShelves(roms).slice(0, ROW)} onChoose={onSystem} />
+          </section>
+        )}
         <Lane title="New on the shelf">
           {added.map((game) => <GameTile key={game.id} game={game} line={`Added ${fmtDate(game.addedAt)}`} onOpen={onOpen} />)}
         </Lane>

@@ -1,0 +1,27 @@
+/* ROMs: a card for each system, then its games. */
+.orbit-systems { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 12px; }
+.orbit-systems button { position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 144px; padding: 16px; overflow: hidden; border: 0; border-radius: 10px; background: hsl(var(--hue) 36% 26%); color: #f6f4f1; text-align: left; cursor: pointer; }
+.orbit-systems button:hover { background: hsl(var(--hue) 36% 31%); }
+.orbit-systems button[aria-pressed='true'] { outline: 2px solid var(--c-text); outline-offset: 2px; }
+.orbit-systems svg { position: absolute; top: -8px; right: -12px; width: 116px; height: 116px; fill: none; stroke: rgb(246 244 241 / .38); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.orbit-systems b { position: relative; font: 700 24px/24px var(--font-title); }
+.orbit-systems span { position: relative; margin-top: 4px; color: rgb(246 244 241 / .78); font-size: 14px; line-height: 20px; }
+.orbit-rom-tools { display: flex; align-items: center; gap: 8px; }
+.orbit-romgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 24px 18px; }
+.orbit-romgrid > div { min-width: 0; content-visibility: auto; contain-intrinsic-size: auto 260px; }
+.orbit-romgrid .orbit-gametile { width: 100%; }
+.orbit-rom-open { padding: 0; border: 0; background: none; color: var(--c-muted); font-size: 13px; line-height: 20px; cursor: pointer; }
+.orbit-rom-open:hover { color: var(--c-text); text-decoration: underline; text-underline-offset: 3px; }
+.orbit-systems + .orbit-section { margin-top: 40px; }
+.orbit-section + .orbit-drive { margin-top: 56px; }
+.orbit-emulator { display: grid; gap: 20px; }
+.orbit-emulator .orbit-choice { display: grid; gap: 2px; padding-block: 10px; }
+.orbit-emulator .orbit-choice[aria-checked='true'] { border-color: transparent; background: var(--raise-strong); }
+.orbit-emulator small { overflow: hidden; color: var(--c-muted); font-size: 13px; line-height: 20px; text-overflow: ellipsis; }
+.orbit-emulator [role='radiogroup'] { display: grid; gap: 4px; }
+.orbit-emulator-program { display: flex; gap: 8px; }
+.orbit-emulator-program input { flex: 1; min-width: 0; }
+@media (max-width: 760px) {
+  .orbit-systems { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .orbit-rom-tools { flex-wrap: wrap; }
+}

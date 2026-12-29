@@ -35,7 +35,7 @@ export interface LibraryQuery {
   genre: string | null;
   /** Only games that have been played, only ones that have not, or either. */
   played: boolean | null;
-  start: 'any' | 'steam' | 'lutris' | 'local' | 'tracked';
+  start: 'any' | 'steam' | 'lutris' | 'rom' | 'local' | 'tracked';
   /** How long the main story is. */
   length: 'any' | 'short' | 'medium' | 'long' | 'unknown';
   /** The player's own rating. */
@@ -245,7 +245,9 @@ export type LaunchTarget =
       gameId: number | null;
       exe: string | null;
       prefix: string | null;
-    };
+    }
+  /** Opened with the emulator its system uses on the ROMs page. */
+  | { kind: 'rom'; system: string; path: string };
 
 /** One Proton build on this machine. */
 export interface ProtonBuild {
@@ -400,7 +402,7 @@ export type CoverCorners = 'square' | 'soft' | 'round';
 
 /** The top-level screens; Settings is reached from the menu. */
 export type Page =
-  | 'home' | 'library'
+  | 'home' | 'library' | 'roms'
   | 'backlog' | 'releases' | 'logs' | 'sessions' | 'statistics' | 'album'
   | 'storage' | 'saves' | 'launchers'
   | 'settings';

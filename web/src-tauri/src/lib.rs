@@ -32,6 +32,7 @@ mod process;
 mod proton;
 mod proton_db;
 mod reshade;
+mod roms;
 mod saves;
 mod session;
 mod sgdb;
@@ -476,6 +477,7 @@ fn launch_info(launch: serde_json::Value) -> LaunchInfo {
             LaunchTarget::Steam { .. } => "steam",
             LaunchTarget::Wine { .. } => "wine",
             LaunchTarget::Lutris { .. } => "lutris",
+            LaunchTarget::Rom { .. } => "rom",
         }
         .to_string(),
         label: target.label(),
@@ -709,7 +711,7 @@ fn start_session(
         .db
         .game(&game_id)?
         .ok_or_else(|| "That game is not in the library.".to_string())?;
-    let target = LaunchTarget::parse(Some(&game.launch.to_string()));
+    let target = roms::with_emulator(LaunchTarget::parse(Some(&game.launch.to_string())), &orbit.store);
     let started = orbit.runner.start(
         &game.id,
         category.as_deref().unwrap_or("Main story"),
@@ -773,7 +775,10 @@ fn start_game_alternative(orbit: State<'_, Orbit>, game_id: String, index: usize
         }
     }
 
-    let target = LaunchTarget::parse(Some(&launch_json.to_string()));
+    let mut target = roms::with_emulator(LaunchTarget::parse(Some(&launch_json.to_string())), &orbit.store);
+    if let (LaunchTarget::Rom { emulator: Some(emulator), .. }, Some(extra)) = (&mut target, extra) {
+        emulator.args = format!("{extra} {}", emulator.args);
+    }
     let started = orbit.runner.start(&game.id, "Main story", &target)?;
     overlay::game_started(&game.title);
 
@@ -1458,6 +1463,33 @@ async fn compress_game(
     })
     .await
     .map_err(|e| format!("The compression could not be started: {e}"))?
+}
+
+/// The ROM folders, emulators and files, as the page last saved them.
+#[tauri::command]
+fn roms_load(orbit: State<'_, Orbit>) -> Option<serde_json::Value> {
+    orbit.store.load_roms()
+}
+
+#[tauri::command]
+async fn roms_save(orbit: State<'_, Orbit>, roms: serde_json::Value) -> Result<(), String> {
+    orbit.store.save_roms(&roms)
+}
+
+/// Look through the ROM folders. Only ever asked for by a button.
+#[tauri::command]
+async fn roms_scan(folders: Vec<String>, extensions: Vec<String>) -> Result<roms::Scan, String> {
+    tokio::task::spawn_blocking(move || roms::scan(&folders, &extensions))
+        .await
+        .map_err(|e| format!("The folders could not be read: {e}"))
+}
+
+/// Which of these emulators are installed where emulators usually are.
+#[tauri::command]
+async fn roms_emulators(names: Vec<String>) -> Result<roms::Installed, String> {
+    tokio::task::spawn_blocking(move || roms::installed(&names))
+        .await
+        .map_err(|e| format!("The emulators could not be looked for: {e}"))
 }
 
 /// Stop after the files being packed right now. What is packed stays packed.
@@ -3173,6 +3205,10 @@ pub fn run() {
             scan_folder,
             move_game,
             compress_game,
+            roms_load,
+            roms_save,
+            roms_scan,
+            roms_emulators,
             compress_stop,
             disk_space,
             drive_of,

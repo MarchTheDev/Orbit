@@ -149,6 +149,8 @@ export function needsMetadata(game: Game): boolean {
   const meta = game.meta;
   if (!meta) return true;
   if (game.planned) return false;
+  // The store sells the remake. A console game under the same name is not it.
+  if (game.launch?.kind === 'rom') return false;
   const missing = empty(meta.summary) || empty(meta.coverUrl) || coverIsWide(meta);
   if (missing) return true;
   if (!meta.fetchedAt) return false; // an older record is kept until asked for

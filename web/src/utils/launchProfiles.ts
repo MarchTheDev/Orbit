@@ -135,6 +135,8 @@ export function launchKindLabel(target: LaunchTarget): string {
       return 'Steam';
     case 'lutris':
       return 'Lutris';
+    case 'rom':
+      return 'Emulator';
     default:
       return 'Timer only';
   }

@@ -30,6 +30,8 @@ import type {
   OtherLauncher,
 } from '../types';
 import { SAMPLE_GAMES } from '../data/sampleGames';
+import { SAMPLE_EMULATORS, SAMPLE_ROMS } from '../data/sampleRoms';
+import type { InstalledEmulators, RomFile, RomLibrary } from '../utils/roms';
 
 interface TauriCore {
   invoke: <T>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
@@ -1848,4 +1850,25 @@ export function protonReport(appId: number): Promise<Omit<ProtonReport, 'at'>> {
     const tiers = ['native', 'platinum', 'gold', 'silver', 'borked'] as const;
     return { appId, tier: tiers[appId % tiers.length], lately: null, total: 40 + (appId % 900) };
   });
+}
+
+// ------------------------------------------------------------------------ roms
+
+/** The ROM folders, emulators and files as they were last saved. */
+export function loadRoms(): Promise<Partial<RomLibrary> | null> {
+  return call('roms_load', {}, () => SAMPLE_ROMS);
+}
+
+export function saveRoms(roms: RomLibrary): Promise<void> {
+  return call('roms_save', { roms }, () => undefined);
+}
+
+/** Every file with one of these endings, and the folders that could not be read. */
+export function scanRoms(folders: string[], extensions: string[]): Promise<{ files: RomFile[]; missing: string[] }> {
+  return call('roms_scan', { folders, extensions }, () => ({ files: SAMPLE_ROMS.files, missing: [] }));
+}
+
+/** Which of these programs are installed, and the cores RetroArch has. */
+export function findEmulators(names: string[]): Promise<InstalledEmulators> {
+  return call('roms_emulators', { names }, () => SAMPLE_EMULATORS);
 }

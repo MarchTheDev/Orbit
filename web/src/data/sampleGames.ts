@@ -102,6 +102,7 @@ export const DEFAULT_SETTINGS: Settings = {
     { id: 'steamgriddb', label: 'SteamGridDB', enabled: true, kind: 'builtin', note: 'Optional community artwork; requires your API key' },
     { id: 'hltb', label: 'HowLongToBeat', enabled: true, kind: 'builtin', note: 'Playtime estimates and catalogue matches' },
     { id: 'protondb', label: 'ProtonDB', enabled: true, kind: 'builtin', note: 'How well a game runs on Linux, by its Steam number' },
+    { id: 'libretro', label: 'Libretro', enabled: true, kind: 'builtin', note: 'Box art for ROMs, by their file name' },
     { id: 'web', label: 'Web images', enabled: true, kind: 'builtin', note: 'Artwork fallback when catalogues have no cover' },
   ],
   fetchMetadata: true,

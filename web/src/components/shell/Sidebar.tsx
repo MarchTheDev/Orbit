@@ -1,5 +1,5 @@
 import {
-  BookOpen, CalendarDays, ChartColumn, Clock, Download, HardDrive, House, Images, Library, ListChecks, Save, Search, Settings2, Tv,
+  BookOpen, CalendarDays, ChartColumn, Clock, Download, Gamepad, HardDrive, House, Images, Library, ListChecks, Save, Search, Settings2, Tv,
   type LucideIcon,
 } from 'lucide-react';
 import type { Page, Settings } from '../../types';
@@ -11,6 +11,7 @@ import { MusicButton } from '../MusicButton';
 const ICONS: Record<Page, LucideIcon> = {
   home: House,
   library: Library,
+  roms: Gamepad,
   backlog: ListChecks,
   releases: CalendarDays,
   logs: BookOpen,

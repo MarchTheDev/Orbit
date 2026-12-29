@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AppWindow, FolderOpen, Globe, Layers, Plus, Timer, Trash2, Wine } from 'lucide-react';
+import { systemById } from '../../data/romSystems';
 import type { Companion, Game, LaunchTarget } from '../../types';
 import { isNative } from '../../services/native';
 import { pickFile, pickFolder } from '../../services/desktop';
@@ -188,6 +189,10 @@ export function LaunchEditor({
             )}
             {(target.kind === 'steam' || target.kind === 'lutris') && (
               <p className="orbit-launchnote">This game is started by its launcher. Orbit hands it over and tracks the session; change the launcher’s own options for arguments or mods.</p>
+            )}
+
+            {target.kind === 'rom' && (
+              <p className="orbit-launchnote">{systemById(target.system)?.name ?? 'This system'} opens it with the emulator chosen on the ROMs page. The file is {target.path}.</p>
             )}
 
             {launchable && (

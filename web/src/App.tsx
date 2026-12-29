@@ -57,6 +57,7 @@ import { AddGameModal } from './components/modals/AddGameModal';
 import { MoveDriveModal } from './components/modals/MoveDriveModal';
 import { ReleaseDateDialog } from './components/releases/ReleaseDateDialog';
 import { Releases } from './components/releases/Releases';
+import { Roms } from './components/roms/Roms';
 import { Saves } from './components/saves/Saves';
 import { Sessions } from './components/sessions/Sessions';
 import { Settings as SettingsPage } from './components/settings/Settings';
@@ -94,6 +95,8 @@ export default function App() {
   const [page, setPage] = useState<Page>('home');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [text, setText] = useState('');
+  /** The console whose games the ROMs page is showing. */
+  const [romSystem, setRomSystem] = useState<string | null>(null);
   const [settingsJump, setSettingsJump] = useState<{ id: string } | null>(null);
   const [journalFocus, setJournalFocus] = useState<{ id: string; token: number } | null>(null);
   const [themeManager, setThemeManager] = useState(false);
@@ -236,13 +239,14 @@ export default function App() {
     });
   };
 
-  const startGame = async (game: Game) => {
-    if (session?.gameId === game.id) return;
+  /** Start a game, and say whether it did. */
+  const startGame = async (game: Game): Promise<boolean> => {
+    if (session?.gameId === game.id) return false;
     // A launch setting changed a second ago has to be on disk before the
     // session reads it back, or the old one is what starts.
     await flush();
     const started = await play(game.id);
-    if (!started) return;
+    if (!started) return false;
     const launchedFromOrbit = game.launch.kind !== 'none' && (!started.manual || game.launch.kind === 'steam');
     if (overlayAvailable && launchedFromOrbit && settings?.overlay?.enabled !== false && settings?.overlay?.readyNotice !== false) {
       const fallbackNotice = () => announce({ text: 'Overlay deployed in Orbit' });
@@ -250,6 +254,19 @@ export default function App() {
       else fallbackNotice();
     }
     markPlayed(game);
+    return true;
+  };
+
+  /**
+   * Start a ROM, which makes it a game in the library the first time, so its
+   * hours, notes and rating have somewhere to live. One that would not start
+   * is taken off again.
+   */
+  const startRom = async (game: Game) => {
+    if (session) return;
+    const isNew = !games.some((item) => item.id === game.id);
+    if (isNew) addGame(game);
+    if (!(await startGame(game)) && isNew) removeGame(game.id);
   };
 
   const startAnotherWay = async (game: Game, run: typeof runCompanion, index: number) => {
@@ -397,9 +414,16 @@ export default function App() {
         void stop();
         return;
       }
-      const under = document.activeElement?.closest('[data-orbit-game]')?.getAttribute('data-orbit-game');
-      const picked = games.find((game) => game.id === (under ?? selectedId)) ?? lastPlayed;
-      if (picked) void startGame(picked);
+      const tile = document.activeElement?.closest<HTMLElement>('[data-orbit-game]');
+      const under = tile?.getAttribute('data-orbit-game');
+      const picked = games.find((game) => game.id === (under ?? selectedId));
+      // A ROM that has never been played is not a game yet. Pressing it is.
+      if (tile && !picked) {
+        tile.click();
+        return;
+      }
+      const starting = picked ?? lastPlayed;
+      if (starting) void startGame(starting);
     };
     const onBack = () => {
       if (selectedId) setSelectedId(null);
@@ -680,6 +704,20 @@ export default function App() {
           onOpen={openGame}
           onNavigate={goPage}
           onAdd={openAdd}
+          onSystem={(system) => {
+            setRomSystem(system);
+            goPage('roms');
+          }}
+        />
+      );
+      case 'roms': return (
+        <Roms
+          library={played}
+          chosen={romSystem}
+          onChoose={setRomSystem}
+          showArt={settings.fetchMetadata !== false && settings.metadataSources?.some((source) => source.id === 'libretro' && source.enabled) !== false}
+          onPlay={(game) => void startRom(game)}
+          onOpen={openGame}
         />
       );
       case 'settings': return settingsView(settingsJump, goPage);
@@ -731,7 +769,7 @@ export default function App() {
       case 'storage': return (
         <Storage
           // Storage is about files, so it counts only the games that have some.
-          games={games.filter(onDisk)}
+          games={games.filter((game) => onDisk(game) && game.launch.kind !== 'rom')}
           folders={settings.libraryFolders}
           setFolders={(libraryFolders) => setSettings({ libraryFolders })}
           onOpen={openGame}

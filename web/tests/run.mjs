@@ -17,6 +17,7 @@ const dir = `.test-build-${process.pid}`;
 mkdirSync(dir, { recursive: true });
 const checks = [
   'tests/shutter.test.mjs',
+  'tests/roms.test.mjs',
   'tests/appearance.test.mjs',
   'tests/add-game-platforms.test.mjs',
   'tests/favorite-star.test.mjs',

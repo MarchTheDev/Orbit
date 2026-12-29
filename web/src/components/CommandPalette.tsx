@@ -14,6 +14,7 @@ import {
   EyeOff,
   FolderOpen,
   FolderPlus,
+  Gamepad,
   HardDrive,
   Heart,
   House,
@@ -37,6 +38,7 @@ import {
 import { PLACE_GROUPS } from '../data/places';
 import { SEARCH_ITEMS, SECTIONS, anchorFor } from './settings/sections';
 import { statusLabel } from '../data/status';
+import { systemById } from '../data/romSystems';
 import type { Game, GameStatus, Page } from '../types';
 import { THEMES, type Theme } from '../data/themes';
 import { fmtDate, fmtMinutes } from '../utils/format';
@@ -123,6 +125,7 @@ interface PaletteRow {
 const PAGE_ROWS: Record<Page, Pick<PaletteRow, 'hint' | 'keywords' | 'Icon'>> = {
   home: { hint: 'Your last game, and help choosing the next', keywords: ['start', 'continue', 'time'], Icon: House },
   library: { hint: 'Every game you have', keywords: ['shelf', 'games', 'covers', 'filters'], Icon: Library },
+  roms: { hint: 'Games for older consoles, with your emulators', keywords: ['emulator', 'console', 'retro', 'retroarch', 'nintendo', 'playstation', 'sega'], Icon: Gamepad },
   backlog: { hint: 'What to play next, on a board', keywords: ['todo', 'planned', 'queue', 'board'], Icon: ListChecks },
   releases: { hint: 'Games that are not out yet', keywords: ['calendar', 'upcoming', 'coming soon', 'dates'], Icon: CalendarDays },
   logs: { hint: 'What you wrote about your games', keywords: ['logs', 'notes', 'diary', 'playthrough'], Icon: NotebookPen },
@@ -385,6 +388,8 @@ function launcherLabel(game: Game): string {
       return 'Steam';
     case 'lutris':
       return 'Lutris';
+    case 'rom':
+      return systemById(game.launch.system)?.name ?? 'ROM';
     case 'wine':
       return 'Wine / Proton';
     case 'executable':

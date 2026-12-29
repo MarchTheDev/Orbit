@@ -1,3 +1,4 @@
+import { systemById } from '../../data/romSystems';
 import { FolderOpen } from 'lucide-react';
 import { PROTON_TIERS } from '../../data/protonTiers';
 import type { Game } from '../../types';
@@ -27,6 +28,7 @@ export function GameFiles({ game, onEdit, onFindOnSteam }: { game: Game; onEdit:
       </div>
       <dl className="orbit-rows">
         <div><dt>Starts from</dt><dd>{START_LABELS[startOf(game)]}</dd></div>
+        {game.launch.kind === 'rom' && <div><dt>{systemById(game.launch.system)?.name ?? 'Console'} file</dt><dd>{game.launch.path}</dd></div>}
         {folder && (
           <div>
             <dt>Folder</dt>
@@ -53,7 +55,7 @@ export function GameFiles({ game, onEdit, onFindOnSteam }: { game: Game; onEdit:
       <div className="orbit-links">
         {appId !== null
           ? <button type="button" onClick={() => void openExternal(`https://steamdb.info/app/${appId}/`)}>SteamDB</button>
-          : <button type="button" onClick={onFindOnSteam}>Find on Steam</button>}
+          : game.launch.kind !== 'rom' && <button type="button" onClick={onFindOnSteam}>Find on Steam</button>}
         {linux && appId !== null && <button type="button" onClick={() => void openExternal(`https://www.protondb.com/app/${appId}`)}>ProtonDB</button>}
         <button type="button" onClick={() => void openExternal(`https://www.pcgamingwiki.com/w/index.php?search=${encodeURIComponent(game.title)}`)}>PCGamingWiki</button>
       </div>

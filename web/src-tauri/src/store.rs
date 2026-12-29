@@ -45,6 +45,20 @@ impl Store {
         write_json(&self.settings_file(), settings)
     }
 
+    fn roms_file(&self) -> PathBuf {
+        self.root.join("roms.json")
+    }
+
+    /// The ROM folders, the emulators and the files the last scan found. A file
+    /// of its own, because a big collection has no business in the settings.
+    pub fn load_roms(&self) -> Option<serde_json::Value> {
+        read_json(&self.roms_file())
+    }
+
+    pub fn save_roms(&self, roms: &serde_json::Value) -> Result<(), String> {
+        write_json(&self.roms_file(), roms)
+    }
+
     fn sizes_file(&self) -> PathBuf {
         self.root.join("sizes.json")
     }
