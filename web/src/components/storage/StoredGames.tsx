@@ -2,9 +2,13 @@ import { useMemo, useState } from 'react';
 import { FolderOpen, MoveRight } from 'lucide-react';
 import type { Game } from '../../types';
 import type { DriveUse } from '../../utils/driveUse';
+import { canCompress, useCompression } from '../../services/compression';
 import { openGameFolder } from '../../services/native';
 import { fmtBytes } from '../../utils/format';
 import { say } from '../../utils/toast';
+import { cn } from '../../utils/cn';
+import { CompressButton } from './CompressButton';
+import { MakeRoom, type Method } from './MakeRoom';
 import { Cover } from '../ui/Cover';
 
 const FIRST = 20;
@@ -20,6 +24,9 @@ export function StoredGames({
   onMove: (id: string) => void;
 }) {
   const [all, setAll] = useState(false);
+  const [method, setMethod] = useState<Method>('balanced');
+  const { packed } = useCompression();
+  const compresses = canCompress();
   const rows = useMemo(
     () =>
       drives
@@ -37,6 +44,8 @@ export function StoredGames({
   };
 
   return (
+    <>
+    {compresses && <MakeRoom games={rows.map(({ game }) => game)} method={method} onMethod={setMethod} />}
     <section className="orbit-drive">
       <div className="orbit-section-head">
         <h2 className="orbit-title-2">Biggest games</h2>
@@ -60,10 +69,15 @@ export function StoredGames({
                 <small title={game.installDir ?? undefined}>{game.installDir ?? 'No folder recorded, so Orbit cannot move it'}</small>
               </td>
               <td className="is-wide">{drive || 'Not known'}</td>
-              <td className="is-number">{game.sizeBytes > 0 ? fmtBytes(game.sizeBytes) : 'Not measured'}</td>
-              <td className="is-buttons">
+              <td className="is-number">
+                {packed[game.id]
+                  ? <>{fmtBytes(packed[game.id].diskBytes)}<small>was {fmtBytes(packed[game.id].fullBytes)}</small></>
+                  : game.sizeBytes > 0 ? fmtBytes(game.sizeBytes) : 'Not measured'}
+              </td>
+              <td className={cn('is-buttons', compresses && 'is-wider')}>
                 {game.installDir && (
                   <>
+                    {compresses && <CompressButton game={game} smallest={method === 'smallest'} />}
                     <button type="button" className="orbit-iconbtn" title="Open the folder" aria-label={`Open the folder of ${game.title}`} onClick={() => openFolder(game)}>
                       <FolderOpen />
                     </button>
@@ -81,5 +95,6 @@ export function StoredGames({
         <button type="button" className="orbit-btn-plain mt-4" onClick={() => setAll(true)}>Show all {rows.length} games</button>
       )}
     </section>
+    </>
   );
 }

@@ -150,11 +150,20 @@ struct SteamApp {
     #[serde(default)]
     metacritic: Option<Metacritic>,
     #[serde(default)]
+    platforms: Platforms,
+    #[serde(default)]
     is_free: bool,
     price_overview: Option<SteamPrice>,
     /// The trailers, with their playable files - the only place to get those.
     #[serde(default)]
     movies: Vec<SteamMovie>,
+}
+
+/// The systems the store sells a build for.
+#[derive(Debug, Default, Deserialize)]
+struct Platforms {
+    #[serde(default)]
+    linux: bool,
 }
 
 /// A trailer off the store page, in both containers the store publishes.
@@ -243,6 +252,11 @@ async fn app_details(client: &reqwest::Client, app_id: u64) -> Result<SteamApp, 
         .filter(|r| r.success)
         .and_then(|r| r.data)
         .ok_or_else(|| format!("the store has no page for app {app_id}"))
+}
+
+/// Whether the store has a Linux build. A page that cannot be read is a no.
+pub async fn runs_on_linux(client: &reqwest::Client, app_id: u64) -> bool {
+    app_details(client, app_id).await.is_ok_and(|app| app.platforms.linux)
 }
 
 /// Shape a store page into what the front end stores.

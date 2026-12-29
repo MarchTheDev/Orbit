@@ -10,6 +10,7 @@ mod audio;
 mod media;
 mod stats;
 mod ambient;
+mod compress;
 mod db;
 #[cfg(windows)]
 mod explorer;
@@ -29,6 +30,7 @@ mod metadata;
 mod notice;
 mod process;
 mod proton;
+mod proton_db;
 mod reshade;
 mod saves;
 mod session;
@@ -1435,6 +1437,35 @@ async fn move_game(
     .map_err(|e| format!("The move could not be started: {e}"))?
 }
 
+/// Pack a game's files where they are, or put them back to full size.
+#[tauri::command]
+async fn compress_game(
+    app: tauri::AppHandle,
+    orbit: State<'_, Orbit>,
+    game_id: String,
+    undo: bool,
+    smallest: bool,
+) -> Result<compress::Packed, String> {
+    let game = orbit.db.game(&game_id)?.ok_or("That game is no longer in the library.")?;
+    if game.running {
+        return Err(format!("Close {} first.", game.title));
+    }
+    let folder = game.install_dir.ok_or("Orbit does not know this game's folder.")?;
+    tokio::task::spawn_blocking(move || {
+        compress::run(Path::new(&folder), undo, smallest, &mut |done, total| {
+            let _ = app.emit("compress-progress", MoveProgress { copied: done, total });
+        })
+    })
+    .await
+    .map_err(|e| format!("The compression could not be started: {e}"))?
+}
+
+/// Stop after the files being packed right now. What is packed stays packed.
+#[tauri::command]
+fn compress_stop() {
+    compress::stop();
+}
+
 /// The controller the page asks for. Linux does not wait for an event that
 /// the web view may never hear.
 #[tauri::command]
@@ -1534,6 +1565,15 @@ async fn hltb_game_details(orbit: State<'_, Orbit>, game_id: i64) -> Result<hltb
 #[tauri::command]
 async fn game_facts(app_id: u64) -> Result<metadata::Facts, String> {
     metadata::facts(app_id).await
+}
+
+/// How well a store game runs on Linux, according to ProtonDB.
+#[tauri::command]
+async fn proton_report(orbit: State<'_, Orbit>, app_id: u64) -> Result<proton_db::Report, String> {
+    if !metadata_source_enabled(&orbit.store.load_settings(), "protondb") {
+        return Err("ProtonDB is turned off in Settings.".into());
+    }
+    proton_db::report(app_id).await
 }
 
 /// Everything Orbit can find out about a game with no setup at all.
@@ -3132,6 +3172,8 @@ pub fn run() {
             refresh_sizes,
             scan_folder,
             move_game,
+            compress_game,
+            compress_stop,
             disk_space,
             drive_of,
             http_request,
@@ -3145,6 +3187,7 @@ pub fn run() {
             metadata_suggest,
             metadata_cards,
             game_facts,
+            proton_report,
             achievements_fetch,
             artwork_candidates,
             artwork_choices,

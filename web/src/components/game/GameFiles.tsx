@@ -1,16 +1,24 @@
 import { FolderOpen } from 'lucide-react';
+import { PROTON_TIERS } from '../../data/protonTiers';
 import type { Game } from '../../types';
+import { canCompress, useCompression } from '../../services/compression';
 import { openExternal } from '../../services/desktop';
 import { revealInExplorer } from '../../services/native';
 import { driveLabel } from '../../utils/drive';
 import { fmtBytes, fmtDate } from '../../utils/format';
 import { START_LABELS, startOf } from '../../utils/libraryQuery';
+import { desktopOs } from '../../utils/platform';
+import { reportLine, reportOf } from '../../utils/protonDb';
 import { storeAppId } from '../../utils/steam';
+import { CompressButton } from '../storage/CompressButton';
 
 /** Where the game is on this PC, how it starts, and where to read more. */
 export function GameFiles({ game, onEdit, onFindOnSteam }: { game: Game; onEdit: () => void; onFindOnSteam: () => void }) {
   const appId = storeAppId(game);
   const folder = game.installDir;
+  const packed = useCompression().packed[game.id];
+  const linux = desktopOs() === 'linux';
+  const report = linux ? reportOf(game) : null;
   return (
     <>
       <div className="orbit-section-head">
@@ -30,12 +38,23 @@ export function GameFiles({ game, onEdit, onFindOnSteam }: { game: Game; onEdit:
           </div>
         )}
         {game.sizeBytes > 0 && <div><dt>Size</dt><dd>{fmtBytes(game.sizeBytes)}{game.drive && ` on ${driveLabel(game.drive)}`}</dd></div>}
+        {report && <div><dt>On Linux</dt><dd><strong>{PROTON_TIERS[report.tier].label}</strong> <span className="orbit-dim">{reportLine(report)}</span></dd></div>}
+        {folder && canCompress() && (
+          <div>
+            <dt>Compression</dt>
+            <dd className="orbit-row-action">
+              <span>{packed ? `Saves ${fmtBytes(packed.fullBytes - packed.diskBytes)}` : 'Full size'}</span>
+              <CompressButton game={game} />
+            </dd>
+          </div>
+        )}
         <div><dt>Added</dt><dd>{fmtDate(game.addedAt)}</dd></div>
       </dl>
       <div className="orbit-links">
         {appId !== null
           ? <button type="button" onClick={() => void openExternal(`https://steamdb.info/app/${appId}/`)}>SteamDB</button>
           : <button type="button" onClick={onFindOnSteam}>Find on Steam</button>}
+        {linux && appId !== null && <button type="button" onClick={() => void openExternal(`https://www.protondb.com/app/${appId}`)}>ProtonDB</button>}
         <button type="button" onClick={() => void openExternal(`https://www.pcgamingwiki.com/w/index.php?search=${encodeURIComponent(game.title)}`)}>PCGamingWiki</button>
       </div>
     </>

@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
 import { MoreHorizontal, Trash2 } from 'lucide-react';
-import type { Game, LibraryQuery, LibraryView } from '../../types';
+import { PROTON_TIERS } from '../../data/protonTiers';
+import type { Game, LibraryQuery, LibraryView, ProtonTier } from '../../types';
 import { STATUS_OPTIONS } from '../../data/status';
 import { LENGTH_LABELS, RATED_LABELS, START_LABELS, facetCounts, queryLibrary, sameQuery } from '../../utils/libraryQuery';
+import { desktopOs } from '../../utils/platform';
 import { Popover } from '../ui/Popover';
 
 const GENRES_SHOWN = 8;
@@ -10,6 +12,7 @@ const entries = <T extends string>(labels: Record<T, string>) => (Object.entries
 const STARTS = entries(START_LABELS);
 const LENGTHS = entries(LENGTH_LABELS);
 const RATED = entries(RATED_LABELS);
+const PROTON = (Object.keys(PROTON_TIERS) as ProtonTier[]).map((value) => ({ value, label: PROTON_TIERS[value].label }));
 const PLAYED = [{ value: 'yes', label: 'Played' }, { value: 'no', label: 'Not played' }] as const;
 
 /** Views and filters, always open, each with the games it would show. */
@@ -91,6 +94,9 @@ export function Facets({
       )}
       <FacetGroup title="Story length" options={LENGTHS} counts={counts.length} value={query.length === 'any' ? null : query.length} onChange={(length) => onQuery({ length: length ?? 'any' })} />
       <FacetGroup title="Your rating" options={RATED} counts={counts.rated} value={query.rated === 'any' ? null : query.rated} onChange={(rated) => onQuery({ rated: rated ?? 'any' })} />
+      {desktopOs() === 'linux' && (
+        <FacetGroup title="On Linux" options={PROTON} counts={counts.proton} value={query.proton === 'any' ? null : query.proton} onChange={(proton) => onQuery({ proton: proton ?? 'any' })} />
+      )}
       <FacetGroup
         title="Played"
         options={PLAYED}

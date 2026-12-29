@@ -40,6 +40,8 @@ export interface LibraryQuery {
   length: 'any' | 'short' | 'medium' | 'long' | 'unknown';
   /** The player's own rating. */
   rated: 'any' | 'high' | 'low' | 'none';
+  /** How it runs on Linux. */
+  proton: 'any' | ProtonTier;
   sort: SortKey;
 }
 
@@ -97,6 +99,19 @@ export interface HltbGameDetails {
  * from the Steam catalogue by default and from IGDB when a Twitch app has been
  * saved, which is what `source` says.
  */
+export type ProtonTier = 'native' | 'platinum' | 'gold' | 'silver' | 'bronze' | 'borked' | 'unknown';
+
+/** What players say on ProtonDB about running a store game on Linux. */
+export interface ProtonReport {
+  appId: number;
+  tier: ProtonTier;
+  /** What recent reports say, when that differs. */
+  lately: Exclude<ProtonTier, 'native' | 'unknown'> | null;
+  total: number;
+  /** When it was asked. */
+  at: string;
+}
+
 export interface MetaData {
   /**
    * True once the player has corrected something about this game by hand.
@@ -150,6 +165,8 @@ export interface MetaData {
   fetchedAt?: string;
   /** The store's own id, so Play can hand the game to Steam. */
   steamAppId?: number | null;
+  /** Kept on Linux only. */
+  proton?: ProtonReport;
   source?: 'steam' | 'steamgriddb' | 'web' | 'none' | 'estimate';
 }
 

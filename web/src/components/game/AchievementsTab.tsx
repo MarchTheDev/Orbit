@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Lock, RefreshCw, Sparkles, Trophy } from 'lucide-react';
+import { RefreshCw, Trophy } from 'lucide-react';
 import type { Achievement, Game } from '../../types';
 import { fetchAchievements } from '../../services/native';
 import { fmtDate } from '../../utils/format';
-import { Cover } from '../ui/Cover';
 import { SearchField } from '../ui/SearchField';
 import { cn } from '../../utils/cn';
 
@@ -85,129 +84,50 @@ export function AchievementsTab({
   /** Anything Steam itself said, as opposed to a tick done here. */
   const synced = rows.some((a) => (a.unlockedAt ?? 0) > 0);
 
-  const pct = rows.length > 0 ? Math.round((unlocked / rows.length) * 100) : 0;
-
   return (
-    <section className="orbit-achievements">
-      <div className="orbit-panelblock-head">
-        <h2>
-          <Trophy className="size-3.5" strokeWidth={1.9} />
-          Achievements
-        </h2>
-        <button className="orbit-btnquiet" onClick={() => void read()} disabled={loading}>
-          <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} />
-          {loading ? 'Reading…' : 'Refresh'}
+    <div className="orbit-achievements">
+      <div className="orbit-section-head">
+        <h2>Achievements</h2>
+        <button type="button" className="orbit-btn-plain" onClick={() => void read()} disabled={loading}>
+          <RefreshCw className={cn('size-4', loading && 'animate-spin')} strokeWidth={1.5} />
+          {loading ? 'Reading' : 'Read again'}
         </button>
       </div>
-      <div className="mt-3 flex items-start gap-4">
-        <Cover game={game} className="size-14 shrink-0 rounded-lg [&_span]:text-sm" />
-        <div className="min-w-0 flex-1">
-          {/* The count and the share, plus whether Steam had a hand in it. */}
-          <p className="text-xs text-muted">
-            {rows.length === 0
-              ? 'Nothing read yet. Orbit reads the list from the game\'s Steam page.'
-              : `${unlocked} of ${rows.length} unlocked · ${pct}%${
-                  synced ? ' · read from Steam' : ''
-                }`}
-          </p>
-          {rows.length > 0 && (
-            <div className="orbit-rail mt-2">
-              <span className="transition-[width]" style={{ width: `${pct}%` }} />
+      {error && <p className="orbit-error-line">{error}</p>}
+      {rows.length === 0 ? (
+        !loading && <p className="orbit-quiet">None found yet. Orbit reads them from the game's Steam page.</p>
+      ) : (
+        <>
+          <p>{unlocked} of {rows.length} unlocked{synced && ', read from Steam'}</p>
+          <div className="orbit-achievements-bar" aria-hidden><i style={{ width: `${(unlocked / rows.length) * 100}%` }} /></div>
+          <div className="orbit-toolrow">
+            <SearchField value={query} onChange={setQuery} placeholder="Find an achievement" />
+            <div className="orbit-segmented" role="group" aria-label="Which to show">
+              {([['all', 'All'], ['unlocked', 'Unlocked'], ['locked', 'Locked']] as const).map(([id, label]) => (
+                <button key={id} type="button" aria-pressed={show === id} onClick={() => setShow(id)}>{label}</button>
+              ))}
             </div>
-          )}
-        </div>
-      </div>
-
-      {error && <p className="mt-3 rounded-lg border border-line/70 px-3 py-2 text-xs text-muted">{error}</p>}
-
-      {rows.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <SearchField value={query} onChange={setQuery} placeholder="Find an achievement" inputClassName="w-56" />
-          <div className="orbit-segmented !w-auto">
-            {(
-              [
-                ['all', `All ${rows.length}`],
-                ['unlocked', `Unlocked ${unlocked}`],
-                ['locked', `Locked ${rows.length - unlocked}`],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                onClick={() => setShow(id)}
-                className="!px-2.5"
-              >
-                {label}
-              </button>
-            ))}
           </div>
-        </div>
-      )}
-
-      {rows.length > 0 && (
-        <ul className="mt-2">
-          {visible.map((a) => (
-            <li key={a.id}>
-              <button
-                onClick={() => toggle(a.id)}
-                title={a.unlocked ? 'Click to lock this again' : 'Click to mark this as unlocked'}
-                className={cn('orbit-row !rounded-none', a.unlocked && 'bg-[color-mix(in_srgb,var(--c-accent)_7%,transparent)]')}
-              >
-                {a.icon ? (
-                  <img
-                    src={a.icon}
-                    alt=""
-                    className={cn(
-                      'size-10 shrink-0 rounded-lg object-cover',
-                      // A locked achievement is dimmed rather than hidden, so the
-                      // shape of what is left to do is still visible.
-                      !a.unlocked && 'opacity-35 grayscale',
-                    )}
-                  />
-                ) : (
-                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-panel2 text-muted">
-                    <Trophy className="size-4" />
+          {visible.length === 0 && <p className="orbit-quiet">Nothing matches that.</p>}
+          <ul>
+            {visible.map((a) => (
+              <li key={a.id}>
+                <button type="button" aria-pressed={a.unlocked} title={a.unlocked ? 'Lock this again' : 'Mark as unlocked'} onClick={() => toggle(a.id)}>
+                  {a.icon ? <img src={a.icon} alt="" loading="lazy" /> : <span className="orbit-achievements-icon"><Trophy className="size-4" strokeWidth={1.5} /></span>}
+                  <span className="orbit-achievements-name">
+                    <strong>{a.name}</strong>
+                    {a.description && <small>{a.description}</small>}
                   </span>
-                )}
-                <span className="min-w-0 flex-1">
-                  <span className={cn('block truncate text-sm font-medium', !a.unlocked && 'text-muted')}>{a.name}</span>
-                  {a.description && <span className="block truncate text-xs text-muted">{a.description}</span>}
-                </span>
-                {/* The day it happened is the one thing Steam can say that a
-                    tick by hand cannot. */}
-                {(a.unlockedAt ?? 0) > 0 && (
-                  <span className="hidden shrink-0 text-xs text-muted sm:block">
-                    {fmtDate(new Date((a.unlockedAt ?? 0) * 1000).toISOString())}
-                  </span>
-                )}
-                <span className="shrink-0 text-right">
-                  {a.percent > 0 && <span className="block text-xs text-muted">{a.percent}% have it</span>}
-                  <span
-                    className={cn(
-                      'mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold',
-                      a.unlocked ? 'bg-fg/8 text-fg' : 'bg-panel text-muted',
-                    )}
-                  >
-                    {a.unlocked ? <Check className="size-3" /> : <Lock className="size-3" />}
-                    {a.unlocked ? 'Unlocked' : 'Locked'}
-                  </span>
-                </span>
-              </button>
-            </li>
-          ))}
-          {visible.length === 0 && (
-            <li className="rounded-xl border border-dashed border-line px-3 py-6 text-center text-xs text-muted">
-              Nothing matches that.
-            </li>
-          )}
-        </ul>
+                  {a.percent > 0 && <small>{a.percent}% have it</small>}
+                  <small className="orbit-achievements-when">
+                    {!a.unlocked ? 'Locked' : (a.unlockedAt ?? 0) > 0 ? fmtDate(new Date((a.unlockedAt ?? 0) * 1000).toISOString()) : 'Unlocked'}
+                  </small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
-
-      {rows.length === 0 && !loading && (
-        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-line py-10 text-muted">
-          <Sparkles className="size-6 opacity-60" />
-          <p className="text-xs">No achievements here yet. Refresh, or look the game up first.</p>
-        </div>
-      )}
-    </section>
+    </div>
   );
 }

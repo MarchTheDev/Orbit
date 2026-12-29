@@ -124,13 +124,14 @@ export function useLibrary() {
   /**
    * Change a game.
    *
-   * `origin` says who is asking: a person, or one of the background lookups.
+   * `origin` says who is asking: a person, one of the background lookups, or
+   * Orbit keeping a note of its own, which is `quiet` and corrects nothing.
    * A lookup never overrules a correction somebody made by hand, which is what
    * keeps an edited title, cover or set of times from being quietly replaced
    * minutes later by a search that used the old file name.
    */
   const updateGame = useCallback(
-    (id: string, patch: Partial<Game> | ((g: Game) => Partial<Game>), origin: 'player' | 'auto' = 'player') => {
+    (id: string, patch: Partial<Game> | ((g: Game) => Partial<Game>), origin: 'player' | 'auto' | 'quiet' = 'player') => {
       const current = gamesRef.current;
       const target = current.find((g) => g.id === id);
       if (!target) return;

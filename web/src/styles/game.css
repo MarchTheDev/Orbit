@@ -55,9 +55,12 @@
 .orbit-game-columns { display: grid; gap: 24px; }
 .orbit-game-columns > aside { order: -1; }
 .orbit-prose { max-width: 68ch; line-height: 24px; }
+.orbit-dim { color: var(--c-muted); }
 .orbit-quiet { margin-bottom: 12px; color: var(--c-muted); }
 .orbit-error-line { margin-top: 8px; color: #f0808c; }
 .orbit-rows > div { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 16px; min-height: 44px; align-items: center; border-bottom: 1px solid var(--hairline); }
+.orbit-row-action { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.orbit-row-action span { flex: 1; }
 .orbit-rows dt { color: var(--c-muted); }
 .orbit-path { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
 .orbit-path span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -73,3 +76,15 @@
   .orbit-poster, .orbit-titlebar ~ .orbit-scroll .orbit-poster { position: relative; height: auto; min-height: 440px; border-radius: 0; }
   .orbit-gamedoc { padding: 8px 16px 64px; }
 }
+
+.orbit-achievements-bar { height: 4px; margin: 12px 0 24px; overflow: hidden; border-radius: 2px; background: var(--raise-strong); }
+.orbit-achievements-bar i { display: block; height: 100%; background: var(--c-text); }
+.orbit-achievements li button { display: flex; align-items: center; gap: 16px; width: calc(100% + 24px); min-height: 64px; margin: 0 -12px; padding: 8px 12px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; }
+.orbit-achievements li button:hover { background: var(--raise); }
+.orbit-achievements :is(img, .orbit-achievements-icon) { display: grid; flex: none; width: 40px; height: 40px; place-items: center; border-radius: 6px; background: var(--raise-strong); object-fit: cover; }
+.orbit-achievements [aria-pressed='false'] :is(img, .orbit-achievements-icon) { filter: grayscale(1); opacity: .45; }
+.orbit-achievements li [aria-pressed='false'] strong { color: var(--c-muted); }
+.orbit-achievements-name { flex: 1; min-width: 0; }
+.orbit-achievements strong { display: block; font-weight: 500; }
+.orbit-achievements small { color: var(--c-muted); font-size: 14px; line-height: 20px; }
+.orbit-achievements-when { width: 104px; text-align: right; }

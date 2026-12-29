@@ -1,12 +1,15 @@
 import { Trash2 } from 'lucide-react';
 import type { MetadataSource } from '../../types';
 import { clearMetadataCache } from '../../services/metadata';
+import { desktopOs } from '../../utils/platform';
 import { Switch } from '../ui/Switch';
 import { Group, Row, SwitchRow, type SectionProps } from './parts';
 import { SourceIcon } from './SourceIcon';
 
 export function DetailSettings({ settings, setSettings }: SectionProps) {
   const sources = settings.metadataSources ?? [];
+  /** Only Linux has a use for how a game runs there. */
+  const shown = sources.filter((source) => source.id !== 'protondb' || desktopOs() === 'linux');
   /** A source that changed can answer differently, so nothing old is reused. */
   const change = (patch: Parameters<typeof setSettings>[0]) => {
     clearMetadataCache();
@@ -22,7 +25,7 @@ export function DetailSettings({ settings, setSettings }: SectionProps) {
     <>
       <Group title="Where details come from" find note="Orbit sends these sites a game's title, never your library.">
         <ul className="orbit-setlist">
-          {sources.map((source) => (
+          {shown.map((source) => (
             <li key={source.id}>
               <SourceIcon id={source.id} label={source.label} url={source.url} />
               <span>

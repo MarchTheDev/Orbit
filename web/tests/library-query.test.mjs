@@ -3,6 +3,7 @@ import { SAMPLE_GAMES } from '../src/data/sampleGames.ts';
 import { EVERYTHING, normalizeQuery, queryLibrary, sameQuery, storyProgress } from '../src/utils/libraryQuery.ts';
 import { planBulkEdit } from '../src/utils/bulkEdit.ts';
 import { pressStar, ratingText } from '../src/utils/rating.ts';
+import { reportIsStale, reportLine } from '../src/utils/protonDb.ts';
 import { DEFAULT_DISPLAY, readDisplay } from '../src/hooks/useLibraryDisplay.ts';
 import { toastStay } from '../src/components/shell/Toasts.tsx';
 import { backlogMenu, libraryMenu } from '../src/utils/gameMenu.ts';
@@ -63,6 +64,13 @@ check('rating several games can be undone', rerate.apply.length === 1 && rerate.
 check('a mouse rates by the half it lands on, and the same half again clears it', pressStar(0, 4, 'left') === 7 && pressStar(7, 4, 'right') === 8 && pressStar(8, 4, 'right') === 0);
 check('a controller steps whole, half, none', pressStar(0, 4, null) === 8 && pressStar(8, 4, null) === 7 && pressStar(7, 4, null) === 0);
 check('ratings read as words', ['Not rated', '½ star', '1 star', '4½ stars'].join() === [0, 1, 2, 9].map(ratingText).join());
+
+const report = { appId: 7, tier: 'gold', lately: 'platinum', total: 321, at: new Date().toISOString() };
+const onLinux = make('proton', { launch: { kind: 'steam', appId: 7 }, meta: { ...base.meta, proton: report } });
+check('a ProtonDB answer filters the shelf', queryLibrary([onLinux, games[0]], { ...EVERYTHING, proton: 'gold' }).length === 1 && queryLibrary([onLinux, games[0]], { ...EVERYTHING, proton: 'unknown' })[0].id === 'Beta');
+check('it is asked again after a month, or when the game is matched to another page',
+  !reportIsStale(onLinux) && reportIsStale(onLinux, Date.now() + 31 * 864e5) && reportIsStale({ ...onLinux, launch: { kind: 'steam', appId: 8 } }));
+check('it reads as a sentence', reportLine(report) === 'Runs perfectly after small changes, from 321 reports. Lately Platinum.');
 
 const labels = (items) => items.map((item) => item.label);
 check('the library menu can play, hide and remove', ['Play', 'Hide from library', 'Remove from library…'].every((label) => labels(libraryMenu(games[0], {})).includes(label)));

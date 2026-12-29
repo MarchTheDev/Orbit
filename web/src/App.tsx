@@ -13,6 +13,7 @@ import { useLibrary } from './hooks/useLibrary';
 import { useLibraryViews } from './hooks/useLibraryViews';
 import { useMetadataLookup } from './hooks/useMetadataLookup';
 import { useOverlayLink } from './hooks/useOverlayLink';
+import { useProtonReports } from './hooks/useProtonReports';
 import { useScrollMemory } from './hooks/useScrollMemory';
 import { useSession } from './hooks/useSession';
 import { useTvMode } from './hooks/useTvMode';
@@ -124,6 +125,7 @@ export default function App() {
   // game can carry on copying while the library is being used.
   const move = useGameMove((gameId, paths) => updateGame(gameId, paths));
   const { enriching, lookUpAdded } = useMetadataLookup(ready, settings, games, updateGame);
+  useProtonReports(ready, settings, games, updateGame);
   const library = useLibraryViews(settings, setSettings);
   const dragOver = useIncomingPrograms((paths) => setAdding({ paths }));
   useWindowReveal(settings !== null);

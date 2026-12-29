@@ -16,6 +16,7 @@ import type {
   LaunchTarget,
   ProtonBuild,
   ProtonRelease,
+  ProtonReport,
   Session,
   Settings,
   Stats,
@@ -507,6 +508,41 @@ export function diskSpace(path: string): Promise<[number, number] | null> {
 /** The drive a path is on, as `D:`. */
 export function driveOf(path: string): Promise<string> {
   return call('drive_of', { path }, () => 'C:');
+}
+
+/** What compressing a game left behind. */
+export interface Packed {
+  fullBytes: number;
+  diskBytes: number;
+  /** It streams from the drive, which compressing can slow down. */
+  streams: boolean;
+  stopped: boolean;
+}
+
+/** Compress a game where it is, or put it back. The preview only pretends. */
+export async function compressGame(gameId: string, undo: boolean, smallest: boolean, onProgress: (share: number) => void): Promise<Packed> {
+  const t = tauri();
+  if (!t) {
+    for (let i = 1; i <= 20; i++) {
+      await sleep(150);
+      onProgress(i / 20);
+    }
+    const fullBytes = SAMPLE_GAMES.find((game) => game.id === gameId)?.sizeBytes ?? 0;
+    return { fullBytes, diskBytes: Math.round(fullBytes * (undo ? 1 : smallest ? 0.62 : 0.7)), streams: false, stopped: false };
+  }
+  const unlisten = await t.event.listen('compress-progress', (event) => {
+    const { copied, total } = event.payload as { copied: number; total: number };
+    onProgress(total > 0 ? copied / total : 0);
+  });
+  try {
+    return await t.core.invoke<Packed>('compress_game', { gameId, undo, smallest });
+  } finally {
+    unlisten();
+  }
+}
+
+export function stopCompressing(): Promise<void> {
+  return call('compress_stop', {}, () => undefined);
 }
 
 /**
@@ -1804,5 +1840,12 @@ export function overlayOpenKind(kind: string): Promise<string> {
 export function suggestSaves(title: string): Promise<string[]> {
   return call('saves_suggest', { title }, async () => {
     throw new Error('Looking up save paths needs the desktop app.');
+  });
+}
+/** How a store game runs on Linux. The browser preview makes an answer up. */
+export function protonReport(appId: number): Promise<Omit<ProtonReport, 'at'>> {
+  return call('proton_report', { appId }, () => {
+    const tiers = ['native', 'platinum', 'gold', 'silver', 'borked'] as const;
+    return { appId, tier: tiers[appId % tiers.length], lately: null, total: 40 + (appId % 900) };
   });
 }

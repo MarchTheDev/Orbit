@@ -1,6 +1,8 @@
-import type { Game, LibraryQuery, LibraryView, SortKey } from '../types';
+import { PROTON_TIERS } from '../data/protonTiers';
+import type { Game, LibraryQuery, LibraryView, ProtonTier, SortKey } from '../types';
 import { STATUS_OPTIONS, statusLabel } from '../data/status';
 import { inLibraryShelf } from './library';
+import { reportOf } from './protonDb';
 import { isSteamGame } from './steam';
 
 /** What the shelf shows before anything has been asked of it. */
@@ -12,6 +14,7 @@ export const EVERYTHING: LibraryQuery = {
   start: 'any',
   length: 'any',
   rated: 'any',
+  proton: 'any',
   sort: 'title',
 };
 
@@ -55,6 +58,7 @@ export function normalizeQuery(stored: Partial<LibraryQuery> | null | undefined)
     start: value.start && value.start in START_LABELS ? value.start : 'any',
     length: value.length && value.length in LENGTH_LABELS ? value.length : 'any',
     rated: value.rated && value.rated in RATED_LABELS ? value.rated : 'any',
+    proton: value.proton && value.proton in PROTON_TIERS ? value.proton : 'any',
     sort: SORT_OPTIONS.some((option) => option.value === value.sort) ? value.sort as SortKey : 'title',
   };
 }
@@ -87,6 +91,8 @@ export function ratedAs(game: Game): Exclude<LibraryQuery['rated'], 'any'> {
   return game.myRating >= 8 ? 'high' : 'low';
 }
 
+export const protonTierOf = (game: Game): ProtonTier => reportOf(game)?.tier ?? 'unknown';
+
 const wasPlayed = (game: Game) => game.playSecs > 0 || game.sessionCount > 0;
 
 export function matchesQuery(game: Game, query: LibraryQuery, text = ''): boolean {
@@ -100,6 +106,7 @@ export function matchesQuery(game: Game, query: LibraryQuery, text = ''): boolea
   if (query.start !== 'any' && startOf(game) !== query.start) return false;
   if (query.length !== 'any' && lengthOf(game) !== query.length) return false;
   if (query.rated !== 'any' && ratedAs(game) !== query.rated) return false;
+  if (query.proton !== 'any' && protonTierOf(game) !== query.proton) return false;
   return !text || game.title.toLowerCase().includes(text.trim().toLowerCase());
 }
 
@@ -126,7 +133,7 @@ export function queryLibrary(games: readonly Game[], query: LibraryQuery, text =
 }
 
 /** Something a game can be narrowed by, with how many games each answer leaves. */
-export type Facet = 'status' | 'start' | 'genre' | 'length' | 'rated' | 'played';
+export type Facet = 'status' | 'start' | 'genre' | 'length' | 'rated' | 'proton' | 'played';
 
 const ANSWERS: Record<Facet, (game: Game) => string[]> = {
   status: (game) => [game.status],
@@ -134,6 +141,7 @@ const ANSWERS: Record<Facet, (game: Game) => string[]> = {
   genre: (game) => [...new Set((game.meta?.genres ?? []).map((name) => name.trim()).filter(Boolean))],
   length: (game) => [lengthOf(game)],
   rated: (game) => [ratedAs(game)],
+  proton: (game) => [protonTierOf(game)],
   played: (game) => [wasPlayed(game) ? 'yes' : 'no'],
 };
 
@@ -153,7 +161,7 @@ export function facetCounts(games: readonly Game[], query: LibraryQuery, text = 
     }
     return counts;
   };
-  return { status: count('status'), start: count('start'), genre: count('genre'), length: count('length'), rated: count('rated'), played: count('played') };
+  return { status: count('status'), start: count('start'), genre: count('genre'), length: count('length'), rated: count('rated'), proton: count('proton'), played: count('played') };
 }
 
 export type LibraryGroup = 'none' | 'status' | 'genre' | 'start' | 'length' | 'rated';

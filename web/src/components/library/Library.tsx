@@ -3,6 +3,7 @@ import { CheckSquare, Filter, Plus, X } from 'lucide-react';
 import type { Game, LibraryQuery, LibraryView } from '../../types';
 import { useLibraryDisplay } from '../../hooks/useLibraryDisplay';
 import { useSelection } from '../../hooks/useSelection';
+import { canCompress, compress, stopCompression } from '../../services/compression';
 import { planBulkEdit, type BulkPatch, type GameChange } from '../../utils/bulkEdit';
 import { EVERYTHING, SORT_OPTIONS, groupLibrary, sameQuery, type LibraryGroup } from '../../utils/libraryQuery';
 import { announce } from '../../utils/toast';
@@ -106,6 +107,13 @@ export function Library({
       brief: true,
       actions: [{ label: 'Undo', onSelect: () => onChangeMany(undo) }],
     });
+  };
+
+  const compressPicked = () => {
+    const installed = picked.filter((game) => game.installDir);
+    if (installed.length === 0) return announce({ text: 'None of these are installed here' });
+    compress(installed);
+    announce({ text: `Compressing ${plural(installed.length)}`, detail: 'Storage shows how far along it is.', actions: [{ label: 'Stop', onSelect: stopCompression }], brief: true });
   };
 
   const shelf = {
@@ -218,6 +226,7 @@ export function Library({
           allFavorite={picked.length > 0 && picked.every((game) => game.favorite)}
           allHidden={picked.length > 0 && picked.every((game) => game.hidden)}
           onApply={applyToPicked}
+          onCompress={canCompress() ? compressPicked : undefined}
           onRemove={() => setConfirmRemove(true)}
           onSelectAll={selection.all}
           onDone={selection.stop}

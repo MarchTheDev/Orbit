@@ -50,7 +50,7 @@ function ensureMetadataSources(settings: Settings): Settings {
     settings.metadataSources = fallback.map((source) => ({ ...source }));
     return settings;
   }
-  const retiredBuiltins = new Set(['lutris', 'libretro', 'protondb']);
+  const retiredBuiltins = new Set(['lutris', 'libretro']);
   const kept = stored
     .filter((source) => source && typeof source.id === 'string' && source.id.trim() !== '' && !retiredBuiltins.has(source.id))
     .map((source) => {

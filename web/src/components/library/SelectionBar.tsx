@@ -1,4 +1,4 @@
-import { EyeOff, Eye, Heart, HeartOff, Star, Trash2, X } from 'lucide-react';
+import { EyeOff, Eye, Heart, HeartOff, PackageOpen, Star, Trash2, X } from 'lucide-react';
 import type { GameStatus } from '../../types';
 import type { BulkPatch } from '../../utils/bulkEdit';
 import { STATUS_OPTIONS } from '../../data/status';
@@ -13,6 +13,7 @@ export function SelectionBar({
   allFavorite,
   allHidden,
   onApply,
+  onCompress,
   onRemove,
   onSelectAll,
   onDone,
@@ -22,6 +23,8 @@ export function SelectionBar({
   allFavorite: boolean;
   allHidden: boolean;
   onApply: (patch: BulkPatch, done: string) => void;
+  /** Only where games can be compressed. */
+  onCompress?: () => void;
   onRemove: () => void;
   onSelectAll: () => void;
   onDone: () => void;
@@ -77,6 +80,7 @@ export function SelectionBar({
           {allHidden ? <Eye className="size-4" strokeWidth={1.5} /> : <EyeOff className="size-4" strokeWidth={1.5} />}
           {allHidden ? 'Show' : 'Hide'}
         </button>
+        {onCompress && <button type="button" className="orbit-btn-plain" onClick={onCompress}><PackageOpen className="size-4" strokeWidth={1.5} /> Compress</button>}
         <button type="button" className="orbit-btn-plain is-danger" onClick={onRemove}>
           <Trash2 className="size-4" strokeWidth={1.5} /> Remove
         </button>

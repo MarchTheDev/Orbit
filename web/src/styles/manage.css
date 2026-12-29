@@ -14,6 +14,7 @@
 .orbit-drive-strip .is-other { padding: 0 10px 10px; background: var(--raise-strong); align-content: end; color: var(--c-muted); font-size: 14px; white-space: nowrap; }
 .orbit-table.is-full { max-width: none; }
 .orbit-table .is-buttons { width: 150px; padding-right: 0; text-align: right; white-space: nowrap; }
+.orbit-table .is-buttons.is-wider { width: 270px; }
 .orbit-table .is-buttons > * { vertical-align: middle; }
 
 /* ------------------------------------------------ rows with a control at the end */
@@ -56,3 +57,14 @@ li:hover > .orbit-rows-grip { opacity: 1; }
 .orbit-cloudpick:active { cursor: grabbing; }
 .orbit-cloudpick img { pointer-events: none; }
 .orbit-cloudpick .orbit-cloudpick-cover { position: relative; display: block; overflow: hidden; border-radius: 6px; }
+
+/* ------------------------------------------------------------ Storage: make room */
+
+.orbit-packing { position: relative; display: flex; align-items: center; gap: 16px; padding: 8px 0 12px; }
+.orbit-packing span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.orbit-packing b { font-variant-numeric: tabular-nums; }
+.orbit-packing i { position: absolute; inset: auto auto 0 0; height: 4px; border-radius: 2px; background: var(--c-text); }
+.orbit-packing::after { content: ''; position: absolute; inset: auto 0 0; height: 4px; border-radius: 2px; background: var(--raise-strong); }
+.orbit-packing i { z-index: 1; }
+.orbit-packing-method { display: flex; flex-wrap: wrap; align-items: end; gap: 16px 24px; }
+.orbit-packing-method .orbit-quiet { padding-bottom: 8px; }

@@ -1,7 +1,10 @@
 import type { Game } from '../../types';
+import { PROTON_TIERS } from '../../data/protonTiers';
 import { statusLabel } from '../../data/status';
 import { START_LABELS, startOf } from '../../utils/libraryQuery';
 import { fmtBytes, fmtDate, fmtMinutes } from '../../utils/format';
+import { desktopOs } from '../../utils/platform';
+import { reportOf } from '../../utils/protonDb';
 import { StarInput } from '../ui/Stars';
 import { TvPlay } from './TvPlay';
 
@@ -44,6 +47,7 @@ export function TvDetails({
   onRate: (myRating: number) => void;
   onBack: () => void;
 }) {
+  const report = desktopOs() === 'linux' ? reportOf(game) : null;
   const earned = game.achievements?.filter((achievement) => achievement.unlocked).length ?? 0;
   return (
     <div className="orbit-tv-game" data-tv-scroll="">
@@ -82,6 +86,7 @@ export function TvDetails({
             ['Status', statusLabel(game.status)],
             ['Critics', game.meta?.rating != null && `${game.meta.rating} of 100`],
             ['Starts with', START_LABELS[startOf(game)]],
+            ['On Linux', report && report.tier !== 'unknown' && PROTON_TIERS[report.tier].label],
             ['Size', game.sizeBytes > 0 && fmtBytes(game.sizeBytes)],
             ['Added', fmtDate(game.addedAt)],
           ]}
