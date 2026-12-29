@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   directionsHeld,
   heldDirection,
@@ -12,6 +12,7 @@ import {
   type PadAction,
   type PadSnapshot,
 } from '../utils/gamepad';
+import type { PadMap } from '../utils/padMap';
 import { focusables, nearest, visible, type Direction } from '../utils/spatialFocus';
 
 interface NativePad {
@@ -171,20 +172,14 @@ function back() {
   window.dispatchEvent(new CustomEvent('orbit-pad-back'));
 }
 
-function play() {
-  window.dispatchEvent(new CustomEvent('orbit-pad-play'));
-}
-
-function search() {
-  window.dispatchEvent(new CustomEvent('orbit-pad-search'));
-}
-
-function details() {
-  window.dispatchEvent(new CustomEvent('orbit-pad-details'));
-}
-
 function page(direction: 'left' | 'right') {
   window.dispatchEvent(new CustomEvent('orbit-pad-page', { detail: direction }));
+}
+
+/** Which buttons are down, for the page that draws them. */
+function tellButtons(pad: PadSnapshot) {
+  const held = pad.buttons.flatMap((down, index) => (down ? [index] : []));
+  window.dispatchEvent(new CustomEvent('orbit-pad-buttons', { detail: held }));
 }
 
 /** Pixels per second from a stick axis. A light tilt stays slow; full tilt moves. */
@@ -208,12 +203,11 @@ function scrollByStick(pad: PadSnapshot, dt: number) {
 function act(action: PadAction) {
   if (action === 'activate') activate();
   else if (action === 'back') back();
-  else if (action === 'play') play();
-  else if (action === 'search') search();
-  else if (action === 'details') details();
   else if (action === 'page-left') page('left');
   else if (action === 'page-right') page('right');
-  else move(action);
+  else if (action === 'up' || action === 'down' || action === 'left' || action === 'right') move(action);
+  // The rest are for whichever page is open to answer.
+  else window.dispatchEvent(new CustomEvent(`orbit-pad-${action}`));
 }
 
 function ensureFocus() {
@@ -239,7 +233,9 @@ function ensureFocus() {
  * window the moment a controller is plugged in, so only the desktop reader
  * is used there.
  */
-export function useGamepad() {
+export function useGamepad(map: PadMap) {
+  const buttons = useRef(map);
+  buttons.current = map;
   useEffect(() => {
     let timer = 0;
     let previous: PadSnapshot | null = null;
@@ -313,7 +309,8 @@ export function useGamepad() {
       // back to the top. It starts counting only after it has been let go.
       restHold = restReady ? releaseRest(restHold, heldNow) : heldNow;
       restReady = true;
-      const edges = withoutRest(padEdgesWhenOwned(ownsPad(), previous, now), restHold);
+      const edges = withoutRest(padEdgesWhenOwned(ownsPad(), previous, now, buttons.current), restHold);
+      if (now.buttons.some((down, index) => down !== (previous?.buttons[index] === true))) tellButtons(now);
       previous = now;
       if (edges.length === 0) return;
       document.documentElement.classList.add('orbit-pad');

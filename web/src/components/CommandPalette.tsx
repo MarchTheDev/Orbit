@@ -15,6 +15,7 @@ import {
   FolderOpen,
   FolderPlus,
   Gamepad,
+  Gamepad2,
   HardDrive,
   Heart,
   House,
@@ -135,6 +136,7 @@ const PAGE_ROWS: Record<Page, Pick<PaletteRow, 'hint' | 'keywords' | 'Icon'>> = 
   storage: { hint: 'What your games take up, and moving them', keywords: ['disk', 'drives', 'space', 'move'], Icon: HardDrive },
   saves: { hint: 'Save backups and clouds', keywords: ['backups', 'cloud'], Icon: Save },
   launchers: { hint: 'Bring in games from Steam and others', keywords: ['steam', 'epic', 'gog', 'lutris', 'import', 'scan'], Icon: Download },
+  controllers: { hint: 'What the buttons do in Orbit', keywords: ['gamepad', 'buttons', 'xbox', 'playstation', 'remap', 'profile'], Icon: Gamepad2 },
   settings: { hint: 'How Orbit looks and works', keywords: ['preferences', 'options', 'config'], Icon: Settings },
 };
 

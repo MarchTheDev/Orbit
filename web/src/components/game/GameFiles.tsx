@@ -14,7 +14,7 @@ import { storeAppId } from '../../utils/steam';
 import { CompressButton } from '../storage/CompressButton';
 
 /** Where the game is on this PC, how it starts, and where to read more. */
-export function GameFiles({ game, onEdit, onFindOnSteam }: { game: Game; onEdit: () => void; onFindOnSteam: () => void }) {
+export function GameFiles({ game, onEdit, onFindOnSteam, ownButtons, onButtons }: { game: Game; onEdit: () => void; ownButtons: boolean; onButtons: () => void; onFindOnSteam: () => void }) {
   const appId = storeAppId(game);
   const folder = game.installDir;
   const packed = useCompression().packed[game.id];
@@ -50,6 +50,13 @@ export function GameFiles({ game, onEdit, onFindOnSteam }: { game: Game; onEdit:
             </dd>
           </div>
         )}
+        <div>
+          <dt>Controller</dt>
+          <dd className="orbit-row-action">
+            <span>{ownButtons ? 'Its own buttons in Orbit' : 'The same buttons as everywhere'}</span>
+            <button type="button" className="orbit-btn-plain" onClick={onButtons}>{ownButtons ? 'Change' : 'Give it its own'}</button>
+          </dd>
+        </div>
         <div><dt>Added</dt><dd>{fmtDate(game.addedAt)}</dd></div>
       </dl>
       <div className="orbit-links">

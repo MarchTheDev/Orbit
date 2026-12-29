@@ -1,5 +1,5 @@
 import {
-  BookOpen, CalendarDays, ChartColumn, Clock, Download, Gamepad, HardDrive, House, Images, Library, ListChecks, Save, Search, Settings2, Tv,
+  BookOpen, CalendarDays, ChartColumn, Clock, Download, Gamepad, Gamepad2, HardDrive, House, Images, Library, ListChecks, Save, Search, Settings2, Tv,
   type LucideIcon,
 } from 'lucide-react';
 import type { Page, Settings } from '../../types';
@@ -21,6 +21,7 @@ const ICONS: Record<Page, LucideIcon> = {
   storage: HardDrive,
   saves: Save,
   launchers: Download,
+  controllers: Gamepad2,
   settings: Settings2,
 };
 

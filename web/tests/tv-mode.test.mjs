@@ -4,6 +4,7 @@
  * jsdom lays nothing out, so each control is given a place here: the buttons at
  * the top on one line, the game's own buttons below them, then the covers.
  */
+import { DEFAULT_PAD_MAP } from '../src/utils/padMap.ts';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SAMPLE_GAMES } from '../src/data/sampleGames.ts';
@@ -47,6 +48,7 @@ const open = async (runningId = null, games = library) => {
   localStorage.clear();
   Object.assign(calls, { play: [], stop: 0, exit: 0, edit: [], star: [] });
   await act(async () => root.render(createElement(TvMode, {
+    pad: { map: DEFAULT_PAD_MAP, names: 'xbox' },
     key: ++mounts, games, runningId, sound: undefined, setSound: () => {},
     onPlay: ({ id }) => calls.play.push(id), onStop: () => { calls.stop += 1; }, onExit: () => { calls.exit += 1; },
     onOpenSettings: () => {}, onAddGame: () => {}, onEditGame: ({ id }) => calls.edit.push(id), onToggleFavorite: (id) => calls.star.push(id), onPower: () => {},

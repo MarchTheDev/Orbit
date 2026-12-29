@@ -8,6 +8,7 @@
  */
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { DEFAULT_PAD_MAP } from '../utils/padMap';
 import type { Game, Settings } from '../types';
 import { DEFAULT_SETTINGS, SAMPLE_GAMES } from '../data/sampleGames';
 import { applyTheme } from '../data/themes';
@@ -84,6 +85,7 @@ function Preview() {
       {surface === 'stardeck' && (
         <div className="orbit-deck-preview" style={{ position: 'relative', height: '82vh', borderRadius: 18, overflow: 'hidden' }}>
           <TvMode
+          pad={{ map: DEFAULT_PAD_MAP, names: 'xbox' }}
             games={games}
             onPlay={() => undefined}
             onStop={() => undefined}

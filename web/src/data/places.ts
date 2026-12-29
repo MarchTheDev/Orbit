@@ -37,6 +37,7 @@ export const PLACE_GROUPS: PlaceGroup[] = [
       { page: 'storage', label: 'Storage' },
       { page: 'saves', label: 'Saves' },
       { page: 'launchers', label: 'Launchers' },
+      { page: 'controllers', label: 'Controllers' },
     ],
   },
 ];

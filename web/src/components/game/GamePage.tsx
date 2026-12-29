@@ -55,6 +55,8 @@ export function GamePage({
   onRunLaunch,
   onRunCompanion,
   onFindOnSteam,
+  ownButtons,
+  onButtons,
   onChanged,
   onBack,
 }: {
@@ -75,6 +77,9 @@ export function GamePage({
   onRunLaunch: (index: number) => void;
   onRunCompanion: (index: number) => void;
   onFindOnSteam: () => void;
+  /** Whether a controller's buttons were changed for this game. */
+  ownButtons: boolean;
+  onButtons: () => void;
   onChanged: () => void;
   onBack: () => void;
 }) {
@@ -160,7 +165,7 @@ export function GamePage({
           <div className="orbit-section-head"><h2>Captures</h2></div>
           <GameCaptures game={game} />
         </LazySection>
-        <section id={anchor('files')}><GameFiles game={game} onEdit={onEdit} onFindOnSteam={onFindOnSteam} /></section>
+        <section id={anchor('files')}><GameFiles game={game} onEdit={onEdit} onFindOnSteam={onFindOnSteam} ownButtons={ownButtons} onButtons={onButtons} /></section>
       </div>
     </div>
   );

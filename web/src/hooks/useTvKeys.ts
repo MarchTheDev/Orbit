@@ -10,6 +10,7 @@ interface TvKeys {
   play: () => void;
   search: () => void;
   details: () => void;
+  favorite: () => void;
   page: () => void;
   /** A letter from a real keyboard, or 'del'. */
   type: (key: string) => void;
@@ -86,6 +87,7 @@ export function useTvKeys(root: RefObject<HTMLElement | null>, keys: TvKeys) {
       ['orbit-pad-play', pad(() => latest.current.play())],
       ['orbit-pad-search', pad(() => latest.current.search())],
       ['orbit-pad-details', pad(() => latest.current.details())],
+      ['orbit-pad-favorite', pad(() => latest.current.favorite())],
       ['orbit-pad-page', pad(() => latest.current.page())],
     ];
     window.addEventListener('keydown', onKey);

@@ -6,6 +6,8 @@
  * later overlay can use the same answers.
  */
 
+import { DEFAULT_PAD_MAP, type PadMap } from './padMap';
+
 export interface PadSnapshot {
   buttons: boolean[];
   axes: number[];
@@ -18,7 +20,8 @@ export type PadAction =
   | 'right'
   | 'activate'
   | 'back'
-  | 'play' | 'search' | 'details'
+  | 'play' | 'search' | 'details' | 'favorite'
+  | 'tv' | 'settings'
   | 'page-left'
   | 'page-right';
 
@@ -34,8 +37,8 @@ export function mayHandleGamepadInput(overlayOpen: boolean, visible: boolean, fo
 }
 
 /** Do not turn a button held in the background into a fresh action on refocus. */
-export function padEdgesWhenOwned(ownsWindow: boolean, previous: PadSnapshot | null, next: PadSnapshot): PadAction[] {
-  return ownsWindow ? padEdges(previous, next) : [];
+export function padEdgesWhenOwned(ownsWindow: boolean, previous: PadSnapshot | null, next: PadSnapshot, map: PadMap = DEFAULT_PAD_MAP): PadAction[] {
+  return ownsWindow ? padEdges(previous, next, map) : [];
 }
 
 /**
@@ -43,16 +46,12 @@ export function padEdgesWhenOwned(ownsWindow: boolean, previous: PadSnapshot | n
  * has just crossed the dead zone. Holding a direction repeats elsewhere, so
  * this function itself fires once per press.
  */
-export function padEdges(previous: PadSnapshot | null, next: PadSnapshot): PadAction[] {
+export function padEdges(previous: PadSnapshot | null, next: PadSnapshot, map: PadMap = DEFAULT_PAD_MAP): PadAction[] {
   const actions: PadAction[] = [];
   const pressed = (index: number) => next.buttons[index] === true && previous?.buttons[index] !== true;
-  if (pressed(0)) actions.push('activate');
-  if (pressed(1)) actions.push('back');
-  if (pressed(2)) actions.push('search');
-  if (pressed(3)) actions.push('details');
-  if (pressed(9)) actions.push('play');
-  if (pressed(4)) actions.push('page-left');
-  if (pressed(5)) actions.push('page-right');
+  for (const [button, command] of Object.entries(map)) {
+    if (command && pressed(Number(button))) actions.push(command);
+  }
   if (pressed(12)) actions.push('up');
   if (pressed(13)) actions.push('down');
   if (pressed(14)) actions.push('left');

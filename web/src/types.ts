@@ -1,3 +1,5 @@
+import type { ControllerSettings } from './utils/padMap';
+
 /**
  * One capture shortcut as a controller sees it.
  *
@@ -404,7 +406,7 @@ export type CoverCorners = 'square' | 'soft' | 'round';
 export type Page =
   | 'home' | 'library' | 'roms'
   | 'backlog' | 'releases' | 'logs' | 'sessions' | 'statistics' | 'album'
-  | 'storage' | 'saves' | 'launchers'
+  | 'storage' | 'saves' | 'launchers' | 'controllers'
   | 'settings';
 
 /** A game imported from a Steam library. */
@@ -671,6 +673,8 @@ export interface Theme {
 }
 
 export interface Settings {
+  /** What a controller's buttons do inside Orbit. */
+  controller?: ControllerSettings;
   /** Player-created palettes, managed on the in-app Custom themes page. */
   customThemes?: Theme[];
   theme: string;

@@ -30,6 +30,7 @@ import { closeApp, customTitleBar } from './services/windowChrome';
 import { backlogMenu, libraryMenu, type GameActions } from './utils/gameMenu';
 import { inLibraryShelf, libraryCount, onBacklogPage, onDisk, onJournalPage } from './utils/library';
 import { BUILT_IN_VIEWS, queryLibrary } from './utils/libraryQuery';
+import { EVERYWHERE, TV, gameScope, padMapFor } from './utils/padMap';
 import { desktopOs } from './utils/platform';
 import { useReleaseDay } from './hooks/useReleaseDay';
 import { getUnreleasedBacklogGames } from './utils/releaseCalendar';
@@ -47,6 +48,7 @@ import { ThemeManagerPage } from './components/ThemeManagerPage';
 import { TvMode } from './components/tv/TvMode';
 import { Album } from './components/album/Album';
 import { Backlog } from './components/backlog/Backlog';
+import { Controllers } from './components/controllers/Controllers';
 import { GameEditDialog } from './components/detail/GameEditDialog';
 import { GamePage } from './components/game/GamePage';
 import { Home } from './components/home/Home';
@@ -98,6 +100,8 @@ export default function App() {
   /** The console whose games the ROMs page is showing. */
   const [romSystem, setRomSystem] = useState<string | null>(null);
   const [settingsJump, setSettingsJump] = useState<{ id: string } | null>(null);
+  /** The controller profile being looked at. */
+  const [padScope, setPadScope] = useState(EVERYWHERE);
   const [journalFocus, setJournalFocus] = useState<{ id: string; token: number } | null>(null);
   const [themeManager, setThemeManager] = useState(false);
   const { tv, enterTv, leaveTv } = useTvMode();
@@ -133,7 +137,6 @@ export default function App() {
   const dragOver = useIncomingPrograms((paths) => setAdding({ paths }));
   useWindowReveal(settings !== null);
   useLaunchImports({ ready, settings, games, addGames, updateGame });
-  useGamepad();
 
   /* ------------------------------------------------------------ getting around */
 
@@ -210,6 +213,13 @@ export default function App() {
   }, [reload, settings, games]);
 
   const { session, play, stop, runCompanion, runAlternative, busy, notice, error } = useSession(onSessionEnded);
+  /** The buttons in force: everywhere, then TV mode, then the game in front. */
+  const pad = useMemo(() => {
+    const inFront = session?.gameId ?? (tv ? null : selectedId);
+    const scopes = [...(tv ? [TV] : []), ...(inFront ? [gameScope(inFront)] : [])];
+    return { map: padMapFor(settings?.controller, scopes), names: settings?.controller?.names ?? 'xbox' } as const;
+  }, [settings?.controller, session?.gameId, tv, selectedId]);
+  useGamepad(pad.map);
   useOverlayLink({ overlayAvailable, settings, setSettings, booted, session, openSettings });
 
   // The clock only ticks while something runs.
@@ -406,17 +416,33 @@ export default function App() {
     [played],
   );
 
-  // Start, Back and the shoulder buttons. TV mode answers its own.
+  // The two that mean the same on the desktop and in TV mode.
+  useEffect(() => {
+    const onTv = () => void (tv ? leaveTv() : enterTv());
+    const onSettings = () => (tv ? setTvSettings(true) : openSettings());
+    window.addEventListener('orbit-pad-tv', onTv);
+    window.addEventListener('orbit-pad-settings', onSettings);
+    return () => {
+      window.removeEventListener('orbit-pad-tv', onTv);
+      window.removeEventListener('orbit-pad-settings', onSettings);
+    };
+  });
+
+  // Everything else a button can do. TV mode answers its own.
   useEffect(() => {
     if (tv) return;
+    /** The game under the ring, or the one that is open. */
+    const inFront = () => {
+      const tile = document.activeElement?.closest<HTMLElement>('[data-orbit-game]') ?? null;
+      const id = tile?.getAttribute('data-orbit-game') ?? selectedId;
+      return { tile, game: games.find((game) => game.id === id) ?? null };
+    };
     const onPlay = () => {
       if (session) {
         void stop();
         return;
       }
-      const tile = document.activeElement?.closest<HTMLElement>('[data-orbit-game]');
-      const under = tile?.getAttribute('data-orbit-game');
-      const picked = games.find((game) => game.id === (under ?? selectedId));
+      const { tile, game: picked } = inFront();
       // A ROM that has never been played is not a game yet. Pressing it is.
       if (tile && !picked) {
         tile.click();
@@ -434,16 +460,23 @@ export default function App() {
       if (selectedId) return;
       goPage(neighbourPage(page, (event as CustomEvent<string>).detail === 'left' ? 'left' : 'right'));
     };
-    const onSearch = () => setPalette(true);
-    window.addEventListener('orbit-pad-search', onSearch);
-    window.addEventListener('orbit-pad-play', onPlay);
-    window.addEventListener('orbit-pad-back', onBack);
-    window.addEventListener('orbit-pad-page', onPage);
+    const listeners: [string, (event: Event) => void][] = [
+      ['orbit-pad-search', () => setPalette(true)],
+      ['orbit-pad-play', onPlay],
+      ['orbit-pad-back', onBack],
+      ['orbit-pad-page', onPage],
+      ['orbit-pad-details', () => {
+        const { game } = inFront();
+        if (game) openGame(game.id);
+      }],
+      ['orbit-pad-favorite', () => {
+        const { game } = inFront();
+        if (game) toggleFavorite(game.id);
+      }],
+    ];
+    for (const [name, run] of listeners) window.addEventListener(name, run);
     return () => {
-      window.removeEventListener('orbit-pad-search', onSearch);
-      window.removeEventListener('orbit-pad-play', onPlay);
-      window.removeEventListener('orbit-pad-back', onBack);
-      window.removeEventListener('orbit-pad-page', onPage);
+      for (const [name, run] of listeners) window.removeEventListener(name, run);
     };
   });
 
@@ -638,6 +671,7 @@ export default function App() {
     return (
       <>
         <TvMode
+          pad={pad}
           games={played}
           runningId={session?.gameId ?? null}
           sound={settings.sound}
@@ -787,6 +821,15 @@ export default function App() {
           onAdd={openAdd}
         />
       );
+      case 'controllers': return (
+        <Controllers
+          games={games}
+          controller={settings.controller}
+          onChange={(controller) => setSettings({ controller })}
+          scope={padScope}
+          onScope={setPadScope}
+        />
+      );
       case 'saves': return <Saves games={games} settings={settings} setSettings={setSettings} />;
       default: return (
         <Library
@@ -890,6 +933,11 @@ export default function App() {
                     onRunLaunch={(index) => void startAnotherWay(selected, runAlternative, index)}
                     onRunCompanion={(index) => void startAnotherWay(selected, runCompanion, index)}
                     onFindOnSteam={() => setImporting('steam')}
+                    ownButtons={settings.controller?.maps?.[gameScope(selected.id)] !== undefined}
+                    onButtons={() => {
+                      setPadScope(gameScope(selected.id));
+                      goPage('controllers');
+                    }}
                     onChanged={() => void reload()}
                     onBack={() => setSelectedId(null)}
                   />

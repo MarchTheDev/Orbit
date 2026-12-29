@@ -1,0 +1,25 @@
+/* Controllers: the profiles, the controller itself, and the jobs of one button. */
+.orbit-scopes { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 28px; }
+.orbit-scopes > button:not(.orbit-btn-plain) { max-width: 240px; height: 36px; padding: 0 14px; overflow: hidden; border: 0; border-radius: 8px; background: none; color: var(--c-muted); font-size: 15px; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.orbit-scopes > button:not(.orbit-btn-plain):hover { background: var(--raise); color: var(--c-text); }
+.orbit-scopes > button[aria-pressed='true'] { background: var(--raise-strong); color: var(--c-text); }
+.orbit-controllers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: 32px 56px; align-items: start; }
+.orbit-pad-drawing { display: block; width: 100%; max-width: 620px; margin: 0 auto 16px; overflow: visible; user-select: none; }
+.orbit-pad-drawing .is-body { fill: var(--raise); stroke: var(--hairline-strong); stroke-width: 2; }
+.orbit-pad-drawing .is-cross { fill: none; stroke: var(--c-muted); stroke-width: 2; stroke-linejoin: round; opacity: .6; }
+.orbit-pad-drawing g { cursor: pointer; outline: none; }
+.orbit-pad-drawing g :is(circle, rect) { fill: var(--c-panel); stroke: var(--c-muted); stroke-width: 2; }
+.orbit-pad-drawing text { fill: var(--c-text); font-size: 13px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+.orbit-pad-drawing g[data-idle] text { fill: var(--c-muted); }
+.orbit-pad-drawing g:hover :is(circle, rect) { stroke: var(--c-text); }
+.orbit-pad-drawing g[aria-pressed='true'] :is(circle, rect) { fill: var(--c-text); stroke: var(--c-text); }
+.orbit-pad-drawing g[aria-pressed='true'] text { fill: var(--c-bg); }
+.orbit-pad-drawing g[data-held] :is(circle, rect) { fill: var(--c-accent); stroke: var(--c-accent); }
+.orbit-pad-drawing g[data-held] text { fill: var(--c-on-accent); }
+.orbit-pad-drawing g:is(:focus-visible, .orbit-pad-focus) :is(circle, rect) { stroke: var(--c-accent); stroke-width: 4; }
+.orbit-jobs { display: grid; margin-bottom: 12px; border-top: 1px solid var(--hairline); }
+.orbit-jobs button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border: 0; border-bottom: 1px solid var(--hairline); background: none; font-size: 15px; text-align: left; cursor: pointer; }
+.orbit-jobs button:hover, .orbit-jobs button[aria-checked='true'] { background: var(--raise); }
+.orbit-jobs small { margin-left: auto; color: var(--c-muted); font-size: 13px; }
+.orbit-jobs svg { width: 18px; height: 18px; margin-left: auto; stroke-width: 1.75; }
+@media (max-width: 980px) { .orbit-controllers { grid-template-columns: minmax(0, 1fr); } }

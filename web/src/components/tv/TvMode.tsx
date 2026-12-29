@@ -10,15 +10,24 @@ import { TvCovers } from './TvCovers';
 import { TvDetails } from './TvDetails';
 import { TvKeyboard } from './TvKeyboard';
 import { TvOptions } from './TvOptions';
+import { buttonFor, buttonPrint, type PadCommand, type PadMap, type PadNames } from '../../utils/padMap';
 import { TvPlay } from './TvPlay';
 
 type View = 'home' | 'all' | 'search';
 
+interface PadLabels {
+  map: PadMap;
+  names: PadNames;
+}
+
 /** What each button does right now, along the bottom of the screen. */
-function Hints({ rows }: { rows: [button: string, does: string][] }) {
+function Hints({ rows, pad }: { rows: [command: PadCommand, does: string][]; pad: PadLabels }) {
   return (
     <footer className="orbit-tv-hints" aria-hidden>
-      {rows.map(([button, does]) => <span key={button}><kbd>{button}</kbd>{does}</span>)}
+      {rows.map(([command, does]) => {
+        const button = buttonFor(command, pad.map);
+        return button !== null && <span key={command}><kbd>{buttonPrint(button, pad.names)}</kbd>{does}</span>;
+      })}
     </footer>
   );
 }
@@ -28,6 +37,7 @@ function Hints({ rows }: { rows: [button: string, does: string][] }) {
  * in a row under it. Everything works with a controller, a keyboard or a mouse.
  */
 export function TvMode({
+  pad,
   games,
   runningId,
   sound,
@@ -42,6 +52,8 @@ export function TvMode({
   onRate,
   onPower,
 }: {
+  /** The buttons as they are set now, for the hints along the bottom. */
+  pad: PadLabels;
   games: Game[];
   /** The game with the clock running, if there is one. */
   runningId: string | null;
@@ -146,6 +158,7 @@ export function TvMode({
     play: () => play(running ?? selected),
     search: () => go(view === 'search' ? 'home' : 'search'),
     details: () => selected && !options && (detailId ? setDetailId(null) : open(selected)),
+    favorite: () => selected && !options && onToggleFavorite(selected.id),
     page: () => go(view === 'all' ? 'home' : 'all'),
     type: (key) => {
       if (options || detailId || (view !== 'search' && key === 'del')) return;
@@ -198,7 +211,7 @@ export function TvMode({
             onRate={(myRating) => onRate(detailed.id, myRating)}
             onBack={() => setDetailId(null)}
           />
-          <Hints rows={[['A', 'Choose'], ['Y', 'Close'], ['B', 'Back']]} />
+          <Hints pad={pad} rows={[['activate', 'Choose'], ['details', 'Close'], ['back', 'Back']]} />
         </>
       ) : view === 'search' ? (
         <main className="orbit-tv-stage">
@@ -207,7 +220,7 @@ export function TvMode({
           {row.length > 0
             ? <TvCovers games={row} selectedId={selected?.id ?? null} runningId={runningId} onSelect={setSelectedId} onPress={play} />
             : <p className="orbit-tv-none">No game by that name</p>}
-          <Hints rows={[['A', 'Play'], ['Y', 'Details'], ['X', 'Close search'], ['B', 'Back']]} />
+          <Hints pad={pad} rows={[['activate', 'Play'], ['details', 'Details'], ['search', 'Close search'], ['back', 'Back']]} />
         </main>
       ) : !selected ? (
         <main className="orbit-tv-stage">
@@ -219,7 +232,7 @@ export function TvMode({
         <main className="orbit-tv-all">
           <h1>All games <small>{all.length}</small></h1>
           <div data-tv-scroll=""><TvCovers grid named games={all} selectedId={selected.id} runningId={runningId} onSelect={setSelectedId} onPress={open} /></div>
-          <Hints rows={[['A', 'Details'], ['X', 'Search'], ['RB', 'Home'], ['B', 'Back']]} />
+          <Hints pad={pad} rows={[['activate', 'Details'], ['search', 'Search'], ['page-right', 'Home'], ['back', 'Back']]} />
         </main>
       ) : (
         <main className="orbit-tv-stage">
@@ -230,7 +243,7 @@ export function TvMode({
             <button type="button" onClick={() => open(selected)}>Details</button>
           </div>
           <TvCovers games={row} selectedId={selected.id} runningId={runningId} onSelect={setSelectedId} onPress={play} />
-          <Hints rows={[['A', act], ['Y', 'Details'], ['X', 'Search'], ['RB', 'All games'], ['B', 'Leave']]} />
+          <Hints pad={pad} rows={[['activate', act], ['details', 'Details'], ['search', 'Search'], ['page-right', 'All games'], ['back', 'Leave']]} />
         </main>
       )}
 
