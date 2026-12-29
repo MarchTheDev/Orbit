@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { CheckSquare, Filter, Plus, X } from 'lucide-react';
 import type { Game, LibraryQuery, LibraryView } from '../../types';
 import { useLibraryDisplay } from '../../hooks/useLibraryDisplay';
+import { useSteady } from '../../hooks/useSteady';
 import { useSelection } from '../../hooks/useSelection';
 import { canCompress, compress, stopCompression } from '../../services/compression';
 import { planBulkEdit, type BulkPatch, type GameChange } from '../../utils/bulkEdit';
@@ -84,16 +85,20 @@ export function Library({
   const [display, setDisplay] = useLibraryDisplay();
   const [confirmRemove, setConfirmRemove] = useState(false);
   const groups = useMemo(() => groupLibrary(games, display.group), [games, display.group]);
+  const starts = useMemo(() => {
+    let above = 0;
+    return groups.map((group) => (above += group.games.length) - group.games.length);
+  }, [groups]);
   const ids = useMemo(() => groups.flatMap((group) => group.games.map((game) => game.id)), [groups]);
   const selection = useSelection(ids);
   const picked = games.filter((game) => selection.active && selection.has(game.id));
   const narrowed = !sameQuery({ ...query, sort: 'title' }, { ...activeView.query, sort: 'title' });
   const owned = allGames.some((game) => !game.planned);
 
-  const shelfActions: ShelfActions = {
+  const shelfActions = useSteady<ShelfActions>({
     ...actions,
     onSelect: (id, range) => (selection.active ? selection.toggle(id, range) : selection.start(id)),
-  };
+  });
 
   const applyToPicked = (patch: BulkPatch, done: string) => {
     const { apply, undo } = planBulkEdit(picked, patch);
@@ -184,12 +189,12 @@ export function Library({
           </div>
 
           {games.length > 0 ? (
-            groups.map((group) => (
+            groups.map((group, at) => (
               <section key={group.name} className="orbit-librarygroup">
                 {group.name && <h2 className="orbit-title-2">{group.name} <small>{group.games.length}</small></h2>}
-                {display.layout === 'list' && <GameList {...shelf} games={group.games} onReorder={reorder} />}
+                {display.layout === 'list' && <GameList {...shelf} from={starts[at]} games={group.games} onReorder={reorder} />}
                 {display.layout === 'spines' && <SpineShelf {...shelf} games={group.games} />}
-                {display.layout === 'covers' && <CoverShelf {...shelf} games={group.games} onReorder={reorder} display={display} width={coverWidth} />}
+                {display.layout === 'covers' && <CoverShelf {...shelf} from={starts[at]} games={group.games} onReorder={reorder} display={display} width={coverWidth} />}
               </section>
             ))
           ) : !owned ? (

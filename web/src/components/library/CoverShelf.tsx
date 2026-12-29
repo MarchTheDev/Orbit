@@ -7,8 +7,11 @@ import { fmtMinutes } from '../../utils/format';
 import { storyProgress } from '../../utils/libraryQuery';
 import { cn } from '../../utils/cn';
 import { Cover } from '../ui/Cover';
+import { Near } from '../ui/Near';
 import { OrbitRing } from '../ui/OrbitRing';
 
+/** How many games are drawn before anything is measured. */
+export const FIRST_SCREEN = 40;
 const CORNER_PX = { square: 0, soft: 6, round: 18 } as const;
 
 export interface ShelfActions {
@@ -23,6 +26,8 @@ export interface ShelfActions {
 
 export interface ShelfProps {
   games: Game[];
+  /** How many games are drawn above these, in the groups before. */
+  from?: number;
   runningId: string | null;
   selecting: boolean;
   isSelected: (id: string) => boolean;
@@ -37,6 +42,7 @@ export function pressGame(event: MouseEvent, id: string, selecting: boolean, act
 
 export function CoverShelf({
   games,
+  from = 0,
   runningId,
   selecting,
   isSelected,
@@ -59,8 +65,8 @@ export function CoverShelf({
         '--orbit-cover-radius': `${CORNER_PX[display.corners]}px`,
       } as React.CSSProperties}
     >
-      {games.map((game) => (
-        <div key={game.id} className="orbit-tile" data-dragging={dragging === game.id || undefined} data-orbit-game={game.id} {...bind(game.id)}>
+      {games.map((game, index) => (
+        <Near key={game.id} first={from + index < FIRST_SCREEN} className="orbit-tile" data-dragging={dragging === game.id || undefined} data-orbit-game={game.id} {...bind(game.id)}>
           <Tile
             game={game}
             running={game.id === runningId}
@@ -69,7 +75,7 @@ export function CoverShelf({
             display={display}
             actions={actions}
           />
-        </div>
+        </Near>
       ))}
     </div>
   );

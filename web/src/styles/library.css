@@ -44,6 +44,7 @@
 .orbit-shelf { display: grid; gap: 28px 20px; padding-top: 12px; }
 /* Tiles off the screen are skipped, so a thousand games scroll like fifty. */
 .orbit-tile { min-width: 0; user-select: none; content-visibility: auto; contain-intrinsic-size: auto 280px; }
+.orbit-tile:empty { min-height: 280px; }
 .orbit-tile[data-dragging] { opacity: .9; content-visibility: visible; }
 .orbit-tile-cover {
   position: relative;
