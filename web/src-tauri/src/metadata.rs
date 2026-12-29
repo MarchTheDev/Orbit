@@ -1215,7 +1215,7 @@ mod tests {
     fn a_short_prefix_does_not_auto_match_an_unrelated_sequel() {
         let items = vec![item(1, "Sonic Frontiers"), item(2, "Sonic Generations"), item(3, "Sonic")];
         assert_eq!(best_match(&items, "Sonic").map(|found| found.id), Some(3));
-        assert_eq!(best_match(&items[..2], "Sonic"), None);
+        assert!(best_match(&items[..2], "Sonic").is_none());
     }
 
     #[test]
