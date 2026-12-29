@@ -1,6 +1,6 @@
 import { GameJournal } from '../journal/GameJournal';
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
-import { Check, MoreHorizontal, Pencil, Square, Star } from 'lucide-react';
+import { Check, MoreHorizontal, Pencil, Square, Heart } from 'lucide-react';
 import type { ActiveSession, Game } from '../../types';
 import { markPadFocus, padJustActivated } from '../../hooks/useGamepad';
 import type { MenuItem } from '../ui/ContextMenu';
@@ -10,6 +10,7 @@ import { AchievementsTab } from './AchievementsTab';
 import { GameCaptures } from './GameCaptures';
 import { GameFiles } from './GameFiles';
 import { GamePoster } from './GamePoster';
+import { GameReview } from './GameReview';
 import { GameSessions } from './GameSessions';
 import { GameStory } from './GameStory';
 import { LazySection } from './LazySection';
@@ -17,6 +18,7 @@ import { PlayButton } from './PlayButton';
 
 const SECTIONS = [
   { id: 'story', label: 'Story' },
+  { id: 'review', label: 'Your review' },
   { id: 'journal', label: 'Journal' },
   { id: 'time', label: 'Time' },
   { id: 'achievements', label: 'Achievements' },
@@ -129,7 +131,7 @@ export function GamePage({
             aria-pressed={game.favorite}
             onClick={() => onUpdate({ favorite: !game.favorite })}
           >
-            <Star className="size-4" strokeWidth={1.5} fill={game.favorite ? 'currentColor' : 'none'} /> Favorite
+            <Heart className="size-4" strokeWidth={1.5} fill={game.favorite ? 'currentColor' : 'none'} /> Favorite
           </button>
           <Popover label="More actions" role="menu" align="end" className="is-above" buttonClassName="orbit-poster-btn" button={<MoreHorizontal className="size-4" strokeWidth={1.5} />}>
             {(close) => <MenuRows items={menu} onDone={close} />}
@@ -145,6 +147,7 @@ export function GamePage({
           ))}
         </nav>
         <section id={anchor('story')}><GameStory game={game} liveSecs={liveSecs} onUpdate={onUpdate} /></section>
+        <section id={anchor('review')}><GameReview game={game} onUpdate={onUpdate} /></section>
         <section id={anchor('journal')}>
           <div className="orbit-section-head"><h2>Journal</h2></div>
           <GameJournal game={game} onNotes={(notes) => onUpdate({ notes })} />

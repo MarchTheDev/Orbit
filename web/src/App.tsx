@@ -623,6 +623,7 @@ export default function App() {
           onAddGame={openAdd}
           onEditGame={(game) => gameActions.edit(game.id)}
           onToggleFavorite={toggleFavorite}
+          onRate={(id, myRating) => gameActions.update(id, { myRating })}
           onPower={() => void leaveTv().then(() => closeApp())}
         />
         {tvSettings && (

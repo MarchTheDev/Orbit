@@ -186,3 +186,11 @@
   .orbit-plaincover i { display: block; }
 }
 .orbit-bareinput, .orbit-bareinput:focus-visible { outline: none; }
+
+/* Your own rating, to read and to give. */
+.orbit-stars { display: inline-flex; vertical-align: middle; }
+.orbit-stars svg { width: 16px; height: 16px; fill: var(--raise-strong); }
+.orbit-stars .is-on { fill: var(--c-text); }
+.orbit-starinput { display: flex; align-items: center; gap: 12px; margin: 0 0 16px -6px; color: var(--c-muted); }
+.orbit-starinput button { display: grid; width: 36px; height: 36px; place-items: center; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
+.orbit-starinput svg { width: 28px; height: 28px; }

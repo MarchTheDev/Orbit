@@ -1,4 +1,4 @@
-import { CalendarDays, Check, Eye, EyeOff, FolderOpen, Info, MoveRight, Pencil, Play, Square, Star, Trash2, X } from 'lucide-react';
+import { CalendarDays, Check, Eye, EyeOff, FolderOpen, Info, MoveRight, Pencil, Play, Square, Heart, Trash2, X } from 'lucide-react';
 import type { MenuItem } from '../components/ui/ContextMenu';
 import { STATUS_OPTIONS } from '../data/status';
 import type { Game } from '../types';
@@ -18,7 +18,7 @@ export interface GameActions {
 
 const favorite = (game: Game, actions: GameActions): MenuItem => ({
   label: game.favorite ? 'Remove from favorites' : 'Add to favorites',
-  icon: Star,
+  icon: Heart,
   onSelect: () => actions.update(game.id, { favorite: !game.favorite }),
 });
 

@@ -29,7 +29,6 @@ import {
   Settings,
   SlidersHorizontal,
   Square,
-  Star,
   Tag,
   Tv,
   X,
@@ -1624,7 +1623,7 @@ function GamePreview({ game, running, onToggleFavorite }: { game: Game; running:
             onClick={() => onToggleFavorite(game.id)}
             className="grid size-7 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-panel2 hover:text-amber-300"
           >
-            <Star className="size-4" fill={game.favorite ? 'currentColor' : 'none'} />
+            <Heart className="size-4" fill={game.favorite ? 'currentColor' : 'none'} />
           </button>
         )}
       </div>

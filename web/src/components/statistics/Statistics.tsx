@@ -7,6 +7,7 @@ import { START_LABELS, startOf } from '../../utils/libraryQuery';
 import { binSessions, PERIODS, rankGames, type Period } from '../../utils/playtime';
 import { Cover } from '../ui/Cover';
 import { PageHead } from '../ui/Page';
+import { Stars } from '../ui/Stars';
 import { PlayChart } from './PlayChart';
 
 const EVERYTHING = 20_000;
@@ -53,6 +54,7 @@ export function Statistics({ games, onOpenGame }: { games: Game[]; onOpenGame: (
       : `Played ${said}, on ${active} ${active === 1 ? unit : `${unit}s`}. ${busiest.label} was the busiest.`;
 
   const allTime = [...games].filter((game) => game.playSecs > 0).sort((a, b) => b.playSecs - a.playSecs).slice(0, ROWS);
+  const rated = shelf.filter((game) => game.myRating).sort((a, b) => b.myRating! - a.myRating! || b.playSecs - a.playSecs);
   const starts = Object.entries(START_LABELS)
     .map(([id, label]) => ({ label, secs: shelf.filter((game) => startOf(game) === id).reduce((sum, game) => sum + game.playSecs, 0) }))
     .filter(({ secs }) => secs > 0)
@@ -83,6 +85,16 @@ export function Statistics({ games, onOpenGame }: { games: Game[]; onOpenGame: (
           {allTime.map((game) => <GameRow key={game.id} game={game} secs={game.playSecs} top={allTime[0].playSecs} onOpen={onOpenGame} onFocus={setFocus} />)}
         </Ranking>
         <div>
+          {rated.length > 0 && (
+            <Ranking title="Your highest rated">
+              {rated.slice(0, 5).map((game) => (
+                <li key={game.id} className="orbit-factrow">
+                  <button type="button" className="orbit-factlink" onClick={() => onOpenGame(game.id)}>{game.title}</button>
+                  <Stars rating={game.myRating!} />
+                </li>
+              ))}
+            </Ranking>
+          )}
           <Ranking title="Where you play">
             {starts.map(({ label, secs }) => <li key={label} className="orbit-factrow"><span>{label}</span><b>{hours(secs)}</b></li>)}
           </Ranking>
@@ -91,6 +103,7 @@ export function Statistics({ games, onOpenGame }: { games: Game[]; onOpenGame: (
               <li key={value} className="orbit-factrow"><span>{label}</span><b>{shelf.filter((game) => game.status === value).length}</b></li>
             ))}
             <li className="orbit-factrow"><span>Favorites</span><b>{shelf.filter((game) => game.favorite).length}</b></li>
+            {rated.length > 0 && <li className="orbit-factrow"><span>Average of your {rated.length} {rated.length === 1 ? 'rating' : 'ratings'}</span><b>{(rated.reduce((sum, game) => sum + game.myRating!, 0) / rated.length / 2).toFixed(1)}</b></li>}
             <li className="orbit-factrow"><span>Longest session</span><b>{longest > 0 ? fmtMinutes(longest / 60) : 'None yet'}</b></li>
           </Ranking>
         </div>

@@ -1,8 +1,10 @@
-import { EyeOff, Eye, Star, StarOff, Trash2, X } from 'lucide-react';
+import { EyeOff, Eye, Heart, HeartOff, Star, Trash2, X } from 'lucide-react';
 import type { GameStatus } from '../../types';
 import type { BulkPatch } from '../../utils/bulkEdit';
 import { STATUS_OPTIONS } from '../../data/status';
+import { ratingText } from '../../utils/rating';
 import { Popover } from '../ui/Popover';
+import { Stars } from '../ui/Stars';
 
 /** What can be done to every selected game at once. */
 export function SelectionBar({
@@ -47,12 +49,28 @@ export function SelectionBar({
             </button>
           ))}
         </Popover>
+        <Popover label="Rate" role="menu" align="start" className="is-above" button={<><Star className="size-4" strokeWidth={1.5} /> Rate</>}>
+          {(close) => [10, 8, 6, 4, 2, 0].map((myRating) => (
+            <button
+              key={myRating}
+              type="button"
+              role="menuitem"
+              className="orbit-menu-row"
+              onClick={() => {
+                close();
+                onApply({ myRating }, myRating ? `rated ${ratingText(myRating)}` : 'no longer rated');
+              }}
+            >
+              {myRating ? <Stars rating={myRating} /> : 'No rating'}
+            </button>
+          ))}
+        </Popover>
         <button
           type="button"
           className="orbit-btn-plain"
           onClick={() => onApply({ favorite: !allFavorite }, allFavorite ? 'removed from favorites' : 'added to favorites')}
         >
-          {allFavorite ? <StarOff className="size-4" strokeWidth={1.5} /> : <Star className="size-4" strokeWidth={1.5} />}
+          {allFavorite ? <HeartOff className="size-4" strokeWidth={1.5} /> : <Heart className="size-4" strokeWidth={1.5} />}
           {allFavorite ? 'Unfavorite' : 'Favorite'}
         </button>
         <button type="button" className="orbit-btn-plain" onClick={() => onApply({ hidden: !allHidden }, allHidden ? 'shown again' : 'hidden')}>

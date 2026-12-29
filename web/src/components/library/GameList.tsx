@@ -1,10 +1,11 @@
-import { Check, Play, Square, Star } from 'lucide-react';
+import { Check, Play, Square, Heart } from 'lucide-react';
 import type { Game } from '../../types';
 import { statusLabel } from '../../data/status';
 import { fmtBytes, fmtDate, fmtMinutes } from '../../utils/format';
 import { storyProgress } from '../../utils/libraryQuery';
 import { cn } from '../../utils/cn';
 import { Cover } from '../ui/Cover';
+import { Stars } from '../ui/Stars';
 import { OrbitRing } from '../ui/OrbitRing';
 import { useDragReorder } from '../../hooks/useDragReorder';
 import { pressGame, type ShelfActions } from './CoverShelf';
@@ -32,6 +33,7 @@ export function GameList({
         <span />
         <span>Game</span>
         <span>Status</span>
+        <span>Your rating</span>
         <span>Last played</span>
         <span>Playtime</span>
         <span>Size</span>
@@ -67,6 +69,7 @@ export function GameList({
               : <Cover game={game} className="orbit-list-cover" fit="cover" />}
             <span className="orbit-list-title">{game.title}</span>
             <span>{running ? <span className="orbit-tile-live">Playing now</span> : statusLabel(game.status)}</span>
+            <span>{game.myRating ? <Stars rating={game.myRating} /> : ''}</span>
             <span>{game.lastPlayed ? fmtDate(game.lastPlayed) : 'Never'}</span>
             <span className="orbit-list-number">
               {progress !== null && progress > 0 && <OrbitRing progress={progress} size={12} />}
@@ -84,7 +87,7 @@ export function GameList({
                   actions.onToggleFavorite(game.id);
                 }}
               >
-                <Star className="size-4" strokeWidth={1.5} fill={game.favorite ? 'currentColor' : 'none'} />
+                <Heart className="size-4" strokeWidth={1.5} fill={game.favorite ? 'currentColor' : 'none'} />
               </button>
               <button
                 type="button"

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Eye, EyeOff, FolderOpen, Image as ImageIcon, RefreshCw, Search, Star } from 'lucide-react';
+import { Eye, EyeOff, FolderOpen, Image as ImageIcon, RefreshCw, Search, Heart } from 'lucide-react';
 import type { Game, HltbData, MetaData } from '../../types';
 import {
   findArtwork,
@@ -330,7 +330,7 @@ export function GameEditTab({
         </div>
         <div className="orbit-settings-flags">
           <button type="button" className="orbit-iconbtn" aria-pressed={favorite} onClick={() => setFavorite(!favorite)} title={favorite ? 'Remove from favorites' : 'Add to favorites'} aria-label={favorite ? 'Remove from favorites' : 'Add to favorites'}>
-            <Star className="size-4" fill={favorite ? 'currentColor' : 'none'} />
+            <Heart className="size-4" fill={favorite ? 'currentColor' : 'none'} />
           </button>
           <button type="button" className="orbit-iconbtn" aria-pressed={hidden} onClick={() => setHidden(!hidden)} title={hidden ? 'Show in the library' : 'Hide from the library'} aria-label={hidden ? 'Show in the library' : 'Hide from the library'}>
             {hidden ? <EyeOff className="size-4" /> : <Eye className="size-4" />}

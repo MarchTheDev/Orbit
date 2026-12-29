@@ -39,6 +39,7 @@ export function TvMode({
   onAddGame,
   onEditGame,
   onToggleFavorite,
+  onRate,
   onPower,
 }: {
   games: Game[];
@@ -53,6 +54,7 @@ export function TvMode({
   onAddGame: () => void;
   onEditGame: (game: Game) => void;
   onToggleFavorite: (id: string) => void;
+  onRate: (id: string, myRating: number) => void;
   /** Close Orbit once the window is back to its own size. */
   onPower: () => void;
 }) {
@@ -193,6 +195,7 @@ export function TvMode({
             onStop={onStop}
             onEdit={() => onEditGame(detailed)}
             onFavourite={() => onToggleFavorite(detailed.id)}
+            onRate={(myRating) => onRate(detailed.id, myRating)}
             onBack={() => setDetailId(null)}
           />
           <Hints rows={[['A', 'Choose'], ['Y', 'Close'], ['B', 'Back']]} />

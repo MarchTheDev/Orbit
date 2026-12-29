@@ -2,6 +2,7 @@ import type { Game } from '../../types';
 import { statusLabel } from '../../data/status';
 import { START_LABELS, startOf } from '../../utils/libraryQuery';
 import { fmtBytes, fmtDate, fmtMinutes } from '../../utils/format';
+import { StarInput } from '../ui/Stars';
 import { TvPlay } from './TvPlay';
 
 type Fact = [label: string, value: string | null | undefined | false];
@@ -31,6 +32,7 @@ export function TvDetails({
   onStop,
   onEdit,
   onFavourite,
+  onRate,
   onBack,
 }: {
   game: Game;
@@ -39,6 +41,7 @@ export function TvDetails({
   onStop: () => void;
   onEdit: () => void;
   onFavourite: () => void;
+  onRate: (myRating: number) => void;
   onBack: () => void;
 }) {
   const earned = game.achievements?.filter((achievement) => achievement.unlocked).length ?? 0;
@@ -52,6 +55,7 @@ export function TvDetails({
         <button type="button" onClick={onEdit}>Edit</button>
         <button type="button" onClick={onBack}>Back</button>
       </div>
+      <StarInput rating={game.myRating ?? 0} onRate={onRate} />
       {game.meta?.summary && <p className="orbit-tv-summary">{game.meta.summary}</p>}
       <div className="orbit-tv-facts">
         <Facts
@@ -76,13 +80,19 @@ export function TvDetails({
           title="About"
           rows={[
             ['Status', statusLabel(game.status)],
-            ['Score', game.meta?.rating != null && `${game.meta.rating} of 100`],
+            ['Critics', game.meta?.rating != null && `${game.meta.rating} of 100`],
             ['Starts with', START_LABELS[startOf(game)]],
             ['Size', game.sizeBytes > 0 && fmtBytes(game.sizeBytes)],
             ['Added', fmtDate(game.addedAt)],
           ]}
         />
       </div>
+      {game.review?.trim() && (
+        <section className="orbit-tv-notes">
+          <h2 className="orbit-title-2">Your review</h2>
+          <p>{game.review.trim()}</p>
+        </section>
+      )}
       {game.notes.trim() && (
         <section className="orbit-tv-notes">
           <h2 className="orbit-title-2">Notes</h2>

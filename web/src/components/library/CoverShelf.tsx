@@ -1,5 +1,5 @@
 import { memo, type MouseEvent } from 'react';
-import { Check, Pencil, Play, Square, Star } from 'lucide-react';
+import { Check, Pencil, Play, Square, Heart } from 'lucide-react';
 import type { Game } from '../../types';
 import type { LibraryDisplay } from '../../hooks/useLibraryDisplay';
 import { useDragReorder } from '../../hooks/useDragReorder';
@@ -126,7 +126,7 @@ const Tile = memo(function Tile({
                 actions.onToggleFavorite(game.id);
               }}
             >
-              <Star className="size-4" strokeWidth={1.5} fill={game.favorite ? 'currentColor' : 'none'} />
+              <Heart className="size-4" strokeWidth={1.5} fill={game.favorite ? 'currentColor' : 'none'} />
             </button>
             <button
               type="button"

@@ -21,7 +21,8 @@ use serde_json::Value;
 /// 7, a log entry can keep extra details apart from its short summary.
 /// 8, a game can have more than one playthrough, each with its own journal
 ///    and its own notes. Time already counted stays on the game.
-const SCHEMA_VERSION: i64 = 9;
+/// 10, a game can carry the player's own rating and review.
+const SCHEMA_VERSION: i64 = 10;
 
 /// How a session came to an end. Short enough to read in a table.
 pub const ENDED_MANUAL: &str = "manual";
@@ -88,6 +89,10 @@ pub struct GameRow {
     pub in_library: bool,
     /// Kept out of the library without being removed from it.
     pub hidden: bool,
+    /// The player's own rating in half stars, 1 to 10, or 0 for none.
+    pub my_rating: i64,
+    /// What the player thought of it, in their own words.
+    pub review: String,
     /// Achievements, as last read, with the ones the player has ticked.
     pub achievements: Vec<serde_json::Value>,
     pub notes: String,
@@ -347,6 +352,8 @@ impl Db {
                 planned          INTEGER NOT NULL DEFAULT 0,
                 in_library       INTEGER NOT NULL DEFAULT 0,
                 hidden           INTEGER NOT NULL DEFAULT 0,
+                my_rating        INTEGER NOT NULL DEFAULT 0,
+                review           TEXT    NOT NULL DEFAULT '',
                 achievements     TEXT    NOT NULL DEFAULT '[]',
                 notes            TEXT    NOT NULL DEFAULT '',
                 logs             TEXT    NOT NULL DEFAULT '[]',
@@ -423,6 +430,9 @@ impl Db {
         // launch. The Journal is the player's own writing; Orbit only ever adds
         // that one line, once, the first time a game is played.
         Self::upgrade_to_9(conn)?;
+
+        // Version 10 gives a game the player's own rating and review.
+        Self::upgrade_to_10(conn)?;
 
         conn.pragma_update(None, "user_version", SCHEMA_VERSION)
             .map_err(|e| format!("Could not record the schema version: {e}"))?;
@@ -647,6 +657,22 @@ impl Db {
         Ok(())
     }
 
+    /// Two columns for what the player thought of a game. Nothing is rated yet.
+    fn upgrade_to_10(conn: &Connection) -> Result<(), String> {
+        add_column(
+            conn,
+            "games",
+            "my_rating",
+            "ALTER TABLE games ADD COLUMN my_rating INTEGER NOT NULL DEFAULT 0",
+        )?;
+        add_column(
+            conn,
+            "games",
+            "review",
+            "ALTER TABLE games ADD COLUMN review TEXT NOT NULL DEFAULT ''",
+        )
+    }
+
     /// One playthrough per game that does not have one yet, and a column so a
     /// journal entry or a session can say which run it belongs to.
     ///
@@ -761,7 +787,8 @@ impl Db {
                        MIN(s.started_at)                              AS first_play,
                        MAX(COALESCE(s.ended_at, s.started_at))        AS last_end,
                        COALESCE(SUM(CASE WHEN s.ended_at IS NULL THEN 1 ELSE 0 END), 0) AS open_count,
-                       g.planned, g.achievements, g.in_library, g.hidden
+                       g.planned, g.achievements, g.in_library, g.hidden,
+                       g.my_rating, g.review
                   FROM games g
                   LEFT JOIN sessions s ON s.game_id = g.id
                  GROUP BY g.id
@@ -821,6 +848,8 @@ impl Db {
                     planned: r.get::<_, i64>(22)? != 0,
                     in_library: in_library != 0,
                     hidden: hidden != 0,
+                    my_rating: r.get(26)?,
+                    review: r.get(27)?,
                     achievements: achievements
                         .as_deref()
                         .and_then(|v| serde_json::from_str::<Vec<Value>>(v).ok())
@@ -863,8 +892,8 @@ impl Db {
             INSERT INTO games (id, title, launch, exe_path, install_dir, size_bytes,
                                status, favorite, manual_play_secs, cover_path, meta,
                                hltb, notes, companions, hue, planned, achievements,
-                               in_library, hidden, created_at, updated_at)
-            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?17, ?18, ?19, ?20, ?16, ?16)
+                               in_library, hidden, my_rating, review, created_at, updated_at)
+            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?17, ?18, ?19, ?20, ?21, ?22, ?16, ?16)
             ON CONFLICT(id) DO UPDATE SET
                 title            = excluded.title,
                 launch           = excluded.launch,
@@ -884,6 +913,8 @@ impl Db {
                 achievements     = excluded.achievements,
                 in_library       = excluded.in_library,
                 hidden           = excluded.hidden,
+                my_rating        = excluded.my_rating,
+                review           = excluded.review,
                 updated_at       = excluded.updated_at
             "#,
             params![
@@ -912,6 +943,8 @@ impl Db {
                 serde_json::to_string(&game.achievements).unwrap_or_else(|_| "[]".into()),
                 i64::from(game.in_library),
                 i64::from(game.hidden),
+                game.my_rating.clamp(0, 10),
+                game.review,
             ],
         )
         .map_err(|e| format!("Could not save {}: {e}", game.title))?;
@@ -1796,6 +1829,11 @@ pub struct GameWrite {
     /// Kept out of the library without being removed from it.
     #[serde(default)]
     pub hidden: bool,
+    /// Half stars, 1 to 10, or 0 for none.
+    #[serde(default)]
+    pub my_rating: i64,
+    #[serde(default)]
+    pub review: String,
     /// Read from Steam, with the ones the player has ticked kept as they are.
     #[serde(default)]
     pub achievements: Vec<Value>,
@@ -1981,6 +2019,29 @@ pub fn iso8601(unix: i64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_rating_and_review_survive_other_edits_and_reach_an_older_library() {
+        let db = Db::open_memory().unwrap();
+        {
+            let conn = db.lock().unwrap();
+            conn.execute_batch(
+                "ALTER TABLE games DROP COLUMN my_rating;
+                 ALTER TABLE games DROP COLUMN review;
+                 PRAGMA user_version = 9;",
+            )
+            .unwrap();
+            Db::migrate(&conn).unwrap();
+        }
+        let mut row = game("g1", "Hades");
+        db.upsert_game(&row).unwrap();
+        assert_eq!(db.game("g1").unwrap().unwrap().my_rating, 0);
+        row.my_rating = 9;
+        row.review = "One more run.".into();
+        db.upsert_game(&row).unwrap();
+        let read = db.game("g1").unwrap().unwrap();
+        assert_eq!((read.my_rating, read.review.as_str()), (9, "One more run."));
+    }
 
     fn game(id: &str, title: &str) -> GameWrite {
         GameWrite {

@@ -92,13 +92,13 @@
 .orbit-list { padding-top: 4px; font-size: 14px; }
 .orbit-list-head, .orbit-list-row {
   display: grid;
-  grid-template-columns: 32px minmax(160px, 1fr) 112px 120px 104px 88px 72px;
+  grid-template-columns: 32px minmax(160px, 1fr) 104px 96px 112px 104px 88px 72px;
   align-items: center;
   gap: 16px;
   padding: 0 8px;
 }
 .orbit-list-head { height: 32px; border-bottom: 1px solid var(--hairline); color: var(--c-muted); font-size: 12px; }
-.orbit-list-head :nth-child(5), .orbit-list-head :nth-child(6), .orbit-list-number { justify-self: end; }
+.orbit-list-head :nth-child(6), .orbit-list-head :nth-child(7), .orbit-list-number { justify-self: end; }
 .orbit-list-row { height: 56px; border-radius: 8px; color: var(--c-muted); font-variant-numeric: tabular-nums; cursor: pointer; content-visibility: auto; contain-intrinsic-size: auto 56px; }
 .orbit-list-row:hover { background: var(--raise); }
 .orbit-list-row[aria-pressed='true'] { background: var(--raise-strong); }
@@ -110,7 +110,7 @@
 .orbit-list-row:is(:hover, :focus-within) .orbit-iconbtn { opacity: 1; }
 @media (max-width: 1000px) {
   .orbit-list-head, .orbit-list-row { grid-template-columns: 32px minmax(120px, 1fr) 104px 72px; }
-  :is(.orbit-list-head, .orbit-list-row) > :is(:nth-child(3), :nth-child(4), :nth-child(6)) { display: none; }
+  :is(.orbit-list-head, .orbit-list-row) > :is(:nth-child(3), :nth-child(4), :nth-child(5), :nth-child(7)) { display: none; }
 }
 
 .orbit-selectbar {

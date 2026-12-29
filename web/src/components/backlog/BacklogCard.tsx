@@ -1,4 +1,4 @@
-import { Ellipsis, Star } from 'lucide-react';
+import { Ellipsis, Heart } from 'lucide-react';
 import type { MouseEvent, ReactNode } from 'react';
 import type { Game } from '../../types';
 import { cn } from '../../utils/cn';
@@ -45,7 +45,7 @@ export function BacklogCard({
             </small>
           )}
         </span>
-        {game.favorite && <Star className="size-3.5" fill="currentColor" aria-label="Favorite" />}
+        {game.favorite && <Heart className="size-3.5" fill="currentColor" aria-label="Favorite" />}
       </button>
       <button type="button" className="orbit-iconbtn" aria-haspopup="menu" aria-label={`More for ${game.title}`} onClick={openMenu}>
         <Ellipsis className="size-4" strokeWidth={1.5} />

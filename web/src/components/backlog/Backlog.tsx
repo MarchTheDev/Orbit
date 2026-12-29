@@ -1,4 +1,4 @@
-import { Plus, Shuffle, Star, Timer } from 'lucide-react';
+import { Plus, Shuffle, Heart, Timer } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { useBoardDrag } from '../../hooks/useBoardDrag';
 import { useListUpkeep } from '../../hooks/useListUpkeep';
@@ -165,7 +165,7 @@ export function Backlog({
         <Select value={filter.length} onChange={(length) => change({ length })} options={LENGTH_FILTERS} className="!w-36" ariaLabel="Story length" />
         <Select value={order} onChange={setOrder} options={BOARD_ORDERS} className="!w-44" ariaLabel="Order" />
         <button type="button" className="orbit-btn-plain" aria-pressed={filter.favorites} onClick={() => change({ favorites: !filter.favorites })}>
-          <Star className="size-4" strokeWidth={1.5} />
+          <Heart className="size-4" strokeWidth={1.5} />
           Favorites
         </button>
         <button type="button" className="orbit-btn-plain" aria-pressed={times} onClick={() => setTimes(!times)}>

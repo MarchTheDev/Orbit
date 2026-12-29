@@ -28,6 +28,7 @@ const GROUPS: { value: LibraryGroup; label: string }[] = [
   { value: 'genre', label: 'By genre' },
   { value: 'start', label: 'By launcher' },
   { value: 'length', label: 'By length' },
+  { value: 'rated', label: 'By your rating' },
 ];
 
 /** The games, with every way of narrowing them open beside them. */
@@ -243,7 +244,7 @@ export function Library({
 
 const EMPTY_VIEW: Record<string, string> = {
   playing: 'A game moves here the first time you play it.',
-  favorites: 'Star a game and it is kept here.',
+  favorites: 'Press the heart on a game and it is kept here.',
   hidden: 'Games you hide are kept here, with their time and notes.',
 };
 

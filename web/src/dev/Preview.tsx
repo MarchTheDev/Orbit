@@ -95,6 +95,7 @@ function Preview() {
             onAddGame={() => setSurface('add')}
             onEditGame={() => setSurface('editor')}
             onToggleFavorite={() => undefined}
+          onRate={() => undefined}
             onPower={() => setSurface('statistics')}
           />
         </div>

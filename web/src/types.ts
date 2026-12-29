@@ -38,6 +38,8 @@ export interface LibraryQuery {
   start: 'any' | 'steam' | 'lutris' | 'local' | 'tracked';
   /** How long the main story is. */
   length: 'any' | 'short' | 'medium' | 'long' | 'unknown';
+  /** The player's own rating. */
+  rated: 'any' | 'high' | 'low' | 'none';
   sort: SortKey;
 }
 
@@ -327,6 +329,10 @@ export interface Game {
    * want to see every day needs.
    */
   hidden?: boolean;
+  /** The player's own rating in half stars, 1 to 10. Nothing or 0 is not rated. */
+  myRating?: number;
+  /** What the player thought of it. */
+  review?: string;
   /** Achievements as last read, with the player's own ticks. */
   achievements?: Achievement[];
   /** What Orbit starts. Always present, defaulting to time-only. */
@@ -366,7 +372,7 @@ export interface Game {
   running: boolean;
 }
 
-export type SortKey = 'title' | 'lastPlayed' | 'playtime' | 'added' | 'size' | 'manual';
+export type SortKey = 'title' | 'lastPlayed' | 'playtime' | 'added' | 'size' | 'rating' | 'manual';
 
 /** What is written under a cover on the shelf. */
 export type CoverLabel = 'nothing' | 'title' | 'title-info';

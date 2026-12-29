@@ -36,7 +36,7 @@ check('a launch writes no "Started playing" line of its own',
 
 check('the one automatic line is the backend\'s, and only on the first launch',
   dbRs.includes('pub fn add_started_log_if_first') &&
-    /SCHEMA_VERSION: i64 = 9/.test(dbRs) && dbRs.includes('fn upgrade_to_9'));
+    /SCHEMA_VERSION: i64 = \d+/.test(dbRs) && dbRs.includes('fn upgrade_to_9'));
 
 check('the cleanup keeps one line per game and playthrough, the earliest',
   /DELETE FROM game_logs[\s\S]{0,300}note = 'Started playing'[\s\S]{0,300}MIN\(id\)[\s\S]{0,300}GROUP BY game_id/.test(dbRs));

@@ -11,8 +11,8 @@ const edit = read('../src/components/detail/GameEditTab.tsx');
 const library = read('../src/hooks/useLibrary.ts');
 
 console.log('polish round 5 checks');
-check('Command Palette right preview pane has a clickable favorite star',
-  palette.includes('onToggleFavorite={onToggleFavorite}') && palette.includes('<Star className="size-4"'));
+check('Command Palette right preview pane has a clickable favorite button',
+  palette.includes('onToggleFavorite={onToggleFavorite}') && palette.includes('<Heart className="size-4"'));
 check('Observatory game info no longer shows a Steam app ID',
   !componentText('library', 'game').includes('Steam app ${game.meta.steamAppId}'));
 const merge = read('../src/utils/metadataMerge.ts');
