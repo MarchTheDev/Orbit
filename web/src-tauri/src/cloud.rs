@@ -390,6 +390,40 @@ pub fn copy(
     Ok(format!("Sent the copies to {remote}."))
 }
 
+/// Make `to` the same as `from`, one of which is on a cloud and written as its
+/// path there. Answers false when that path does not exist yet.
+pub fn mirror(data_dir: &Path, remote: &str, own: bool, path: &str, local: &Path, up: bool) -> Result<bool, String> {
+    let bin = binary(data_dir).ok_or_else(|| "Get rclone in Settings, under Backups, first.".to_string())?;
+    let config = config_for(data_dir, own)?;
+    let cloud = format!("{}:{}", checked_remote(remote)?, clean_folder(path)?);
+    let local = local.to_string_lossy();
+    let (from, to) = if up { (local.as_ref(), cloud.as_str()) } else { (cloud.as_str(), local.as_ref()) };
+    let command = if Path::new(local.as_ref()).is_file() { "copyto" } else { "sync" };
+    let output = rclone_transfer(&bin, config.as_deref(), command, from, to, false)?;
+    if output.status.success() {
+        return Ok(true);
+    }
+    if !up && is_missing_remote(&output.stdout, &output.stderr) {
+        return Ok(false);
+    }
+    Err(copy_error(&output.stdout, &output.stderr))
+}
+
+/// Remove one file from a cloud. One that is gone already is fine.
+pub fn remove_file(data_dir: &Path, remote: &str, own: bool, path: &str) -> Result<(), String> {
+    let bin = binary(data_dir).ok_or_else(|| "Get rclone in Settings, under Backups, first.".to_string())?;
+    let config = config_for(data_dir, own)?;
+    let output = rclone(&bin, config.as_deref())
+        .arg("deletefile")
+        .arg(format!("{}:{}", checked_remote(remote)?, clean_folder(path)?))
+        .output()
+        .map_err(|e| format!("Could not start rclone: {e}"))?;
+    if output.status.success() || is_missing_remote(&output.stdout, &output.stderr) {
+        return Ok(());
+    }
+    Err(public_error(&output.stderr, "The file could not be removed."))
+}
+
 /// Move the copies from one path to another on the same cloud.
 ///
 /// An empty source is not an error: the next backup uses the new path.

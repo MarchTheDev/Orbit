@@ -16,6 +16,7 @@ import { useOverlayLink } from './hooks/useOverlayLink';
 import { useProtonReports } from './hooks/useProtonReports';
 import { useScrollMemory } from './hooks/useScrollMemory';
 import { useSession } from './hooks/useSession';
+import { useSync } from './hooks/useSync';
 import { useTvMode } from './hooks/useTvMode';
 import { useWindowHistory, type Step } from './hooks/useWindowHistory';
 import { useWindowPresence } from './hooks/useWindowPresence';
@@ -68,6 +69,7 @@ import { StartupError } from './components/shell/StartupError';
 import { SessionBar, StatusLine } from './components/shell/StatusLine';
 import { Toasts } from './components/shell/Toasts';
 import { WindowControls } from './components/WindowControls';
+import { Sync } from './components/sync/Sync';
 import { Statistics } from './components/statistics/Statistics';
 import { Storage } from './components/storage/Storage';
 import { ConfirmDialog } from './components/ui/ConfirmDialog';
@@ -87,7 +89,7 @@ function membership(on: readonly string[] = [], off: readonly string[] = [], id:
 export default function App() {
   const {
     games, settings, setSettings, replaceSettings, updateGame, adoptNotes, addGame, addGames, removeGame,
-    reload, flush, resetEverything, ready, startupError, retryStartup,
+    reload, standAside, flush, resetEverything, ready, startupError, retryStartup,
   } = useLibrary();
   // The current native Linux build has no reliable game-overlay surface.
   // Keep the rest of Orbit available and leave the overlay settings untouched.
@@ -222,6 +224,8 @@ export default function App() {
   useGamepad(pad.map);
   useOverlayLink({ overlayAvailable, settings, setSettings, booted, session, openSettings });
 
+  const sync = useSync({ ready, games, settings, setSettings, standAside, playing: session !== null, onOpen: () => goPage('sync') });
+
   // The clock only ticks while something runs.
   useEffect(() => {
     if (!session) return;
@@ -275,8 +279,9 @@ export default function App() {
   const startRom = async (game: Game) => {
     if (session) return;
     const isNew = !games.some((item) => item.id === game.id);
-    if (isNew) addGame(game);
-    if (!(await startGame(game)) && isNew) removeGame(game.id);
+    const id = isNew ? addGame(game) : game.id;
+    // One another PC already told us about has a history, so it stays.
+    if (!(await startGame({ ...game, id })) && isNew && id === game.id) removeGame(id);
   };
 
   const startAnotherWay = async (game: Game, run: typeof runCompanion, index: number) => {
@@ -353,9 +358,9 @@ export default function App() {
   };
 
   const addOne = (game: Game, fetchDetails: boolean) => {
-    addGame(game);
-    announce({ text: `${game.title} added`, brief: true, actions: [{ label: 'Open', onSelect: () => openGame(game.id) }] });
-    void lookUpAdded(game, fetchDetails);
+    const id = addGame(game);
+    announce({ text: `${game.title} added`, brief: true, actions: [{ label: 'Open', onSelect: () => openGame(id) }] });
+    void lookUpAdded({ ...game, id }, fetchDetails);
   };
 
   /* ----------------------------------------------------------------- listening */
@@ -828,6 +833,14 @@ export default function App() {
           onChange={(controller) => setSettings({ controller })}
           scope={padScope}
           onScope={setPadScope}
+        />
+      );
+      case 'sync': return (
+        <Sync
+          settings={settings}
+          onChange={(patch) => setSettings((current) => ({ sync: { ...current.sync, ...patch } }))}
+          state={sync}
+          onNavigate={goPage}
         />
       );
       case 'saves': return <Saves games={games} settings={settings} setSettings={setSettings} />;

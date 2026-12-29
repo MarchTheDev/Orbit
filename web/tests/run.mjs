@@ -19,6 +19,7 @@ const checks = [
   'tests/shutter.test.mjs',
   'tests/roms.test.mjs',
   'tests/pad-map.test.mjs',
+  'tests/sync.test.mjs',
   'tests/appearance.test.mjs',
   'tests/add-game-platforms.test.mjs',
   'tests/favorite-star.test.mjs',

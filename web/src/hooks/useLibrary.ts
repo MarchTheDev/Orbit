@@ -7,6 +7,7 @@ import { loadSettings, normalizeSettings, saveSettings } from '../services/stora
 import { DEFAULT_SETTINGS } from '../data/sampleGames';
 import { applyFont, applyGlass, applyTheme, nativePalette } from '../data/themes';
 import { desktopOs } from '../utils/platform';
+import { settleSynced } from '../utils/syncExtras';
 import { inLibraryShelf } from '../utils/library';
 import { mergeMetadata } from '../utils/metadataMerge';
 
@@ -110,6 +111,38 @@ export function useLibrary() {
     setStartupAttempt((attempt) => attempt + 1);
   }, []);
 
+  /**
+   * Changes asked for while the database is being changed from outside.
+   *
+   * A save writes a whole game, so one worked out from the games on screen a
+   * moment ago would put back what a sync had just brought. These wait the few
+   * milliseconds it takes, and are then worked out from the new ones.
+   */
+  const waiting = useRef<(() => void)[] | null>(null);
+  const later = (change: () => void): boolean => {
+    waiting.current?.push(change);
+    return waiting.current !== null;
+  };
+
+  /** Let something else write the library, with nothing of ours in between. */
+  const standAside = useCallback(<T,>(work: () => Promise<T>): Promise<T> => {
+    const done = queue.current.then(async () => {
+      waiting.current = [];
+      try {
+        const result = await work();
+        gamesRef.current = await listGames();
+        setGames(gamesRef.current);
+        return result;
+      } finally {
+        const changes = waiting.current ?? [];
+        waiting.current = null;
+        for (const change of changes) change();
+      }
+    });
+    queue.current = done.catch(() => undefined);
+    return done;
+  }, []);
+
   const reload = useCallback(async () => {
     const loaded = await listGames();
     gamesRef.current = loaded;
@@ -132,6 +165,7 @@ export function useLibrary() {
    */
   const updateGame = useCallback(
     (id: string, patch: Partial<Game> | ((g: Game) => Partial<Game>), origin: 'player' | 'auto' | 'quiet' = 'player') => {
+      if (later(() => updateGame(id, patch, origin))) return;
       const current = gamesRef.current;
       const target = current.find((g) => g.id === id);
       if (!target) return;
@@ -203,26 +237,29 @@ export function useLibrary() {
     }
   }, [settings]);
 
-  const addGame = useCallback(
-    (game: Game) => {
-      save(game);
-      syncNewEntries([game]);
-      gamesRef.current = [...gamesRef.current, game];
-      setGames(gamesRef.current);
-    },
-    [save, syncNewEntries],
-  );
-
+  /**
+   * Put games in the library. One that a sync brought and that could not start
+   * here yet is given its program instead of being listed twice.
+   */
   const addGames = useCallback(
     (incoming: Game[]) => {
-      if (incoming.length === 0) return;
-      for (const game of incoming) save(game);
-      syncNewEntries(incoming);
-      gamesRef.current = [...gamesRef.current, ...incoming];
+      if (later(() => addGames(incoming))) return;
+      const { fresh, found } = settleSynced(gamesRef.current, incoming);
+      for (const { id, patch } of found) updateGame(id, patch, 'quiet');
+      if (fresh.length === 0) return;
+      for (const game of fresh) save(game);
+      syncNewEntries(fresh);
+      gamesRef.current = [...gamesRef.current, ...fresh];
       setGames(gamesRef.current);
     },
-    [save, syncNewEntries],
+    [save, syncNewEntries, updateGame],
   );
+  /** Put one game in, and say which id it is kept under. */
+  const addGame = useCallback((game: Game): string => {
+    const known = settleSynced(gamesRef.current, [game]).found[0]?.id;
+    addGames([game]);
+    return known ?? game.id;
+  }, [addGames]);
 
   /**
    * The overlay already wrote these notes. Keep them on the game in memory so a
@@ -236,6 +273,7 @@ export function useLibrary() {
   }, []);
 
   const removeGame = useCallback((id: string) => {
+    if (later(() => removeGame(id))) return;
     queue.current = queue.current.then(() => removeFromDb(id)).catch(console.error);
     gamesRef.current = gamesRef.current.filter((g) => g.id !== id);
     setGames(gamesRef.current);
@@ -261,7 +299,9 @@ export function useLibrary() {
   const replaceSettings = useCallback((incoming: Partial<Settings>) => {
     setSettingsState((current) => {
       if (!current) return current;
+      // Where this PC syncs, and what it is called there, are its own.
       let next = normalizeSettings(incoming);
+      next.sync = current.sync;
       if (next.syncMembershipSeeded !== true) {
         const journal = new Set(next.journalOn ?? []);
         const backlog = new Set(next.backlogOn ?? []);
@@ -312,7 +352,7 @@ export function useLibrary() {
       .catch(console.error);
   }, []);
 
-  return { games, settings, setSettings, replaceSettings, updateGame, adoptNotes, addGame, addGames, removeGame, reload, flush, resetEverything, ready, startupError, retryStartup };
+  return { games, settings, setSettings, replaceSettings, updateGame, adoptNotes, addGame, addGames, removeGame, reload, standAside, flush, resetEverything, ready, startupError, retryStartup };
 }
 
 export type Library = ReturnType<typeof useLibrary>;

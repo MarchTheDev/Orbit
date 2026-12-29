@@ -16,6 +16,7 @@ import {
   FolderPlus,
   Gamepad,
   Gamepad2,
+  RefreshCw,
   HardDrive,
   Heart,
   House,
@@ -137,6 +138,7 @@ const PAGE_ROWS: Record<Page, Pick<PaletteRow, 'hint' | 'keywords' | 'Icon'>> = 
   saves: { hint: 'Save backups and clouds', keywords: ['backups', 'cloud'], Icon: Save },
   launchers: { hint: 'Bring in games from Steam and others', keywords: ['steam', 'epic', 'gog', 'lutris', 'import', 'scan'], Icon: Download },
   controllers: { hint: 'What the buttons do in Orbit', keywords: ['gamepad', 'buttons', 'xbox', 'playstation', 'remap', 'profile'], Icon: Gamepad2 },
+  sync: { hint: 'The same library on every PC', keywords: ['pcs', 'devices', 'steam deck', 'laptop', 'folder', 'cloud'], Icon: RefreshCw },
   settings: { hint: 'How Orbit looks and works', keywords: ['preferences', 'options', 'config'], Icon: Settings },
 };
 

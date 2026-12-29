@@ -109,6 +109,17 @@ export function fmtDate(iso: string | null | undefined): string {
   return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+/** How long since then, for things that happen often: `5 minutes ago`. */
+export function fmtAgo(epochMs: number, now = Date.now()): string {
+  const minutes = Math.floor((now - epochMs) / 60_000);
+  const said = (count: number, unit: string) => `${count} ${unit}${count === 1 ? '' : 's'} ago`;
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return said(minutes, 'minute');
+  if (minutes < 24 * 60) return said(Math.floor(minutes / 60), 'hour');
+  if (minutes < 30 * 24 * 60) return said(Math.floor(minutes / (24 * 60)), 'day');
+  return fmtDate(new Date(epochMs).toISOString());
+}
+
 /** A date and time, for the session log. */
 export function fmtDateTime(unixSeconds: number): string {
   return new Date(unixSeconds * 1000).toLocaleString(undefined, {

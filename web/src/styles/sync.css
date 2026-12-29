@@ -1,0 +1,15 @@
+/* Sync: the PCs, the questions only the player can answer, and what travels. */
+.orbit-sync { max-width: 920px; }
+.orbit-sync > section { margin-top: 44px; }
+.orbit-sync > section > .orbit-title-2 { margin-bottom: 8px; }
+.orbit-sync > section > .orbit-quiet { max-width: 76ch; }
+.orbit-sync-pcs .orbit-quiet { margin: 0; }
+.orbit-sync > .orbit-sync-choice { margin: 0 0 28px; padding: 20px 24px 24px; border-radius: 12px; background: var(--raise); }
+.orbit-sync-choice > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.orbit-sync-places { display: grid; gap: 8px; margin-top: 20px; }
+.orbit-sync-places button { display: flex; align-items: center; gap: 18px; min-height: 76px; padding: 14px 20px; border: 1px solid var(--hairline-strong); border-radius: 10px; background: none; text-align: left; cursor: pointer; }
+.orbit-sync-places button:hover { background: var(--raise); }
+.orbit-sync-places svg { flex: none; width: 24px; height: 24px; stroke-width: 1.5; }
+.orbit-sync-places strong { display: block; font-size: 16px; font-weight: 600; }
+.orbit-sync-places small { color: var(--c-muted); font-size: 14px; line-height: 20px; }
+.orbit-inline { padding: 0; border: 0; background: none; color: var(--c-text); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

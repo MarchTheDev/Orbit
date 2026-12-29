@@ -40,6 +40,7 @@ mod steam;
 mod steam_stats;
 mod storage;
 mod store;
+mod sync;
 mod transfer;
 mod update;
 mod webart;
@@ -1474,6 +1475,52 @@ fn roms_load(orbit: State<'_, Orbit>) -> Option<serde_json::Value> {
 #[tauri::command]
 async fn roms_save(orbit: State<'_, Orbit>, roms: serde_json::Value) -> Result<(), String> {
     orbit.store.save_roms(&roms)
+}
+
+/// One sync at a time: two would write the same memory.
+static SYNCING: Mutex<()> = Mutex::new(());
+
+/// Bring what the other PCs wrote within reach. A folder already is.
+#[tauri::command(async)]
+fn sync_fetch(orbit: State<'_, Orbit>, place: sync::Place) -> Result<(), String> {
+    let _job = CloudJob::start();
+    place.fetch(orbit.store.root())
+}
+
+/// Merge the libraries. Quick, because the window waits for it before saving
+/// anything else.
+#[tauri::command(async)]
+fn sync_library(orbit: State<'_, Orbit>, place: sync::Place, name: String, travels: sync::Travels, extras: sync::Extras, joining: bool) -> Result<sync::Outcome, String> {
+    let _one = SYNCING.lock().map_err(|_| "Restart Orbit to sync again.".to_string())?;
+    let data = orbit.store.root();
+    if joining {
+        sync::start_over(data)?;
+    }
+    sync::library(data, &orbit.db, &place.folder(data), &name, travels, &extras)
+}
+
+/// Send this PC's part on, then bring the save files in step. A game that is
+/// running has its saves left alone.
+#[tauri::command(async)]
+fn sync_finish(
+    orbit: State<'_, Orbit>,
+    place: sync::Place,
+    games: Vec<sync::saves::SavedGame>,
+    backup_root: Option<String>,
+    keep: Option<sync::saves::Keep>,
+) -> Result<Vec<(String, sync::saves::Moved)>, String> {
+    let _one = SYNCING.lock().map_err(|_| "Restart Orbit to sync again.".to_string())?;
+    let _job = CloudJob::start();
+    let data = orbit.store.root();
+    sync::send(data, &place)?;
+    let running = orbit.db.current_session()?.map(|session| session.game_id);
+    let games: Vec<_> = games.into_iter().filter(|game| Some(&game.id) != running.as_ref()).collect();
+    sync::all_saves(data, &place, &games, backup_root.as_deref(), keep)
+}
+
+#[tauri::command(async)]
+fn sync_forget(orbit: State<'_, Orbit>, place: sync::Place, device: String) -> Result<(), String> {
+    sync::forget(orbit.store.root(), &place, &device)
 }
 
 /// Look through the ROM folders. Only ever asked for by a button.
@@ -3206,6 +3253,10 @@ pub fn run() {
             move_game,
             compress_game,
             roms_load,
+            sync_fetch,
+            sync_library,
+            sync_finish,
+            sync_forget,
             roms_save,
             roms_scan,
             roms_emulators,

@@ -1015,6 +1015,17 @@ impl Db {
         Ok(())
     }
 
+    /// Copy the whole library to another file. One that is there already stays.
+    pub fn copy_to(&self, file: &Path) -> Result<(), String> {
+        if file.exists() {
+            return Ok(());
+        }
+        self.lock()?
+            .execute("VACUUM INTO ?1", params![file.to_string_lossy()])
+            .map(|_| ())
+            .map_err(|e| format!("Could not copy the library: {e}"))
+    }
+
     /// Forget every game, and all their sessions with them.
     pub fn clear_library(&self) -> Result<(), String> {
         let conn = self.lock()?;

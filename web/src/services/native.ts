@@ -47,7 +47,7 @@ const tauri = () => (window as Window & { __TAURI__?: TauriGlobal }).__TAURI__;
 export const isNative = () => !!tauri();
 
 /** Ask Rust to do something, or fall back to `preview` in a browser. */
-async function call<T>(cmd: string, args: Record<string, unknown>, preview: () => T | Promise<T>): Promise<T> {
+export async function call<T>(cmd: string, args: Record<string, unknown>, preview: () => T | Promise<T>): Promise<T> {
   const t = tauri();
   return t ? t.core.invoke<T>(cmd, args) : preview();
 }

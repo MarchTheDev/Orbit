@@ -1,3 +1,4 @@
+import type { SyncSettings } from './services/sync';
 import type { ControllerSettings } from './utils/padMap';
 
 /**
@@ -406,7 +407,7 @@ export type CoverCorners = 'square' | 'soft' | 'round';
 export type Page =
   | 'home' | 'library' | 'roms'
   | 'backlog' | 'releases' | 'logs' | 'sessions' | 'statistics' | 'album'
-  | 'storage' | 'saves' | 'launchers' | 'controllers'
+  | 'storage' | 'saves' | 'launchers' | 'controllers' | 'sync'
   | 'settings';
 
 /** A game imported from a Steam library. */
@@ -673,6 +674,8 @@ export interface Theme {
 }
 
 export interface Settings {
+  /** Where this PC meets the others, and what goes along. */
+  sync?: SyncSettings;
   /** What a controller's buttons do inside Orbit. */
   controller?: ControllerSettings;
   /** Player-created palettes, managed on the in-app Custom themes page. */
