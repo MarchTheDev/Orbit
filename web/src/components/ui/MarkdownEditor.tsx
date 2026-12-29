@@ -161,7 +161,7 @@ export function MarkdownEditor({ value, onChange, rows = 6, placeholder, classNa
             View
           </button>
         </div>
-        <span className="rounded-full border border-line/80 px-2 py-0.5 text-[10px] font-medium tracking-wide text-muted">
+        <span className="rounded-full border border-line/80 px-2 py-0.5 text-[11px] font-medium text-muted">
           Markdown
         </span>
       </div>
@@ -181,7 +181,7 @@ export function MarkdownEditor({ value, onChange, rows = 6, placeholder, classNa
             {toolbarButton('Numbered list', ListOrdered, () => prefixLine('1. '))}
             {toolbarButton('Quote', Quote, () => prefixLine('> '))}
             {toolbarButton('Link', Link2, () => wrapSelection('[', '](https://)'))}
-            <span className="ml-auto hidden text-[10px] text-muted sm:block">Formatting stays as text here; View shows the finished note.</span>
+            <span className="ml-auto hidden text-[11px] text-muted sm:block">Formatting stays as text here; View shows the finished note.</span>
           </div>
           <textarea
             ref={box}
@@ -199,7 +199,7 @@ export function MarkdownEditor({ value, onChange, rows = 6, placeholder, classNa
             style={{ minHeight: rows * 24, maxHeight: '55vh' }}
             className="block w-full resize-y overflow-auto bg-transparent px-4 py-3 text-sm leading-6 text-fg outline-none placeholder:text-muted/70"
           />
-          <p className="border-t border-line/60 px-4 py-2 text-[10px] leading-relaxed text-muted">
+          <p className="border-t border-line/60 px-4 py-2 text-[11px] leading-relaxed text-muted">
             Use <code className="rounded bg-panel2 px-1"># Heading</code>,{' '}
             <code className="rounded bg-panel2 px-1">- list</code>,{' '}
             <code className="rounded bg-panel2 px-1">**bold**</code> or{' '}

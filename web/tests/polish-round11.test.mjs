@@ -8,6 +8,7 @@
  * the deck's sheet is sized for a sofa, and an icon is a tint rather than a
  * fill.
  */
+import { appText, cssText, componentText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 
 let failures = 0;
@@ -19,12 +20,12 @@ const check = (label, ok) => {
   }
 };
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const css = read('../src/index.css');
-const app = read('../src/App.tsx');
+const css = cssText();
+const app = appText();
 const tv = read('../src/components/TvMode.tsx');
 const details = read('../src/components/TvDetails.tsx');
 const settings = read('../src/components/SettingsView.tsx');
-const library = read('../src/components/LibraryView.tsx');
+const library = componentText('library', 'game');
 const editDialog = read('../src/components/detail/GameEditDialog.tsx');
 const navigation = read('../src/utils/settingsNavigation.ts');
 const dbRs = read('../src-tauri/src/db.rs');
@@ -48,9 +49,6 @@ check('a page title is a title, not a boxed card', !/\.orbit-pagehead \{[^}]*bac
 check('nor does the sentence under it wear one',
   !/\.orbit-pagehead-lead \{[^}]*background: color-mix/.test(css) &&
     !/\.orbit-setsec-lead \{[^}]*background: color-mix/.test(css));
-check('the game page\'s own words sit on a plate, because they sit on its art',
-  library.includes('orbit-gamepage-plate') && /\.orbit-gamepage-plate \{[^}]*backdrop-filter/.test(css));
-
 console.log('the Stardeck room');
 
 check('no cover stands on a reflection of itself',
@@ -64,10 +62,8 @@ check('the full details page is sized to be read from across the room, with tabs
 
 console.log('icons are a tint, never a fill');
 
-check('the launcher and release marks are accent at a whisper',
-  /\.orbit-launchentry-icon \{[^}]*background: color-mix\(in srgb, var\(--c-accent\) 9%, transparent\)/.test(css) &&
-    /\.orbit-release-icon \{[^}]*background: color-mix\(in srgb, var\(--c-accent\) 9%, transparent\)/.test(css) &&
-    !/\.orbit-launchentry-icon \{[^}]*var\(--c-accent\) 1[4-9]%/.test(css));
+check('the launcher and release marks carry no accent fill',
+  !/\.orbit-(launchentry|release)-icon \{[^}]*background:[^;]*var\(--c-accent\)/.test(css));
 
 console.log('a Settings search is a way to one setting');
 
@@ -102,7 +98,4 @@ check('a short page fills its width instead of stacking down one column',
 check('and the artwork is a header, not half the page',
   /\.orbit-gameart \{[^}]*height: clamp\(8rem, 18vh, 10\.5rem\)/.test(css));
 
-if (failures) {
-  console.log(`\n${failures} check${failures === 1 ? '' : 's'} failed`);
-  process.exit(1);
-}
+globalThis.__orbitFailures = (globalThis.__orbitFailures ?? 0) + failures;

@@ -136,9 +136,7 @@ export function StorageView({
   return (
     <div className="orbit-page">
       <PageHead
-        kicker="Payload"
         title="Storage"
-        lead="Where the games in your library live, and how to move them somewhere with more room."
         meta={
           <>
             <HeadStat value={fmtBytes(totalSize)} label="in the library" />
@@ -179,23 +177,23 @@ export function StorageView({
         {games.length === 0 ? (
           <p className="orbit-empty">Nothing in the library yet.</p>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-6">
             {byDrive.map(([drive, list]) => {
               const info = drives.find((d) => d.drive.toUpperCase().startsWith(drive));
               return (
                 <div key={drive}>
                   <div className="mb-1.5 flex items-baseline gap-2">
-                    <h3 className="font-mono text-xs font-bold uppercase tracking-widest text-accent">{driveLabel(drive)}</h3>
-                    <span className="text-[11px] text-muted">
+                    <h3 className="text-sm font-semibold">{driveLabel(drive)}</h3>
+                    <span className="text-xs text-muted">
                       {fmtBytes(list.reduce((s, g) => s + (g.sizeBytes || 0), 0))}
                       {info ? ` · ${fmtBytes(info.free)} free` : ''}
                     </span>
                   </div>
-                  <ul className="space-y-1">
+                  <ul>
                     {list.map((g) => (
                       <li
                         key={g.id}
-                        className="flex items-center gap-3 rounded-xl border border-line bg-panel2/40 px-3 py-2"
+                        className="orbit-row"
                       >
                         <div
                           role={g.installDir ? 'button' : undefined}
@@ -209,24 +207,24 @@ export function StorageView({
                             openGame(g);
                           }}
                           className={`flex min-w-0 flex-1 items-center gap-3 ${
-                            g.installDir ? 'cursor-pointer rounded-lg outline-none transition hover:text-accent focus-visible:ring-2 focus-visible:ring-accent' : ''
+                            g.installDir ? 'cursor-pointer rounded-lg outline-none transition hover:text-fg focus-visible:ring-2 focus-visible:ring-accent' : ''
                           }`}
                         >
-                          <Cover game={g} className="size-9 shrink-0 rounded-lg [&_span]:text-[10px]" />
+                          <Cover game={g} className="size-9 shrink-0 rounded-lg [&_span]:text-[11px]" />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-medium">{g.title}</span>
-                            <span className="block truncate font-mono text-[11px] text-muted">
+                            <span className="block truncate text-xs text-muted">
                               {g.installDir ?? 'no folder recorded, so Orbit cannot move this one'}
                             </span>
                           </span>
                         </div>
-                        <span className="shrink-0 font-mono text-xs text-muted">
+                        <span className="shrink-0 text-xs tabular-nums text-muted">
                           {g.sizeBytes > 0 ? fmtBytes(g.sizeBytes) : '-'}
                         </span>
                         {g.installDir ? (
                           <button
                             onClick={() => onMove(g.id)}
-                            className="flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-panel px-2.5 py-1 text-xs text-muted hover:border-accent hover:text-accent"
+                            className="orbit-btn-plain"
                           >
                             <MoveRight className="size-3.5" />
                             Move…
@@ -271,7 +269,7 @@ export function StorageView({
                 <div key={path} className="rounded-xl border border-line/70 bg-panel2/40 p-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <button
-                      className="min-w-0 flex-1 truncate text-left font-mono text-sm hover:text-accent hover:underline"
+                      className="min-w-0 flex-1 truncate text-left font-mono text-sm hover:text-fg hover:underline"
                       onClick={() => void revealInExplorer(path)}
                       title="Open in Explorer"
                     >

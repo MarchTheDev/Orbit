@@ -298,7 +298,7 @@ export function ImportModal({
                   {/* Which program to run. A folder with one program still shows
                       it, because the guess deserves to be visible either way. */}
                   <div className="mt-2 flex flex-wrap items-center gap-2 pl-7">
-                    <span className="text-[11px] uppercase tracking-widest text-muted">Runs</span>
+                    <span className="text-[11px] text-muted">Runs</span>
                     {r.programs.length > 1 ? (
                       <div className="relative min-w-0 flex-1">
                         <select
@@ -325,7 +325,7 @@ export function ImportModal({
                     )}
                     <button
                       type="button"
-                      className="shrink-0 rounded-lg border border-line px-2 py-1 text-[11px] text-muted hover:border-accent hover:text-accent"
+                      className="shrink-0 rounded-lg border border-line px-2 py-1 text-[11px] text-muted hover:border-muted/55 hover:text-fg"
                       onClick={() => void changeProgram(r.key, r.exePath)}
                       disabled={scanning}
                     >

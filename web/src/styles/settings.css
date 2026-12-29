@@ -1,0 +1,347 @@
+/* A card: a name, a sentence, then the settings. The card is the page's own
+   sheet with a rule over it, so the settings inside it are the only objects in
+   frames. */
+.orbit-setsec {
+  min-width: 0;
+  border-top: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
+  padding-top: 22px;
+}
+.orbit-setsec:first-of-type { border-top: 0; padding-top: 0; }
+/* A section's heading sits on a plate.
+   The page behind it can now be a blurred cover, and a title with nothing under
+   it is the first thing a picture takes away. The plate is the panel's own
+   colour at a little over half strength, so it reads as a surface laid on the
+   page rather than as another card. */
+.orbit-setsec-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 7%, transparent);
+  background: color-mix(in srgb, var(--c-bg) 68%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+html.orbit-linux .orbit-setsec-head { background: color-mix(in srgb, var(--c-bg) 92%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.orbit-setsec-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 11%, transparent);
+  background: color-mix(in srgb, var(--c-text) 4%, transparent);
+  color: var(--c-text);
+}
+.orbit-setsec-head h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -.015em;
+  line-height: 1.3;
+  color: var(--c-text);
+}
+.orbit-setsec-lead {
+  margin-top: 4px;
+  max-width: 64ch;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--c-muted);
+  text-wrap: pretty;
+  text-wrap: pretty;
+}
+.orbit-setsec-body { display: flex; flex-direction: column; gap: 20px; }
+
+/* The typefaces — cards that write in themselves, so the choice is visible. */
+.orbit-fontlist {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+.orbit-fontrow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 14px 14px 12px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 10%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--c-panel2) 55%, transparent);
+  text-align: left;
+  color: var(--c-text);
+  cursor: pointer;
+  transition: border-color .12s var(--ease-snap), background-color .12s var(--ease-snap);
+}
+.orbit-fontrow:hover { border-color: color-mix(in srgb, var(--c-text) 18%, transparent); }
+.orbit-fontrow { position: relative; overflow: hidden; }
+.orbit-fontrow[data-chosen] {
+  border-color: transparent;
+  background: none;
+}
+.orbit-fontrow[data-chosen]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  background: transparent;
+  border: 1.5px solid var(--c-accent);
+}
+html.orbit-glass .orbit-fontrow[data-chosen] {
+  background: color-mix(in srgb, var(--c-panel) 68%, transparent);
+  border-color: transparent;
+}
+html.orbit-glass .orbit-fontrow[data-chosen]::after {
+  background: transparent;
+  border: 1.5px solid var(--c-accent);
+}
+.orbit-fontrow-name {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+.orbit-fontrow-sample {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--c-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.orbit-fontrow[data-chosen] .orbit-fontrow-sample { color: color-mix(in srgb, var(--c-text) 78%, transparent); }
+/* hidden tick - replaced by overlay */
+.orbit-fontrow-tick { display: none !important; }
+
+/* The theme cards. A small picture of the theme - its room, its panel and its
+   two signals - under its name. The chosen one carries an unfilled border ring. */
+.orbit-themecard {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
+  background: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .12s var(--ease-snap), transform .12s var(--ease-snap);
+}
+.orbit-themecard:hover { border-color: color-mix(in srgb, var(--c-text) 26%, transparent); }
+.orbit-themecard { position: relative; overflow: hidden; }
+.orbit-themecard[data-chosen] {
+  border-color: transparent;
+  background: none;
+}
+.orbit-themecard[data-chosen]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  background: transparent;
+  border: 1.5px solid var(--c-accent);
+}
+html.orbit-glass .orbit-themecard { background: color-mix(in srgb, var(--c-panel) 68%, transparent); }
+html.orbit-glass .orbit-themecard[data-chosen] {
+  background: color-mix(in srgb, var(--c-panel) 68%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  backdrop-filter: blur(16px) saturate(1.35);
+  border-color: transparent;
+}
+html.orbit-glass .orbit-themecard[data-chosen]::after {
+  background: transparent;
+  border: 1.5px solid var(--c-accent);
+}
+/* The preview is a piece of the theme's own room: its background, one raised
+   panel sitting on it, the accent as a button and the second signal as a dot.
+   The picture is what the theme looks like, rather than a row of its colours. */
+.orbit-themecard-stage {
+  position: relative;
+  display: block;
+  height: 58px;
+  overflow: hidden;
+}
+.orbit-themecard-panel {
+  position: absolute;
+  left: 8px;
+  right: 34%;
+  top: 11px;
+  bottom: -6px;
+  border-radius: 7px 7px 0 0;
+  border: 1px solid;
+  border-bottom: 0;
+}
+.orbit-themecard-pill {
+  position: absolute;
+  left: 15px;
+  top: 22px;
+  width: 26px;
+  height: 9px;
+  border-radius: 3px;
+}
+.orbit-themecard-pill::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .22);
+}
+.orbit-themecard-dot {
+  position: absolute;
+  right: 12px;
+  top: 14px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+}
+.orbit-themecard:hover .orbit-themecard-stage .orbit-themecard-panel { transform: translateY(-2px); }
+.orbit-themecard-panel { transition: transform .14s var(--ease-snap); }
+.orbit-themecard-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--c-muted);
+}
+.orbit-themecard[data-chosen] .orbit-themecard-name { color: var(--c-text); }
+
+/* The settings search: a quiet field above the rail, not a pill on a card. */
+.orbit-setsearch {
+  width: 100%;
+  padding: 8px 10px 8px 32px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
+  background: color-mix(in srgb, var(--c-text) 3%, transparent);
+  color: var(--c-text);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color .12s var(--ease-snap);
+}
+/* The lens sits on the field and stays there: it used to be positioned against
+   the block that also holds the note, so the first keystroke - which is what
+   prints the note - moved it down a line. */
+.orbit-setsearch-lens {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: color-mix(in srgb, var(--c-muted) 90%, transparent);
+}
+.orbit-setsearch::placeholder { color: color-mix(in srgb, var(--c-muted) 80%, transparent); }
+.orbit-setsearch:hover { border-color: color-mix(in srgb, var(--c-text) 20%, transparent); }
+.orbit-setsearch:focus { border-color: var(--c-accent); }
+/* What a search did, under the field: it filters the rail rather than opening a
+   list of guessed words, so it has to say how much of the rail is left. */
+.orbit-setsearch-note {
+  margin: 7px 2px 0;
+  font-size: 12px;
+  color: var(--c-muted);
+}
+
+/* A row of settings: what it is on the left, what it is set to on the right. */
+.orbit-setrow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 2px 0;
+}
+.orbit-setrow + .orbit-setrow {
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--c-text) 6%, transparent);
+}
+.orbit-setrow-copy { min-width: 0; flex: 1; }
+.orbit-setrow-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-text);
+}
+.orbit-setrow-hint {
+  margin-top: 3px;
+  max-width: 62ch;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--c-muted);
+  text-wrap: pretty;
+}
+/* What a source is doing, as one word: on, off, saved. */
+.orbit-settag {
+  flex: none;
+  margin-top: 1px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 12%, transparent);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--c-muted);
+}
+.orbit-settag.is-on {
+  border-color: color-mix(in srgb, var(--c-text) 16%, transparent);
+  background: color-mix(in srgb, var(--c-text) 6%, transparent);
+  color: var(--c-muted);
+}
+.orbit-settag.is-off { opacity: .6; }
+
+/* A block of settings that belong together — a hairline above, title, then rows. No numbers. */
+.orbit-setgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 0 4px;
+  border-top: 1px solid color-mix(in srgb, var(--c-text) 8%, transparent);
+}
+.orbit-setgroup:first-child { border-top: 0; padding-top: 2px; }
+.orbit-setgroup-head { display: flex; flex-direction: column; gap: 4px; }
+.orbit-setgroup-note {
+  max-width: 66ch;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--c-muted);
+  text-wrap: pretty;
+}
+/* A label and the number it is currently set to, opposite ends of one line. */
+.orbit-setrow-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.orbit-setrow-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--c-text) 78%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.orbit-setgroup-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -.005em;
+  color: var(--c-text);
+}
+.orbit-setsubhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-text);
+}

@@ -8,6 +8,7 @@
  * hand on a controller: an arrow key walks the rail and the page follows it,
  * Enter opens details for what is focused, Play launches, and Escape keeps the screen in Stardeck.
  */
+import { cssText } from './source.mjs';
 import { JSDOM } from 'jsdom';
 import { SAMPLE_GAMES } from '../src/data/sampleGames.ts';
 import { readFileSync } from 'node:fs';
@@ -15,7 +16,7 @@ import { readFileSync } from 'node:fs';
 const tvSource = readFileSync(new URL('../src/components/TvMode.tsx', import.meta.url), 'utf8');
 const backdropSource = tvSource.slice(tvSource.indexOf('function Backdrop'), tvSource.indexOf('/** A small fact'));
 const coverSource = readFileSync(new URL('../src/components/ui/Cover.tsx', import.meta.url), 'utf8');
-const tvCss = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+const tvCss = cssText();
 
 const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { pretendToBeVisual: true });
 const globalNames = ['window', 'document', 'navigator', 'HTMLElement', 'KeyboardEvent', 'CustomEvent', 'IS_REACT_ACT_ENVIRONMENT'];
@@ -387,30 +388,16 @@ check('the rail carries no title attribute, so no badge appears over a name',
   document.querySelectorAll('[data-tv-cover][title]').length === 0);
 // The ring is drawn on the artwork, in the theme's own accent, for hover and
 // selection alike - and never around the name underneath.
-const css = await import('node:fs').then((fs) =>
-  fs.readFileSync(new URL('../src/index.css', import.meta.url), 'utf8'),
-);
+const css = cssText();
 const rule = (selector) => {
   const at = css.indexOf(selector);
   return at < 0 ? '' : css.slice(at, css.indexOf('}', at));
 };
-const hoverRule = rule('.tv-cover:hover > span:first-child');
-const selectedRule = rule(".tv-cover[aria-current='true'] > span:first-child");
-check('hovering a cover speaks the theme accent', hoverRule.includes('var(--c-accent)'), hoverRule);
-check('and selecting one speaks the same accent', selectedRule.includes('var(--c-accent)'), selectedRule);
-check('the accent is the theme variable, not a colour of its own',
-  !rule('.tv-cover').includes('139,92,246'));
-const coverFocusRule = /html\.orbit-pad \.tv-root \.tv-cover\.orbit-pad-focus,\s*\nhtml\.orbit-pad \.tv-root \.tv-cover:focus \{([^}]*)\}/.exec(css);
-check('a controller rings the cover and not the button around its name',
-  !!coverFocusRule &&
-    coverFocusRule[1].includes('box-shadow: none') &&
-    coverFocusRule[1].includes('outline: none'),
-  coverFocusRule?.[1]);
-check('while the artwork inside it keeps the pad mark',
-  css.includes('html.orbit-pad .tv-root .tv-cover.orbit-pad-focus > span:first-child'));
-check('the ring goes around the artwork, not the name under it',
-  css.includes('.tv-cover:hover > span:first-child') &&
-    !/\.tv-cover[^\n]*span\s*\{/.test(css.slice(css.indexOf('.tv-cover:hover'), css.indexOf('@media (prefers-reduced-motion'))));
+check('the current game in the TV library is marked in the theme accent',
+  rule('.tv-library-game-art.is-current').includes('var(--c-accent)'));
+check('a controller rings the artwork and not the button around its name',
+  /html\.orbit-pad \.tv-root \.tv-library-game:focus \{[^}]*outline: none/.test(css) &&
+    /html\.orbit-pad \.tv-root \.tv-library-game:focus \.tv-library-game-art \{[^}]*outline: 3px solid[^}]*var\(--c-accent\)/.test(css));
 const coverSpan = document.querySelectorAll('[data-tv-cover]')[1]?.querySelector('span');
 check('the hub enters and exits without animation',
   !css.includes('@keyframes tv-in') && !css.includes('@keyframes tv-out') &&
@@ -597,19 +584,9 @@ padHost.remove();
 delete dom.window.__TAURI__;
 dom.window.document.hasFocus = hadFocus;
 
-console.log('the bar keeps its rooms behind the menu, and Stardeck is one of them');
-
-const nav = await import('../src/components/TopNav.tsx');
-const source = await import('node:fs').then((fs) =>
-  fs.readFileSync(new URL('../src/components/TopNav.tsx', import.meta.url), 'utf8'),
-);
-check('the bar has a Stardeck entry that calls back out', typeof nav.TopNav === 'function' && source.includes('onTv'));
-check('Stardeck lives in the burger menu rather than on the bar itself',
-  source.indexOf('aria-label="Stardeck"') > source.indexOf('className="orbit-menu"'));
-check('the Stardeck row is a plain gamepad, drawn like the rows beside it',
-  /aria-label="Stardeck"/.test(source) &&
-    !/orbit-tv-button|box-shadow|gradient/.test(source.slice(source.indexOf('onClick={onTv}'), source.indexOf('onClick={onTv}') + 400)),
-  source.slice(source.indexOf('onClick={onTv}'), source.indexOf('onClick={onTv}') + 400));
+const { TopBar } = await import('../src/components/shell/TopBar.tsx');
+check('the top bar has a TV mode button that calls back out', typeof TopBar === 'function' &&
+  readFileSync(new URL('../src/components/shell/TopBar.tsx', import.meta.url), 'utf8').includes('aria-label="TV mode"'));
 
 await act(async () => {
   await wait(20);

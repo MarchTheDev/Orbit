@@ -132,7 +132,7 @@ function ThemeColor({
       <input
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="w-[5.5rem] rounded-lg border border-line bg-panel px-2.5 py-2 font-mono text-xs uppercase tracking-wide text-fg outline-none focus:border-accent"
+        className="w-[5.5rem] rounded-lg border border-line bg-panel px-2.5 py-2 font-mono text-xs text-fg outline-none focus:border-accent"
         aria-label={`${label} hex value`}
         spellCheck={false}
       />
@@ -163,7 +163,7 @@ function PalettePreview({ theme }: { theme: Theme }) {
             style={{ backgroundColor: swatch.color, borderColor: theme.border, color: swatch.text }}
           >
             <span className="text-xs font-medium">{swatch.label}</span>
-            <span className="font-mono text-[10px] uppercase opacity-75">{swatch.color}</span>
+            <span className="font-mono text-[11px] opacity-75">{swatch.color}</span>
           </div>
         ))}
       </div>
@@ -297,11 +297,9 @@ export function ThemeManagerPage({
   return (
     <div className="orbit-page mx-auto max-w-6xl px-5 py-6 sm:px-7">
       <PageHead
-        kicker="Appearance"
         title="Custom themes"
-        lead="Two colours and a style. Orbit builds the palette."
       />
-      <button type="button" onClick={onBack} className="mt-4 inline-flex items-center justify-center gap-1 rounded-lg border border-line p-2 text-sm text-muted hover:border-accent hover:text-fg" aria-label="Back" title="Back">
+      <button type="button" onClick={onBack} className="mt-4 inline-flex items-center justify-center gap-1 rounded-lg border border-line p-2 text-sm text-muted hover:border-muted/55 hover:text-fg" aria-label="Back" title="Back">
         <ArrowLeft className="size-4" />
       </button>
 
@@ -312,7 +310,7 @@ export function ThemeManagerPage({
           </button>
           <div className="orbit-panel p-2">
             {custom.map((theme) => (
-              <div key={theme.id} className={cn('flex items-center gap-2 rounded-xl border px-2 py-2', activeId === theme.id ? 'border-accent/50 bg-accent/10' : 'border-transparent hover:bg-panel2/50')}>
+              <div key={theme.id} className={cn('flex items-center gap-2 rounded-xl border px-2 py-2', activeId === theme.id ? 'border-fg/25 bg-fg/8' : 'border-transparent hover:bg-panel2/50')}>
                 <button type="button" onClick={() => edit(theme)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
                   <span className="size-7 shrink-0 rounded-lg border border-line" style={{ background: `linear-gradient(135deg, ${theme.bg} 25%, ${theme.accent} 100%)` }} />
                   <span className="truncate text-sm font-medium">{theme.name}</span>
@@ -326,8 +324,8 @@ export function ThemeManagerPage({
 
         <div className="space-y-4">
           <div className="orbit-panel p-5">
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-muted">
-              <Palette className="size-3.5 text-accent" /> Theme details
+            <div className="flex items-center gap-2 text-xs font-semibold text-muted">
+              <Palette className="size-3.5 text-muted" /> Theme details
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <label className="block">
@@ -352,9 +350,9 @@ export function ThemeManagerPage({
           <PalettePreview theme={draft} />
 
           <div className="orbit-panel flex flex-wrap items-center justify-between gap-3 p-4">
-            {notice ? <p role="status" className="text-sm text-muted">{notice}</p> : <span className="text-xs text-muted"><Sparkles className="mr-1 inline size-3 text-accent" /> Save to keep it</span>}
+            {notice ? <p role="status" className="text-sm text-muted">{notice}</p> : <span className="text-xs text-muted"><Sparkles className="mr-1 inline size-3 text-muted" /> Save to keep it</span>}
             <div className="flex gap-2">
-              <button type="button" disabled={!valid || busy} onClick={() => void persist(false)} className="inline-flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm text-muted hover:border-accent hover:text-fg disabled:opacity-40"><Save className="size-4" /> Save</button>
+              <button type="button" disabled={!valid || busy} onClick={() => void persist(false)} className="inline-flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm text-muted hover:border-muted/55 hover:text-fg disabled:opacity-40"><Save className="size-4" /> Save</button>
               <button type="button" disabled={!valid || busy} onClick={() => void persist(true)} className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-[var(--c-on-accent)] hover:brightness-110 disabled:opacity-40"><Check className="size-4" /> Save and apply</button>
             </div>
           </div>

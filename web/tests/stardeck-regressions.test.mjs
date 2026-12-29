@@ -1,20 +1,17 @@
+import { appText, cssText, componentText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 let failures = 0;
 const check = (label, ok) => { if (ok) console.log(`  ok   ${label}`); else { failures++; console.log(`  FAIL ${label}`); } };
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const app = read('../src/App.tsx');
-const library = read('../src/components/LibraryView.tsx');
+const app = appText();
+const library = componentText('library', 'game');
 const tv = read('../src/components/TvMode.tsx');
 const tvService = read('../src/services/tv.ts');
 const details = read('../src/components/TvDetails.tsx');
-const css = read('../src/index.css');
+const css = cssText();
 const webart = read('../src-tauri/src/webart.rs');
 const libRs = read('../src-tauri/src/lib.rs');
 const capabilities = read('../src-tauri/capabilities/default.json');
-
-check('the adaptive background follows the focused Observatory game, including the initial focus',
-  app.includes('page === \'library\' ? libraryFocusId : selectedId') &&
-    app.includes('setLibraryFocusId(id)') && library.includes('onFocus?.(focusId)'));
 
 const enter = tv.slice(tv.indexOf("case 'Enter':"), tv.indexOf("case 'Tab':"));
 check('Enter on a Stardeck cover opens the full details page rather than launching the game',

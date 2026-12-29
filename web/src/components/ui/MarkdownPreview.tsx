@@ -36,7 +36,7 @@ function BlockView({ block }: { block: Block }) {
             ? 'mt-1 text-xl leading-tight'
             : 'text-base leading-snug';
       return (
-        <Tag className={cn('font-bold tracking-tight text-fg', size)}>
+        <Tag className={cn('font-semibold tracking-tight text-fg', size)}>
           <Run inlines={block.inlines} />
         </Tag>
       );
@@ -73,7 +73,7 @@ function BlockView({ block }: { block: Block }) {
     case 'code':
       return (
         <div className="overflow-hidden rounded-xl border border-line bg-bg/80">
-          {block.language && <p className="border-b border-line/70 px-3 py-1 text-[10px] uppercase tracking-widest text-muted">{block.language}</p>}
+          {block.language && <p className="border-b border-line/70 px-3 py-1 text-[11px] text-muted">{block.language}</p>}
           <pre className="overflow-x-auto whitespace-pre p-3 font-mono text-xs leading-5 text-fg"><code>{block.text}</code></pre>
         </div>
       );
@@ -89,7 +89,7 @@ function Box({ item }: { item: ListItem }) {
       {item.box ? (
         <span
           className={cn(
-            'mt-[3px] grid size-3.5 shrink-0 place-items-center rounded border text-[9px]',
+            'mt-[3px] grid size-3.5 shrink-0 place-items-center rounded border text-[11px]',
             item.done ? 'border-accent bg-accent text-white' : 'border-line',
           )}
           aria-hidden
@@ -141,9 +141,9 @@ function Piece({ inline }: { inline: Inline }): ReactNode {
     case 'br':
       return <br />;
     case 'strong':
-      return <strong className="font-bold text-fg">{inline.text}</strong>;
+      return <strong className="font-semibold text-fg">{inline.text}</strong>;
     case 'strongEm':
-      return <strong className="font-bold text-fg"><em>{inline.text}</em></strong>;
+      return <strong className="font-semibold text-fg"><em>{inline.text}</em></strong>;
     case 'em':
       return <em>{inline.text}</em>;
     case 'underline':

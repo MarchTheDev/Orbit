@@ -145,7 +145,7 @@ export function MoveDriveModal({ game, folders, onClose, job, onStartMove, onMin
                   key={f}
                   disabled={running}
                   onClick={() => setTarget(f)}
-                  className={cn('rounded-xl border p-3 text-left', target === f ? 'border-accent bg-accent/15' : 'border-line bg-panel2')}
+                  className={cn('rounded-xl border p-3 text-left', target === f ? 'border-fg/25 bg-fg/8' : 'border-line bg-panel2')}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate font-mono text-sm">{f}</span>

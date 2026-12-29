@@ -100,7 +100,7 @@ export function ContextMenu({
         if (item.kind === 'sep') return <div key={i} className="my-1 h-px bg-line" />;
         if (item.kind === 'label') {
           return (
-            <p key={i} className="px-2.5 pb-1 pt-2 text-[10px] uppercase tracking-widest text-muted">
+            <p key={i} className="px-2.5 pb-1 pt-2 text-[11px] text-muted">
               {item.label}
             </p>
           );

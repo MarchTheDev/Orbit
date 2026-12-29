@@ -480,14 +480,14 @@ export function CaptureViewerModal({
               {viewerGame ? (
                 <Cover game={viewerGame} className="size-full" fit="cover" />
               ) : (
-                <span className="grid size-full place-items-center bg-panel2 text-[10px] font-bold text-muted">
+                <span className="grid size-full place-items-center bg-panel2 text-[11px] font-semibold text-muted">
                   {viewerTitle.slice(0, 2).toUpperCase()}
                 </span>
               )}
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h4 className="truncate text-[13.5px] font-bold text-fg">{viewerTitle}</h4>
+                <h4 className="truncate text-[13.5px] font-semibold text-fg">{viewerTitle}</h4>
                 <span className="orbit-viewer-badge">
                   {item.kind === 'screenshot'
                     ? 'Screenshot'

@@ -1,0 +1,823 @@
+/* ------------------------------------------------------- the orbital language */
+
+/* A panel is a solid slab with one quiet edge. Nothing glows and nothing
+   floats: the artwork and the type carry the page. */
+.orbit-panel {
+  background: color-mix(in srgb, var(--c-panel) 96%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c-text) 7%, transparent);
+  border-radius: 12px;
+}
+
+/* A switch: the control for something that is on or off and takes effect the
+   moment it is pressed. It is drawn here rather than borrowed from the OS,
+   because an operating system's switch inside an Orbit panel is the one grey
+   rectangle nobody can restyle.
+
+   The mark inside travels rather than the whole control moving, so the travel
+   is a transform on one element and nothing repaints around it. */
+.orbit-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--c-text) 22%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c-panel2) 96%, transparent);
+  cursor: pointer;
+  transition: background-color .14s var(--ease-snap), border-color .14s var(--ease-snap);
+}
+.orbit-switch > i {
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c-text) 34%, transparent);
+  box-shadow: 0 1px 4px rgba(0,0,0,.22), 0 0 0 1px rgba(0,0,0,.06);
+  transition: transform .16s var(--ease-snap), background-color .14s var(--ease-snap);
+}
+.orbit-switch:hover { border-color: color-mix(in srgb, var(--c-text) 34%, transparent); background: color-mix(in srgb, var(--c-panel) 88%, transparent); }
+.orbit-switch[data-on],
+.orbit-switch[aria-checked='true'] {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+}
+.orbit-switch[data-on] > i,
+.orbit-switch[aria-checked='true'] > i {
+  transform: translateX(18px);
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,.32), 0 0 0 1px rgba(0,0,0,.08);
+}
+.orbit-switch:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--c-accent) 55%, transparent);
+  outline-offset: 2px;
+}
+.orbit-switch:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* A label above a value, quiet enough to sit beside a headline. */
+.orbit-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--c-muted);
+}
+
+/* Numerals line up in every table, list and counter. */
+.orbit-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A chip is a quiet pill until it is chosen, then it becomes a solid marker. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
+  background: color-mix(in srgb, var(--c-text) 3%, transparent);
+  border-radius: 9px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--c-muted);
+  transition: color .12s var(--ease-snap), border-color .12s var(--ease-snap), background-color .12s var(--ease-snap), transform .12s var(--ease-snap);
+  white-space: nowrap;
+}
+.chip:hover {
+  border-color: color-mix(in srgb, var(--c-text) 20%, transparent);
+  color: var(--c-text);
+}
+.chip:active { transform: scale(.97); }
+.chip[aria-pressed='true'],
+.chip.is-active {
+  border-color: var(--hairline-strong);
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+}
+
+/* The completion rail: one slim track, one signal fill. */
+.orbit-rail {
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c-text) 10%, transparent);
+  overflow: hidden;
+}
+.orbit-rail > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--c-text) 58%, transparent);
+  transition: width .22s var(--ease-snap);
+}
+
+/* A cover keeps a thin light edge so it separates from dark artwork behind it. */
+.orbit-cover {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 8%, transparent), 0 14px 38px -16px rgba(0, 0, 0, .7);
+}
+/*
+ * The panel's corners, and the cards inside it.
+ *
+ * The drawer grew its radius at three sizes: 2xl on the shell, xl on a card, lg
+ * on a row inside the card. Three sizes of the same corner on one screen is a
+ * large part of why the details panel reads as an older program than the page
+ * it opens over. It is one radius now, and a card inside a card is a heading
+ * with content under it rather than a second border.
+ */
+@keyframes drawer {
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: none; }
+}
+@keyframes fade { from { opacity: 0; } }
+
+/* Shared entrance motions: restrained enough to keep navigation quick, with a
+ * reduced-motion fallback for players who prefer an immediate interface. */
+.modal-backdrop-enter { animation: modal-backdrop-enter 0.14s ease-out both; }
+.modal-panel-enter { animation: modal-panel-enter 0.18s var(--ease-snap) both; }
+.orbit-tab-enter { animation: orbit-tab-enter 0.16s var(--ease-snap) backwards; }
+.orbit-hero-enter { animation: orbit-hero-enter 0.24s var(--ease-snap) both; }
+
+@keyframes modal-backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes modal-panel-enter {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes orbit-tab-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes orbit-hero-enter {
+  from { opacity: 0; transform: translateY(12px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop-enter,
+  .modal-panel-enter,
+  .orbit-tab-enter,
+  .orbit-hero-enter { animation: none !important; }
+}
+
+/* The Orbit mark: the two orbits turn against each other, carrying the bodies
+   that sit on them. Each orbit group is already centred on the drawing by a
+   `translate` in the markup, so the origin here is that group's own 0 0, which
+   is the middle of the mark in every engine, with no `transform-box` to rely
+   on. */
+.orbit-spin-inner,
+.orbit-spin-outer {
+  transform-origin: 0 0;
+}
+.orbit-spin-inner { animation: orbit-spin 34s linear infinite; }
+.orbit-spin-outer { animation: orbit-spin-reverse 52s linear infinite; }
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
+@keyframes orbit-spin-reverse { to { transform: rotate(-360deg); } }
+
+.orbit-twinkle { animation: orbit-twinkle 3.6s ease-in-out infinite; }
+@keyframes orbit-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+/* When a game (or anything else) has taken focus, these loops stop. A webview
+   with nothing changing to draw stops producing frames and gives the CPU and
+   GPU back. The music bars already pause themselves the same way. The pulse
+   rule lives further down; the extra class is what beats it. */
+.orbit-idle .orbit-spin-outer,
+.orbit-idle .orbit-spin-inner,
+.orbit-idle .orbit-twinkle,
+.orbit-idle .orbit-pulse {
+  animation: none !important;
+}
+
+/* WebKitGTK keeps a texture for every blurred panel, and that set grows until
+   tabs and hovers stall. The glass is a flat colour on Linux. The mark, the
+   short transitions and the loops stay; they stop only when the window is not
+   in front. A controller, when one is connected, gets a ring that does not
+   depend on the mouse. */
+html.orbit-linux .glass,
+html.orbit-linux .backdrop-blur,
+html.orbit-linux .backdrop-blur-md,
+html.orbit-linux .backdrop-blur-sm {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Glass blur is the part that stalls: WebKit keeps a texture for every panel,
+   and a translucent sticky bar paints over the top bar as it scrolls. The
+   short animations and the mark stay. The star field is a fixed layer over
+   the whole window, so it stays off. */
+html.orbit-linux body {
+  background: var(--c-bg);
+}
+html.orbit-linux body::before {
+  display: none;
+}
+html.orbit-linux .sticky,
+html.orbit-linux .orbit-sticky {
+  background-color: var(--c-panel) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* The ring is the pad's own mark, not every focused control. A mouse click
+   focuses too, and styling :focus painted the controller ring around whatever
+   was clicked, including when no pad was driving the page. */
+/* The controller picks a box before it steps inside one. The ring goes round
+   the whole card, not round the first button in it, so the choice being made is
+   the box itself. It sits on the card's own border: a ring floating a few
+   pixels away read as a second box around the first. */
+html.orbit-pad .orbit-box-focus {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 0;
+  border-radius: 1.5rem;
+}
+/* The capture buttons are a circle with its name under it. The ring goes round
+   the circle that gets pressed, not round the circle and the word: the three
+   icons are the row the player is choosing from. */
+html.orbit-pad [data-pad-icon].orbit-pad-focus {
+  border-radius: 0;
+  box-shadow: none;
+}
+html.orbit-pad [data-pad-icon].orbit-pad-focus [data-pad-ring] {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+html.orbit-pad .orbit-pad-focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--c-accent);
+  /* A control with no radius of its own — a backlog cover, its title, a
+     session row — still gets a rounded ring, the same curve as a cover.
+     A pill or a large card keeps the curve it already has. */
+  border-radius: 1rem;
+}
+/* The pad rings a menu row or a dialog answer in the same instant it focuses
+   it. Until that class lands the browser paints its own square focus ring, so
+   the ring appeared to snap from square to round. These two surfaces are only
+   ever driven by the pad's own ring. */
+html.orbit-pad [role="menu"] button:focus:not(.orbit-pad-focus),
+html.orbit-pad [role="menu"] button:focus-visible:not(.orbit-pad-focus),
+html.orbit-pad .modal-panel-enter button:focus:not(.orbit-pad-focus),
+html.orbit-pad .modal-panel-enter button:focus-visible:not(.orbit-pad-focus) {
+  outline: none;
+}
+/* A menu row and a dialog answer keep their own corner. Outline draws at the
+   control's radius and is not transitioned, so the ring is round from the first
+   frame instead of the shared 1rem curve reshaping the control as it arrives. */
+html.orbit-pad [role="menu"] .orbit-pad-focus,
+html.orbit-pad .modal-panel-enter .orbit-pad-focus {
+  box-shadow: none;
+  outline: 2px solid var(--c-accent);
+  outline-offset: 1px;
+  border-radius: 0.5rem;
+}
+html.orbit-pad .orbit-pad-focus.rounded-full {
+  border-radius: 999px;
+}
+/* The ring sits on the cover. The title under it is not part of the target.
+   Outline, not the shared box-shadow: the cover's own transition would otherwise
+   lag the ring behind the stick. */
+html.orbit-pad [data-orbit-pad="tile"].orbit-pad-focus {
+  border-radius: 1rem;
+  scroll-margin: 5.5rem;
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+/* A log row is only as tall as its text. The shared 1rem curve swung through
+   the words. The ring sits on the card, outside the padding, so the note is
+   clear of it. Outline, not the card's box-shadow, so a transition cannot
+   lag it or let overflow eat it. */
+html.orbit-pad [data-orbit-pad="journal-entry"].orbit-pad-focus {
+  border-radius: 0.5rem;
+  box-shadow: none;
+  outline: none;
+}
+html.orbit-pad li:has([data-orbit-pad="journal-entry"].orbit-pad-focus) {
+  border-radius: 0.75rem;
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+  scroll-margin: 8px;
+}
+/* The game list scrolls. A ring drawn outside the button was clipped by that
+   scroller, so the left and top of the selection never showed. */
+html.orbit-pad [data-orbit-journal-game].orbit-pad-focus {
+  border-radius: 0.75rem;
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+  box-shadow: none;
+  scroll-margin: 8px;
+}
+
+/* Nobody who has asked for less motion gets a spinning anything. */
+@media (prefers-reduced-motion: reduce) {
+  .orbit-spin-inner,
+  .orbit-spin-outer,
+  .orbit-twinkle,
+  .save-manage-in { animation: none !important; }
+}
+
+/* A card that was jumped to from somewhere else says so for a moment, so a
+ * press on "All sound settings" lands somewhere that is clearly the place.
+ * A single row found by a search uses the same flash, on its own hairline. */
+.settings-spot {
+  animation: settings-spot 2.4s ease-out;
+  border-radius: 12px;
+}
+
+@keyframes settings-spot {
+  0%,
+  35% {
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--c-text) 18%, transparent),
+      0 0 40px -8px color-mix(in srgb, var(--c-text) 18%, transparent);
+    background: color-mix(in srgb, var(--c-text) 5%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 2px transparent;
+    background: transparent;
+  }
+}
+/* A row is a thin thing: the flash needs a little room around it to read as a
+ * place rather than as a border on the text. */
+.orbit-setrow.settings-spot {
+  padding-inline: 10px;
+  margin-inline: -10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-spot { animation-duration: .01ms; animation-iteration-count: 1; }
+}
+
+/* The note editor uses an ordinary textarea for writing and a separate, safe
+ * Markdown rendering for preview. Native text editing keeps caret movement,
+ * spaces, selections, undo and keyboard navigation predictable. */
+.md-preview {
+  overflow-wrap: anywhere;
+}
+
+/* The newest log, read in place. A log is a column of same-width lines, so it
+ * gets the one place in the app that scrolls sideways rather than wrapping
+ * every stack trace into a paragraph. */
+.orbit-logtail {
+  max-height: 340px;
+  overflow: auto;
+  margin: 0;
+  border: 1px solid var(--c-border);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--c-panel2) 55%, transparent);
+  padding: 0.85rem 1rem;
+  font-family: var(--font-mono, ui-monospace, 'Cascadia Mono', Consolas, monospace);
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--c-muted);
+  white-space: pre;
+  tab-size: 2;
+}
+
+/* ------------------------------------------------------------ the calendar *//*
+ * Dates use Orbit's own month grid so the popup follows the current theme on
+ * every platform. The clock is still a native time field, drawn in dark mode
+ * and given the same accent as the rest of the controls.
+ */
+input[type='time'] {
+  color-scheme: dark;
+  accent-color: var(--c-accent);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  background-color: transparent;
+}
+
+input[type='time']::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 2px;
+  opacity: 0.65;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+input[type='time']::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  background-color: color-mix(in srgb, var(--c-text) 13%, transparent);
+}
+
+/* ------------------------------------------------------------ the entrance */
+
+/*
+ * Orbit opening: a moment of arrival rather than a window appearing. Short on
+ * purpose, and off in one switch for anybody who would rather it simply be
+ * there, including anybody whose system asks for less movement.
+ */
+@keyframes orbit-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.orbit-enter {
+  animation: orbit-enter 0.32s var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-enter {
+    animation: none;
+  }
+}
+
+/* A slow pulse for the now-playing dot, so a running game is visible at a
+ * glance without anything moving that does not have to. */
+@keyframes orbit-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.orbit-pulse {
+  animation: orbit-pulse 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-pulse,
+  .orbit-bars i {
+    animation: none;
+  }
+}
+
+/* -------------------------------------------------------------- the opening */
+
+/*
+ * The startup screen: the mark, a ring sweeping out past it, the name arriving.
+ * Everything here is an opacity or a transform on its own element, so nothing
+ * it does can affect where anything else is drawn.
+ */
+.orbit-startup {
+  /* Opaque on its very first paint: a fading overlay let the unfinished shell
+     flash through before the opening animation began. */
+  background-color: var(--c-bg);
+}
+
+.orbit-startup-out {
+  animation: orbit-startup-out 0.3s ease forwards;
+}
+
+@keyframes orbit-startup-out {
+  to {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+.orbit-startup-mark {
+  /* Visible on the first frame. A scale or a fade on the svg itself makes
+     WebKitGTK drop the masked mark until the animation ends, so the opening
+     plays while the logo looks as if it is still loading. */
+  opacity: 1;
+}
+
+.orbit-startup-glow {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 8rem;
+  height: 8rem;
+  border-radius: 999px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c-text) 18%, transparent), transparent 68%);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.orbit-startup-name {
+  animation: orbit-startup-name 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+@keyframes orbit-startup-name {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* One ring, drawn from the mark outwards. Absolutely centred, so it needs no
+ * transform to be in the right place, which is what lets the ring be a plain
+ * scale. */
+.orbit-ring {
+  position: absolute;
+  width: 9rem;
+  height: 9rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 18%, transparent);
+  animation: orbit-ring 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.orbit-ring-late {
+  animation-delay: 0.12s;
+}
+
+@keyframes orbit-ring {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  35% {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-startup-name,
+  .orbit-ring {
+    animation: none;
+  }
+  .orbit-ring {
+    opacity: 0;
+  }
+}
+
+/* The one style every button that does something wears.
+ *
+ * A fine line rather than a block of colour: the accent as a border and as the
+ * text, sitting on whatever is behind it, so the button reads as part of the
+ * page instead of as a coloured patch laid over it. It is the opposite of the
+ * background rather than a slab on top of it, and it stays legible in every
+ * theme because the colour only has to carry a hairline and some text.
+ *
+ * Written as one class rather than a handful of Tailwind utilities for two
+ * reasons: it is built from the theme's own accent, and it is one place to
+ * change, so the add button, Save, Fetch, Import, Start session and the rest
+ * cannot drift apart from one another again. */
+.btn-accent {
+  background-color: var(--c-accent);
+  border: 1px solid var(--c-accent);
+  border-radius: 12px;
+  color: var(--c-on-accent);
+  font-weight: 600;
+  transition: background-color 0.12s var(--ease-snap), border-color 0.12s var(--ease-snap), color 0.12s var(--ease-snap), transform 0.1s var(--ease-snap);
+}
+.btn-accent:hover {
+  background-color: color-mix(in srgb, var(--c-accent) 88%, #fff);
+  border-color: color-mix(in srgb, var(--c-accent) 88%, #fff);
+  color: var(--c-on-accent);
+}
+.btn-accent:active {
+  background-color: color-mix(in srgb, var(--c-accent) 86%, #000);
+  border-color: color-mix(in srgb, var(--c-accent) 86%, #000);
+  transform: scale(.985);
+  box-shadow: none;
+}
+.btn-accent:disabled,
+.btn-accent[disabled] {
+  opacity: 0.55;
+  background-color: transparent;
+  border-color: var(--c-border);
+  color: var(--c-muted);
+  transform: none;
+  cursor: not-allowed;
+}
+.btn-accent:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--c-accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+/* The same button, having just done what it said it would. */
+/* The secondary action: a soft pill on the surface, never a second filled block. */
+.btn-quiet {
+  background-color: color-mix(in srgb, var(--c-text) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
+  border-radius: 12px;
+  color: var(--c-text);
+  font-weight: 550;
+  transition: background-color 0.12s var(--ease-snap), border-color 0.12s var(--ease-snap), color 0.12s var(--ease-snap), transform 0.1s var(--ease-snap);
+}
+.btn-quiet:hover {
+  background-color: color-mix(in srgb, var(--c-text) 6%, transparent);
+  border-color: color-mix(in srgb, var(--c-text) 22%, transparent);
+}
+.btn-quiet:active {
+  background-color: color-mix(in srgb, var(--c-text) 8%, transparent);
+  transform: scale(.98);
+}
+.btn-quiet:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* The same again in red, for the one button on a page that takes something
+ * away. */
+.btn-danger {
+  background-color: color-mix(in srgb, #f43f5e 8%, transparent);
+  border: 1px solid color-mix(in srgb, #f43f5e 50%, transparent);
+  color: #fb7185;
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+.btn-danger:hover {
+  background-color: color-mix(in srgb, #f43f5e 18%, transparent);
+  border-color: #f43f5e;
+  color: #fecdd3;
+}
+.btn-danger:active { transform: translateY(1px); }
+.btn-danger:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* The tick on a button that has just saved, so the confirmation lands. */
+@keyframes pop {
+  0% { transform: scale(0.5); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* The active top-level tab carries a single indicator that travels between
+ * buttons. Resizing is measured in TopNav, so tabs can be reordered without
+ * tying the indicator to a fixed offset. */
+
+/* The top bar's visualizer: four bars that rise and fall while the music
+ * plays. They are drawn from the button's own colour rather than measured from
+ * the audio, which would cost a Web Audio analyser to say what the ear already
+ * knows, and they stop dead for anybody who asked for less movement. */
+.orbit-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.orbit-bars i {
+  width: 2px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleY(0.06);
+  transform-origin: bottom;
+  opacity: 0.28;
+  transition: transform 220ms ease, opacity 220ms ease;
+}
+/* Each bar has its own shape and its own clock. One shared animation makes
+   all four rise and fall together, which is not a visualizer. */
+.orbit-bars-active i:nth-child(1) {
+  animation: orbit-bar-1 1.05s ease-in-out infinite;
+}
+.orbit-bars-active i:nth-child(2) {
+  animation: orbit-bar-2 0.68s ease-in-out infinite;
+  animation-delay: -0.22s;
+}
+.orbit-bars-active i:nth-child(3) {
+  animation: orbit-bar-3 1.42s ease-in-out infinite;
+  animation-delay: -0.58s;
+}
+.orbit-bars-active i:nth-child(4) {
+  animation: orbit-bar-4 0.84s ease-in-out infinite;
+  animation-delay: -0.36s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-bars i { animation: none !important; transition: none !important; }
+}
+
+@keyframes save-manage-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.save-manage-in {
+  animation: save-manage-in 200ms ease-out;
+}
+
+@keyframes orbit-bar-1 {
+  0%,
+  100% { transform: scaleY(0.22); opacity: 0.45; }
+  40% { transform: scaleY(1); opacity: 1; }
+}
+@keyframes orbit-bar-2 {
+  0%,
+  100% { transform: scaleY(0.7); opacity: 0.8; }
+  55% { transform: scaleY(0.18); opacity: 0.4; }
+}
+@keyframes orbit-bar-3 {
+  0%,
+  100% { transform: scaleY(0.35); opacity: 0.5; }
+  30% { transform: scaleY(0.85); opacity: 0.95; }
+  70% { transform: scaleY(0.45); opacity: 0.6; }
+}
+@keyframes orbit-bar-4 {
+  0%,
+  100% { transform: scaleY(0.9); opacity: 1; }
+  60% { transform: scaleY(0.2); opacity: 0.4; }
+}
+
+/* Number fields are the engine's own spinner. The time and playtime boxes use
+ * the same plain field as every other input, without the system arrows. */
+input[type='number'] {
+  appearance: textfield;
+  color-scheme: dark;
+}
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+/* The volume slider: the engine's own range input is a system widget, and this
+ * brings it into the app the same way the date fields were. */
+.orbit-range {
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c-text) 18%, transparent);
+  accent-color: var(--c-accent);
+  cursor: pointer;
+}
+.orbit-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--c-accent);
+  border: 2px solid color-mix(in srgb, var(--c-bg) 70%, transparent);
+}
+.orbit-range:disabled {
+  cursor: not-allowed;
+}
+
+@keyframes orbit-toast {
+  0% { opacity: 0; transform: translate3d(0, -6px, 0); }
+  10% { opacity: 1; transform: translate3d(0, 0, 0); }
+  88% { opacity: 1; transform: translate3d(0, 0, 0); }
+  100% { opacity: 0; transform: translate3d(0, -3px, 0); }
+}
+/* A note over the game, in the same language as the panel's own boxes: a
+ * rounded card on the panel colour, a tinted square holding the icon, and a
+ * title with one quiet line under it. No gradient, no rail, no progress. */
+.orbit-toast {
+  animation: orbit-toast 3.6s cubic-bezier(.2, .8, .2, 1) both;
+}
+/* A failure sits still for longer, so it shares the fade but not the timing. */
+.orbit-toast-card--error {
+  animation-duration: 6.5s;
+}
+.orbit-toast-card {
+  --toast-accent: var(--c-accent);
+  border-color: color-mix(in srgb, var(--c-text) 9%, transparent);
+  background: color-mix(in srgb, var(--c-panel) 94%, transparent);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .4);
+  backdrop-filter: blur(18px) saturate(1.08);
+}
+/* A screenshot, a recording and a replay are three answers to the same
+   question, so they are three cards of the same colour. Gallery actions keep
+   the second accent: they are a different kind of news. */
+.orbit-toast-card--gallery {
+  --toast-accent: var(--c-accent2);
+}
+.orbit-toast-card--error {
+  --toast-accent: #fb7185;
+  border-color: color-mix(in srgb, #fb7185 28%, transparent);
+}
+/* The icon is the whole mark: no square behind it, no border round it. A
+ * tinted chip behind a tinted glyph was two shapes saying the same thing. */
+.orbit-toast-icon {
+  color: var(--toast-accent);
+}
+.orbit-toast-mark {
+  color: var(--toast-accent);
+}
+
+/* The library's own note, bottom left. The same card, one size smaller. */
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-toast { animation: none; }
+}
+
+/* The Observatory's own column: facts in two quiet columns, then the folder on
+   a line of its own. Eight label-and-value rows down 300 pixels of page was the
+   crowded part of the game page - the same information reads at a glance when
+   the short values sit side by side and the long one gets the width. */
+
+/* ----------------------------------------------------- the console shell */
+
+/* One bar across the top, then the room below it. Nothing floats over the
+   page except the menu the burger opens. */
+.orbit-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}

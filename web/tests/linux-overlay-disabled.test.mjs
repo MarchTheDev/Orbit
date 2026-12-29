@@ -1,7 +1,8 @@
+import { appText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const app = read('../src/App.tsx');
+const app = appText();
 const settings = read('../src/components/SettingsView.tsx');
 const library = read('../src/hooks/useLibrary.ts');
 const rust = read('../../web/src-tauri/src/overlay.rs');

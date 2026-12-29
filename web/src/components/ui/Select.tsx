@@ -95,7 +95,7 @@ export function Select<T extends string>({
         className={cn(
           'flex w-full items-center justify-between gap-2 rounded-xl border border-line bg-panel px-2.5 py-1.5 text-left outline-none transition',
           'hover:border-muted focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30',
-          open && 'border-accent',
+          open && 'border-fg/25',
           className,
         )}
       >
@@ -125,14 +125,14 @@ export function Select<T extends string>({
                 }}
                 className={cn(
                   'flex w-full items-start gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition',
-                  i === active ? 'bg-accent/15' : 'hover:bg-panel2',
+                  i === active ? 'bg-fg/8' : 'hover:bg-panel2',
                   o.value === value && 'text-fg',
                 )}
               >
-                <Check className={cn('mt-0.5 size-3.5 shrink-0 text-accent', o.value === value ? '' : 'opacity-0')} />
+                <Check className={cn('mt-0.5 size-3.5 shrink-0 text-fg', o.value === value ? '' : 'opacity-0')} />
                 <span className="min-w-0">
                   <span className="block truncate">{o.label}</span>
-                  {o.hint && <span className="block text-[10px] text-muted">{o.hint}</span>}
+                  {o.hint && <span className="block text-[11px] text-muted">{o.hint}</span>}
                 </span>
               </button>
             </li>

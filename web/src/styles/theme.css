@@ -1,0 +1,63 @@
+@theme {
+  --color-bg: var(--c-bg);
+  --color-panel: var(--c-panel);
+  --color-panel2: var(--c-panel2);
+  --color-line: var(--c-border);
+  --color-fg: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-accent: var(--c-accent);
+  --color-accent2: var(--c-accent2);
+  --color-onaccent: var(--c-on-accent);
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  /* Orbital: the default theme, repeated here so the first paint is already
+     the right room instead of flashing the old graphite one. The values live
+     in src/data/brand.ts and data/themes.ts; keep the three in step. */
+  --c-bg: #0a0b0d; --c-panel: #111214; --c-panel2: #181a1d; --c-border: #26282d;
+  --c-text: #f2f3f5; --c-muted: #8d9097; --c-accent: #d3f36b; --c-accent2: #63c9d6;
+  --c-on-accent: #141a06;
+  /* One clock for the whole interface. Short enough that a click feels like it
+     was answered, not animated at. */
+  --ease-snap: cubic-bezier(.2, .8, .2, 1);
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--c-bg);
+  color: var(--c-text);
+  overflow: hidden;
+  font-family: var(--font-sans, Inter, ui-sans-serif, system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection {
+  background: color-mix(in srgb, var(--c-accent) 32%, transparent);
+  color: var(--c-text);
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--c-text) 12%, transparent);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--c-text) 22%, transparent); background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* The room is flat graphite. The library lights itself with the selected
+   game's artwork, so the shell has no tint of its own to argue with it. */
+body {
+  background-color: var(--c-bg);
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--c-text) 2%, transparent), transparent 30rem);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+.glass {
+  background: color-mix(in srgb, var(--c-panel) 92%, transparent);
+  border: 1px solid var(--c-border);
+  backdrop-filter: blur(14px) saturate(1.04);
+}

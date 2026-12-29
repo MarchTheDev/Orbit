@@ -6,6 +6,7 @@
  * Both halves are checked here against the real merge, because the rules are
  * small enough to state exactly and easy to break by accident.
  */
+import { appText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 import {
   METADATA_FIELDS,
@@ -129,12 +130,12 @@ check('an older record with no stamp is kept until it is asked for', !needsMetad
 
 console.log('adding a game keeps what was reviewed and still fills the rest');
 
-const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
-const handleAdd = app.slice(app.indexOf('const handleAdd'), app.indexOf('const handleAddRef'));
+const app = appText();
+const lookUpAdded = app.slice(app.indexOf('const lookUpAdded'));
 check('the add flow looks the game up rather than refusing to when details were reviewed',
-  handleAdd.includes('fetchMetadata(g.title') && !handleAdd.includes('reviewedByPlayer'));
+  lookUpAdded.includes('lookUp(game.title') && !lookUpAdded.includes('reviewedByPlayer'));
 check('and what it finds goes through the per-field merge, not over the record',
-  handleAdd.includes("updateGame(g.id, patch, 'auto')"));
+  lookUpAdded.includes("updateGame(game.id, patch, 'auto')"));
 const library = readFileSync(new URL('../src/hooks/useLibrary.ts', import.meta.url), 'utf8');
 check('an automatic write is merged against what the game already had',
   library.includes("origin === 'auto'") && library.includes("mergeMetadata(target.meta, next.meta, { mode: 'auto' })"));

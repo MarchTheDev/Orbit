@@ -86,7 +86,7 @@ export function ArtworkThumb({
   const initials = title.trim().split(/\s+/).slice(0, 2).map((word) => word[0] ?? '').join('').toUpperCase() || '•';
 
   return (
-    <div ref={host} className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-line/70 bg-panel2 text-[10px] font-bold text-white/80">
+    <div ref={host} className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-line/70 bg-panel2 text-[11px] font-semibold text-white/80">
       {src && !failed ? (
         <img src={src} alt={`${title} cover`} loading="lazy" onError={onError} className="size-full object-cover" />
       ) : (

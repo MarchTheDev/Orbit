@@ -246,7 +246,7 @@ export function SteamImportModal({
               in view, or untick them. What it will act on is in the tooltip,
               because the icon has to carry the whole meaning on its own. */}
           <button
-            className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-panel2 text-muted transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+            className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-panel2 text-muted transition hover:border-muted/55 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40"
             onClick={toggleAll}
             disabled={inView.length === 0}
             title={
@@ -271,7 +271,7 @@ export function SteamImportModal({
               lives here rather than in Settings because this is the page that
               needs it: a scan that came back empty is the moment to set it. */}
           <label className="min-w-[13rem] flex-1">
-            <span className="mb-1 block text-xs uppercase tracking-widest text-muted">Custom Steam Path</span>
+            <span className="mb-1 block text-xs text-muted">Custom Steam Path</span>
             <span className="flex gap-2">
               <input
                 value={steamPath ?? ''}
@@ -286,7 +286,7 @@ export function SteamImportModal({
                   onClick={() =>
                     void pickFolder('Where is Steam installed?', steamPath || undefined).then((p) => p && onSteamPath(p))
                   }
-                  className="shrink-0 rounded-lg border border-line bg-panel px-3 text-sm text-muted transition hover:border-accent hover:text-accent"
+                  className="shrink-0 rounded-lg border border-line bg-panel px-3 text-sm text-muted transition hover:border-muted/55 hover:text-fg"
                 >
                   Browse
                 </button>

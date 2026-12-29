@@ -1,0 +1,416 @@
+/* Journal game workspace & redesigned inline log/notes editor */
+.orbit-jworkspace {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.orbit-jhero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 10%, transparent);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--c-text) 4%, var(--c-panel)), var(--c-panel));
+}
+.orbit-jhero-art {
+  width: 54px;
+  height: 74px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .65);
+}
+.orbit-jhero-title {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -.015em;
+  color: var(--c-text);
+  line-height: 1.2;
+}
+.orbit-jhero-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 16%, transparent);
+  background: color-mix(in srgb, var(--c-text) 7%, transparent);
+  color: var(--c-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+.orbit-jhero-sub {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--c-muted);
+}
+.orbit-jhero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.orbit-logview {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.orbit-jruns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 13px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
+  background: color-mix(in srgb, var(--c-panel) 78%, transparent);
+}
+.orbit-jruns-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-muted);
+  padding-right: 2px;
+}
+.orbit-jrun-pill {
+  height: 27px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 12%, transparent);
+  background: transparent;
+  color: color-mix(in srgb, var(--c-text) 78%, transparent);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .12s var(--ease-snap), background-color .12s var(--ease-snap), color .12s var(--ease-snap);
+}
+.orbit-jrun-pill:hover {
+  border-color: color-mix(in srgb, var(--c-text) 28%, transparent);
+  color: var(--c-text);
+}
+.orbit-jrun-pill.is-active {
+  border-color: var(--hairline-strong);
+  background: color-mix(in srgb, var(--c-text) 8%, transparent);
+  color: var(--c-text);
+}
+.orbit-jrun-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 27px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px dashed color-mix(in srgb, var(--c-text) 18%, transparent);
+  background: none;
+  color: var(--c-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .12s var(--ease-snap), color .12s var(--ease-snap);
+}
+.orbit-jrun-add:hover {
+  border-color: var(--hairline-strong);
+  color: var(--c-text);
+}
+
+.orbit-jcard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
+  background: color-mix(in srgb, var(--c-panel) 84%, transparent);
+}
+.orbit-jcard-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-text) 8%, transparent);
+}
+.orbit-jcard-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: var(--c-text);
+}
+.orbit-jcard-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 19px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c-text) 10%, transparent);
+  color: color-mix(in srgb, var(--c-text) 82%, transparent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.orbit-jcard-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--c-muted);
+}
+.orbit-jcard-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.orbit-jsearch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 12%, transparent);
+  background: color-mix(in srgb, var(--c-bg) 52%, transparent);
+}
+.orbit-jsearch input {
+  width: 128px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--c-text);
+  font-size: 12px;
+}
+.orbit-jsearch input::placeholder { color: var(--c-muted); }
+.orbit-jsearch:focus-within {
+  border-color: color-mix(in srgb, var(--c-accent) 60%, transparent);
+}
+.orbit-jadd-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 18%, transparent);
+  background: color-mix(in srgb, var(--c-text) 7%, transparent);
+  color: var(--c-text);
+  cursor: pointer;
+  transition: background-color .12s var(--ease-snap), border-color .12s var(--ease-snap);
+}
+.orbit-jadd-btn:hover {
+  border-color: var(--hairline-strong);
+  background: color-mix(in srgb, var(--c-text) 12%, transparent);
+}
+
+.orbit-jdraft {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 15px;
+  border-radius: 14px;
+  border: 1.5px solid color-mix(in srgb, var(--c-text) 18%, transparent);
+  background: color-mix(in srgb, var(--c-bg) 55%, var(--c-panel));
+  box-shadow: 0 12px 28px -18px rgba(0, 0, 0, .65);
+}
+.orbit-jdraft-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.orbit-jdraft-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-text);
+}
+.orbit-logquick.is-chosen {
+  border-color: var(--hairline-strong);
+  color: var(--c-text);
+  background: color-mix(in srgb, var(--c-text) 8%, transparent);
+}
+
+.orbit-jempty {
+  padding: 26px 16px;
+  border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--c-text) 12%, transparent);
+  background: color-mix(in srgb, var(--c-bg) 32%, transparent);
+  text-align: center;
+}
+
+.orbit-jtimeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.orbit-jtimeline::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 9px;
+  width: 1px;
+  background: color-mix(in srgb, var(--c-text) 11%, transparent);
+  pointer-events: none;
+}
+.orbit-jentry {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+}
+.orbit-jentry.is-draggable { cursor: grab; }
+.orbit-jentry.is-draggable:active { cursor: grabbing; }
+.orbit-jentry.is-dragging { opacity: .55; }
+
+.orbit-jentry-rail {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 19px;
+  padding-top: 15px;
+  flex-shrink: 0;
+}
+.orbit-jentry-rail > i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--c-panel);
+  border: 2px solid color-mix(in srgb, var(--c-text) 18%, var(--c-text));
+  transition: transform .14s var(--ease-snap), background-color .14s var(--ease-snap);
+}
+.orbit-jentry:hover .orbit-jentry-rail > i,
+.orbit-jentry.is-editing .orbit-jentry-rail > i {
+  background: var(--c-accent);
+  transform: scale(1.15);
+}
+
+.orbit-jentry-card {
+  min-width: 0;
+  flex: 1;
+  border-radius: 13px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
+  background: color-mix(in srgb, var(--c-bg) 45%, var(--c-panel));
+  padding: 10px 12px;
+  transition: border-color .14s var(--ease-snap), background-color .14s var(--ease-snap);
+}
+.orbit-jentry-card:hover {
+  border-color: color-mix(in srgb, var(--c-text) 18%, transparent);
+}
+.orbit-jentry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.orbit-jentry-grip {
+  display: inline-flex;
+  color: var(--c-muted);
+  opacity: .65;
+}
+.orbit-jentry-when {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--c-text) 72%, transparent);
+}
+.orbit-jentry-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c-text) 7%, transparent);
+  color: var(--c-text);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.orbit-jentry-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--c-muted);
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: color .12s var(--ease-snap), background-color .12s var(--ease-snap), border-color .12s var(--ease-snap);
+}
+.orbit-jentry-tool:hover {
+  color: var(--c-text);
+  background: color-mix(in srgb, var(--c-text) 7%, transparent);
+  border-color: color-mix(in srgb, var(--c-text) 12%, transparent);
+}
+.orbit-jentry-tool.is-danger:hover {
+  color: #fca5a5;
+  background: color-mix(in srgb, #f87171 12%, transparent);
+  border-color: color-mix(in srgb, #f87171 32%, transparent);
+}
+.orbit-jentry-body {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 2px 0 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--c-text);
+  cursor: pointer;
+}
+.orbit-jentry-headline {
+  font-size: 13.5px;
+  font-weight: 550;
+  line-height: 1.45;
+  color: var(--c-text);
+  word-break: break-word;
+}
+.orbit-jentry-snippet {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--c-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+}
+.orbit-jentry-expand {
+  display: inline-flex;
+  padding-top: 3px;
+  color: var(--c-muted);
+  flex-shrink: 0;
+}
+.orbit-jentry-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
+}
+
+/* Bigger covers and text for Sessions and Backlog */
+.orbit-stats-panel .orbit-playnext-art { width: 36px; height: 50px; }
+.orbit-topgames .orbit-cover { border-radius: 12px; }

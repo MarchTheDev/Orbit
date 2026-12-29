@@ -1,4 +1,5 @@
 /** The open/close binding is controlled by Settings so each change is visible immediately. */
+import { cssText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { act, createElement, useState } from 'react';
@@ -63,7 +64,7 @@ check('reset shows the default before leaving Settings', shown() === 'Open overl
 // The separate overlay WebView must opt into the Linux CSS safeguards; the
 // main App's effect cannot do that for another window.
 const overlay = readFileSync(new URL('../src/components/OverlayView.tsx', import.meta.url), 'utf8');
-const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+const css = cssText();
 check('the overlay WebView applies the Linux rendering class itself',
   overlay.includes("classList.toggle('orbit-linux', linuxPlatform)") && overlay.includes("classList.remove('orbit-linux')"));
 check('Linux disables the exact medium backdrop blur used by overlay panels',

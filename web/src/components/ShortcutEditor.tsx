@@ -145,20 +145,20 @@ export function ShortcutEditor({
           className={cn(
             'flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs transition',
             listening === 'toggle'
-              ? 'border-accent bg-accent/15 text-fg'
-              : 'border-line bg-panel2 text-muted hover:border-accent hover:text-fg',
+              ? 'border-fg/25 bg-fg/8 text-fg'
+              : 'border-line bg-panel2 text-muted hover:border-muted/55 hover:text-fg',
           )}
         >
           <span className="flex min-w-0 items-center gap-1.5">
             <Keyboard className="size-3.5 shrink-0 opacity-70" />
             <span className="truncate font-mono">{listening === 'toggle' ? 'Press a key…' : keyLabel(openShortcut)}</span>
           </span>
-          {listening === 'toggle' && <span aria-hidden className="text-[10px] uppercase tracking-wider opacity-60">esc</span>}
+          {listening === 'toggle' && <span aria-hidden className="text-[11px] opacity-60">esc</span>}
         </button>
       </div>
 
       <div className="space-y-1.5">
-        <div className="hidden grid-cols-[1fr_10rem_10rem] gap-2 px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-muted sm:grid">
+        <div className="hidden grid-cols-[1fr_10rem_10rem] gap-2 px-1 text-[11px] font-semibold text-muted sm:grid">
           <span>Action</span>
           <span>Controller</span>
           <span>Keyboard</span>
@@ -186,12 +186,12 @@ export function ShortcutEditor({
                   className={cn(
                     'flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs transition',
                     chosen
-                      ? 'border-accent bg-accent/15 text-fg'
-                      : 'border-line bg-panel2 text-muted hover:border-accent hover:text-fg',
+                      ? 'border-fg/25 bg-fg/8 text-fg'
+                      : 'border-line bg-panel2 text-muted hover:border-muted/55 hover:text-fg',
                   )}
                 >
                   <span className="truncate font-mono">{padChordLabel(chord)}</span>
-                  <span aria-hidden className="text-[10px] uppercase tracking-wider opacity-60">
+                  <span aria-hidden className="text-[11px] opacity-60">
                     pad
                   </span>
                 </button>
@@ -203,8 +203,8 @@ export function ShortcutEditor({
                   className={cn(
                     'flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs transition',
                     listening === action.id
-                      ? 'border-accent bg-accent/15 text-fg'
-                      : 'border-line bg-panel2 text-muted hover:border-accent hover:text-fg',
+                      ? 'border-fg/25 bg-fg/8 text-fg'
+                      : 'border-line bg-panel2 text-muted hover:border-muted/55 hover:text-fg',
                   )}
                 >
                   <span className="flex min-w-0 items-center gap-1.5">
@@ -214,7 +214,7 @@ export function ShortcutEditor({
                     </span>
                   </span>
                   {listening === action.id && (
-                    <span aria-hidden className="text-[10px] uppercase tracking-wider opacity-60">
+                    <span aria-hidden className="text-[11px] opacity-60">
                       esc
                     </span>
                   )}
@@ -224,7 +224,7 @@ export function ShortcutEditor({
               {chosen && (
                 <div className="mt-2 flex flex-wrap items-end gap-2 rounded-lg border border-line bg-panel2/60 p-2">
                   <span className="flex flex-col gap-1">
-                    <span className="text-[10px] uppercase tracking-[0.14em] text-muted">Hold</span>
+                    <span className="text-[11px] text-muted">Hold</span>
                     <Select
                       value={chord.hold === null ? 'none' : String(chord.hold)}
                       onChange={(next) =>
@@ -244,7 +244,7 @@ export function ShortcutEditor({
                     />
                   </span>
                   <span className="flex flex-col gap-1">
-                    <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
+                    <span className="text-[11px] text-muted">
                       Then press
                     </span>
                     <Select

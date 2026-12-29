@@ -1,0 +1,153 @@
+/* The top bar, and what floats over the app. */
+.orbit-main[hidden] { display: none; }
+.orbit-topbar {
+  position: relative;
+  z-index: 30;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 16px 0 var(--page-x);
+  border-bottom: 1px solid var(--hairline);
+  background: var(--c-bg);
+}
+.orbit-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.orbit-places { display: flex; gap: 4px; margin-left: 20px; }
+.orbit-places button {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--c-muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color .15s var(--ease-out), color .15s var(--ease-out);
+}
+.orbit-places button:hover { color: var(--c-text); }
+.orbit-places button[aria-current='page'] { background: var(--raise); color: var(--c-text); }
+.orbit-topbar-gap { flex: 1; align-self: stretch; }
+.orbit-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 280px;
+  min-width: 120px;
+  height: 32px;
+  margin-right: 4px;
+  padding: 0 4px 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--raise);
+  color: var(--c-muted);
+  transition: border-color .15s var(--ease-out);
+}
+.orbit-search:focus-within { border-color: var(--hairline-strong); }
+.orbit-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--c-text); font-size: 13px; }
+.orbit-search input::placeholder { color: var(--c-muted); }
+.orbit-search button { display: grid; place-items: center; height: 22px; min-width: 22px; border: 0; border-radius: 5px; background: none; color: inherit; cursor: pointer; }
+.orbit-search button:hover { color: var(--c-text); }
+.orbit-search .orbit-keycap { padding: 0 6px; border: 1px solid var(--hairline); font-size: 11px; white-space: nowrap; }
+
+.orbit-topbar-native { padding-right: 0; }
+.orbit-topbar-native .orbit-wincontrols { margin: 0 0 0 8px; }
+
+@media (max-width: 1000px) {
+  .orbit-search { width: 180px; }
+  .orbit-search .orbit-keycap { display: none; }
+  .orbit-places { margin-left: 8px; gap: 0; }
+}
+@media (max-width: 760px) {
+  .orbit-brand span { display: none; }
+  .orbit-topbar { height: auto; min-height: 52px; flex-wrap: wrap; padding: 8px 8px 8px var(--page-x); }
+  .orbit-topbar-gap { display: none; }
+  .orbit-places { order: 1; flex: 1 0 100%; margin: 0; overflow-x: auto; }
+  .orbit-places button { padding: 0 10px; }
+  .orbit-search { flex: 1; }
+}
+
+/* The game that is running. */
+.orbit-live-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--c-accent); }
+.orbit-sessionbar {
+  position: fixed;
+  z-index: 30;
+  bottom: 20px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 8px 0 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--c-panel2);
+  box-shadow: 0 12px 32px rgb(0 0 0 / .28);
+  font-size: 13px;
+}
+.orbit-sessionbar-game { display: flex; align-items: center; gap: 10px; max-width: 320px; border: 0; background: none; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.orbit-sessionbar-clock { color: var(--c-muted); font-variant-numeric: tabular-nums; }
+
+.orbit-statusline {
+  position: fixed;
+  z-index: 30;
+  bottom: 80px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(480px, calc(100vw - 32px));
+  padding: 8px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--c-panel2);
+  color: var(--c-muted);
+  font-size: 13px;
+}
+.orbit-statusline.is-error { color: #f0808c; }
+.orbit-statusline.is-corner { right: 20px; bottom: 20px; left: auto; translate: none; }
+
+.orbit-notices { position: fixed; z-index: 80; bottom: 20px; left: 20px; display: grid; justify-items: start; gap: 8px; width: 320px; pointer-events: none; }
+.orbit-notice {
+  display: flex;
+  gap: 10px;
+  max-width: 100%;
+  padding: 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--c-panel2);
+  box-shadow: 0 12px 32px rgb(0 0 0 / .28);
+  font-size: 13px;
+  line-height: 20px;
+  pointer-events: auto;
+  animation: orbit-rise .2s var(--ease-out);
+}
+.orbit-notice p { overflow-wrap: anywhere; }
+.orbit-notice small { display: block; color: var(--c-muted); font-size: 12px; }
+.orbit-notice-icon { flex: none; margin-top: 2px; color: var(--c-muted); }
+.orbit-notice[data-tone='error'] .orbit-notice-icon { color: #f0808c; }
+.orbit-notice-actions { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 0 -8px; }
+.orbit-notice-actions button { height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: none; font-weight: 500; cursor: pointer; }
+.orbit-notice-actions button:hover { background: var(--raise); }
+.orbit-notice-close { flex: none; height: 20px; border: 0; background: none; color: var(--c-muted); cursor: pointer; }
+.orbit-notice-close:hover { color: var(--c-text); }
+@keyframes orbit-rise { from { opacity: 0; transform: translateY(4px); } }
+
+.orbit-dropzone { position: fixed; z-index: 40; inset: 16px; display: grid; place-items: center; border: 2px dashed var(--hairline-strong); border-radius: 16px; background: color-mix(in srgb, var(--c-bg) 90%, transparent); text-align: center; pointer-events: none; }
+.orbit-dropzone h2 { font-size: 20px; font-weight: 500; }
+.orbit-dropzone p { margin-top: 4px; color: var(--c-muted); font-size: 13px; }
+.orbit-iconbtn.is-music { display: inline-flex; gap: 6px; width: auto; min-width: 32px; padding: 0 7px; justify-content: center; align-items: center; }
+.orbit-main { flex: 1; min-width: 0; }

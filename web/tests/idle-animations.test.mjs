@@ -11,6 +11,7 @@
  * of App would need the whole native layer, and would still not prove the CSS
  * rule is the one that wins.
  */
+import { appText, cssText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,7 +30,7 @@ function check(name, ok, detail = '') {
 
 console.log('decorative loops while a game has the window');
 
-const css = read('web', 'src', 'index.css');
+const css = cssText();
 const idle = css.match(
   /\.orbit-idle \.orbit-spin-outer,[\s\S]*?\.orbit-idle \.orbit-pulse\s*\{[^}]*\}/,
 );
@@ -44,7 +45,7 @@ for (const selector of ['.orbit-spin-outer', '.orbit-spin-inner', '.orbit-twinkl
   check(`it stops ${selector}`, !!idle && idle[0].includes(`.orbit-idle ${selector}`));
 }
 
-const app = read('web', 'src', 'App.tsx');
+const app = appText();
 check(
   'the shell is idle when the window is not in front',
   /\$\{focused \? '' : ' orbit-idle'\}/.test(app),

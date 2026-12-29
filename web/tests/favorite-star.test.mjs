@@ -2,8 +2,8 @@ import { JSDOM } from 'jsdom';
 import { act, createElement, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SAMPLE_GAMES } from '../src/data/sampleGames.ts';
-import { GameGrid } from '../src/components/GameGrid.tsx';
-import { GameList } from '../src/components/GameList.tsx';
+import { CoverShelf } from '../src/components/library/CoverShelf.tsx';
+import { GameList } from '../src/components/library/GameList.tsx';
 
 const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>');
 const globalNames = ['window', 'document', 'navigator', 'HTMLElement', 'IS_REACT_ACT_ENVIRONMENT'];
@@ -26,13 +26,9 @@ function check(name, ok, detail = '') {
 const game = { ...SAMPLE_GAMES[0], id: 'favorite-test', title: 'Favorite Test', favorite: true };
 const root = createRoot(document.getElementById('root'));
 const noop = () => {};
-const props = {
-  selectedId: null,
-  onSelect: noop,
-  onEdit: noop,
-  onToggleFavorite: noop,
-  onPlay: noop,
-};
+const display = { layout: 'covers', shape: '3:4', corners: 'soft', label: 'title-info', fit: 'auto' };
+const actions = (onToggleFavorite = noop) => ({ onOpen: noop, onPlay: noop, onStop: noop, onEdit: noop, onSelect: noop, onToggleFavorite });
+const props = { runningId: null, selecting: false, isSelected: () => false, actions: actions() };
 
 async function verify(component, viewName, extra) {
   await act(async () => {
@@ -58,7 +54,7 @@ async function verify(component, viewName, extra) {
     }));
   });
   const after = document.querySelector(`[aria-label="Add ${game.title} to favorites"]`);
-  check(`${viewName} removes the empty star when a favorite prop changes to false`, !!before && !after);
+  check(`${viewName} turns the star back to an offer when a favorite is taken away`, !!before && !!after);
 }
 
 function ClickHarness({ component: Component, extra }) {
@@ -66,7 +62,7 @@ function ClickHarness({ component: Component, extra }) {
   return createElement(Component, {
     ...props,
     games: [{ ...game, favorite }],
-    onToggleFavorite: () => setFavorite((current) => !current),
+    actions: actions(() => setFavorite((current) => !current)),
     ...extra,
   });
 }
@@ -77,17 +73,15 @@ async function verifyClick(component, viewName, extra) {
   await act(async () => {
     button?.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, detail: 1 }));
   });
-  const remainingEmptyStar = document.querySelector(`[aria-label="Add ${game.title} to favorites"]`);
-  check(`${viewName} removes the star immediately after clicking to unfavorite`,
-    !!button && !remainingEmptyStar,
-    remainingEmptyStar?.parentElement?.parentElement?.outerHTML ?? 'star was removed');
+  const offered = document.querySelector(`[aria-label="Add ${game.title} to favorites"]`);
+  check(`${viewName} answers a press on the star at once`, !!button && !!offered);
 }
 
-console.log('quick favorite star dismissal');
-await verify(GameGrid, 'Grid', { scale: 100, coverTint: true });
-await verify(GameList, 'List', { scale: 100 });
-await verifyClick(GameGrid, 'Grid', { scale: 100, coverTint: true });
-await verifyClick(GameList, 'List', { scale: 100 });
+console.log('the favorite star on the shelf and in the list');
+await verify(CoverShelf, 'Shelf', { display, width: 160 });
+await verify(GameList, 'List', {});
+await verifyClick(CoverShelf, 'Shelf', { display, width: 160 });
+await verifyClick(GameList, 'List', {});
 await act(async () => root.unmount());
 dom.window.close();
 for (const name of globalNames) {

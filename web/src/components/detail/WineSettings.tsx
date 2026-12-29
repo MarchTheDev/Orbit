@@ -216,7 +216,7 @@ export function WineSettings({
             <span className="orbit-row-label">Environment</span>
             <button
               type="button"
-              className="flex items-center gap-1 text-xs text-muted hover:text-accent"
+              className="flex items-center gap-1 text-xs text-muted hover:text-fg"
               onClick={() => setEnv([...env, { key: '', value: '' }])}
             >
               <Plus className="size-3.5" />

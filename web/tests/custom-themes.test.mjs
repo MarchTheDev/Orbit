@@ -1,3 +1,4 @@
+import { appText, cssText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 import { themesFor, themeById, nativePalette, THEMES, FONTS } from '../src/data/themes.ts';
 import { normalizeSettings } from '../src/services/storage.ts';
@@ -22,13 +23,12 @@ check('the native card receives the custom accent', nativePalette(custom.id, [cu
 check('older settings normalize with an empty custom theme list', Array.isArray(normalizeSettings({}).customThemes) && normalizeSettings({}).customThemes.length === 0);
 
 const manager = readFileSync(new URL('../src/components/ThemeManagerPage.tsx', import.meta.url), 'utf8');
-const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const app = appText();
 const settings = readFileSync(new URL('../src/components/SettingsView.tsx', import.meta.url), 'utf8');
-const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+const css = cssText();
 check('the manager provides create, edit, save/apply, and delete workflows', manager.includes('Create a theme') && manager.includes('const edit =') && manager.includes('Save and apply') && manager.includes('const remove ='));
 check('the editor builds a palette from two colours and four independent styles, without a base theme', manager.includes('function paletteFromColors') && manager.includes("'graded'") && manager.includes("'dark'") && manager.includes("'light-graded'") && manager.includes("'light'") && manager.includes('primaryColor: primary') && manager.includes('secondaryColor: secondary') && !manager.includes('baseThemeId'));
 check('custom dark and light surfaces are tinted clearly by the second colour', manager.includes("bg = mix('#f0f2f6', secondary, 0.09)") && manager.includes("panel2 = mix('#e9ebf0', secondary, 0.15)") && manager.includes("bg = mix('#090a0d', secondary, 0.16)") && manager.includes("panel2 = mix('#1d2028', secondary, 0.34)"));
-check('the music bars blend the theme second colour with the main accent', css.includes('background: linear-gradient(to top, var(--c-accent), var(--c-accent2))'));
 check('the custom editor exposes two native colour pickers and direct hex fields', manager.includes('Main colour') && manager.includes('Second colour') && manager.includes('type="color"') && manager.includes('aria-label={`${label} hex value`}') && manager.includes('Choose a colour; Orbit builds the rest'));
 check('the new preview is a set of palette swatches rather than a mock Orbit screen', manager.includes('Generated palette') && manager.includes('PalettePreview') && manager.includes('Background') && manager.includes('Raised') && !manager.includes('Live app preview') && !manager.includes('Hollow Knight'));
 check('the manager saves through the shared settings page state', manager.includes('setSettings(next)') && !manager.includes('saveSettings'));

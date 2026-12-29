@@ -347,7 +347,7 @@ export function PlanDialog({
           <>
             <div className="flex shrink-0 items-start justify-between gap-4 px-6 pb-4 pt-5">
               <div className="flex items-start gap-3">
-                <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl border border-accent/40 bg-accent/10 text-accent">
+                <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl border border-fg/25 bg-fg/8 text-muted">
                   <Sparkles className="size-4" />
                 </span>
                 <div>
@@ -401,12 +401,12 @@ export function PlanDialog({
                 <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-2">
                   {(looking || hltbLooking) && <LoaderCircle className="size-4 animate-spin text-muted" />}
                   {!looking && !hltbLooking && displayResults.length > 0 && (
-                    <span className="hidden items-center gap-1 text-[10px] text-muted sm:flex">
+                    <span className="hidden items-center gap-1 text-[11px] text-muted sm:flex">
                       <span className="rounded border border-line bg-panel px-1 py-0.5 font-sans">↑↓</span>
                       <span className="rounded border border-line bg-panel px-1 py-0.5 font-sans">↵</span>
                     </span>
                   )}
-                  <kbd className="rounded border border-line bg-panel px-1.5 py-0.5 font-sans text-[10px] text-muted">Esc</kbd>
+                  <kbd className="rounded border border-line bg-panel px-1.5 py-0.5 font-sans text-[11px] text-muted">Esc</kbd>
                 </div>
               </div>
             </div>
@@ -477,7 +477,7 @@ export function PlanDialog({
                         }}
                         className={cn(
                           'group flex items-center gap-2 rounded-xl pr-2 transition',
-                          at === index ? 'bg-panel2 ring-1 ring-inset ring-accent/50' : 'hover:bg-panel2/60',
+                          at === index ? 'bg-panel2 ring-1 ring-inset ring-fg/25' : 'hover:bg-panel2/60',
                         )}
                       >
                         <button
@@ -499,9 +499,9 @@ export function PlanDialog({
                                 className={cn('h-full w-full', steam ? 'object-cover' : 'object-contain')}
                               />
                             ) : result.source === 'hltb' ? (
-                              <Sparkles className="size-4 text-accent" />
+                              <Sparkles className="size-4 text-muted" />
                             ) : (
-                              <CircleDashed className="size-4 text-accent" />
+                              <CircleDashed className="size-4 text-muted" />
                             )}
                           </span>
                           <span className="min-w-0 flex-1">
@@ -526,12 +526,12 @@ export function PlanDialog({
                             disabled={adding || isHeld(result.name)}
                             title={`Add ${result.name} without opening details`}
                             aria-label={`Add ${result.name} without opening details`}
-                            className="grid size-7 shrink-0 place-items-center rounded-lg border border-line bg-panel text-muted opacity-0 transition hover:border-accent hover:text-accent focus:opacity-100 disabled:opacity-40 group-hover:opacity-100"
+                            className="grid size-7 shrink-0 place-items-center rounded-lg border border-line bg-panel text-muted opacity-0 transition hover:border-muted/55 hover:text-fg focus:opacity-100 disabled:opacity-40 group-hover:opacity-100"
                           >
                             <Plus className="size-3.5" />
                           </button>
                         ) : (
-                          <span className="flex shrink-0 items-center gap-1 text-xs text-accent">
+                          <span className="flex shrink-0 items-center gap-1 text-xs text-fg">
                             {isHeld(result.name) ? 'Already added' : 'Details'}
                             <ArrowRight className="size-3.5" />
                           </span>
@@ -545,7 +545,7 @@ export function PlanDialog({
                     type="button"
                     onClick={() => void add({ name: typed, platform: 'Other' })}
                     disabled={adding}
-                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line px-3 py-2 text-xs text-muted transition hover:border-accent hover:text-fg disabled:opacity-50"
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line px-3 py-2 text-xs text-muted transition hover:border-muted/55 hover:text-fg disabled:opacity-50"
                   >
                     <Plus className="size-3.5" /> Plan “{typed}” without a catalogue match
                   </button>
@@ -584,7 +584,7 @@ export function PlanDialog({
                 onClick={() => typed && void add({ name: typed, platform: 'Other' })}
                 disabled={adding || typed.length === 0}
                 title="Write it down just as it is typed"
-                className="flex items-center gap-2 rounded-xl border border-line bg-panel px-4 py-2 text-sm text-fg transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center gap-2 rounded-xl border border-line bg-panel px-4 py-2 text-sm text-fg transition hover:border-muted/55 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {adding ? <LoaderCircle className="size-4 animate-spin" /> : <Plus className="size-4" />}
                 Add as typed

@@ -1,12 +1,13 @@
 /** Keep capture notices centered independently of their entrance animation. */
+import { appText, cssText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const overlay = readFileSync(path.join(root, 'web', 'src', 'components', 'OverlayView.tsx'), 'utf8');
-const app = readFileSync(path.join(root, 'web', 'src', 'App.tsx'), 'utf8');
-const css = readFileSync(path.join(root, 'web', 'src', 'index.css'), 'utf8');
+const app = appText();
+const css = cssText();
 const notice = readFileSync(path.join(root, 'web', 'src-tauri', 'src', 'notice.rs'), 'utf8');
 const settingsSource = readFileSync(path.join(root, 'web', 'src', 'hooks', 'useLibrary.ts'), 'utf8');
 const padSource = readFileSync(path.join(root, 'web', 'src', 'utils', 'gamepad.ts'), 'utf8');
@@ -79,14 +80,8 @@ check(
     !/\.orbit-toast-card--replay[^{]*\{[^}]*--c-accent2/s.test(css),
 );
 check(
-  'the library note is the same flat card, with a bare coloured icon and no gradient',
-  /orbit-note pointer-events-auto/.test(app) &&
-    /orbit-note-icon mt-px grid size-5 shrink-0 place-items-center/.test(app) &&
-    /\.orbit-note-icon--ok/.test(css) &&
-    /\.orbit-note-icon--error/.test(css) &&
-    !/\.orbit-note-icon--(ok|error)\s*\{[^}]*background/s.test(css) &&
-    !app.includes('bg-gradient-to-br from-panel/98') &&
-    !app.includes('bg-gradient-to-br from-rose-950/95'),
+  'a note in the corner is one flat card, with no gradient',
+  /\.orbit-notice \{[^}]*background: var\(--c-panel2\)/.test(css) && !/\.orbit-notice[^{]*\{[^}]*gradient/.test(css),
 );
 
 console.log('the controller picks a box before it reaches into one');
@@ -384,7 +379,7 @@ check(
     !/fn guard_panel[\s\S]{0,2600}hide_window\(app\)/.test(overlaySource) &&
     // The player is told in the main window, since the card is behind the game.
     overlaySource.includes('tell(app, "overlay-covered", &shown_for());') &&
-    app.includes("void listen<string>('overlay-covered', () => {") &&
+    app.includes("listen<string>('overlay-covered', () => {") &&
     app.includes("The game is drawn over Orbit's overlay. Switch the game to borderless windowed fullscreen, then use your overlay shortcut again."),
 );
 

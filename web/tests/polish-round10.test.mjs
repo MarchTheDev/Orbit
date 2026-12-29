@@ -8,18 +8,19 @@
  * the sidebar does not shrink back to a mouse-sized panel, and the artwork
  * picker keeps asking more than one source.
  */
+import { cssText, componentText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 let failures = 0;
 const check = (label, ok) => { if (ok) console.log(`  ok   ${label}`); else { failures++; console.log(`  FAIL ${label}`); } };
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const css = read('../src/index.css');
+const css = cssText();
 const tv = read('../src/components/TvMode.tsx');
 const settings = read('../src/components/SettingsView.tsx');
 const edit = read('../src/components/detail/GameEditTab.tsx');
 const launch = read('../src/components/detail/LaunchEditor.tsx');
 const picker = read('../src/components/detail/ArtworkPicker.tsx');
-const adaptive = read('../src/components/AdaptiveBackdrop.tsx');
-const library = read('../src/components/LibraryView.tsx');
+const adaptive = componentText('game');
+const library = componentText('library', 'game');
 const tvService = read('../src/services/tv.ts');
 const libRs = read('../src-tauri/src/lib.rs');
 const webart = read('../src-tauri/src/webart.rs');
@@ -50,20 +51,15 @@ check('leaving Stardeck gives back only the fullscreen Orbit itself took',
   tvService.includes('let weWentFullscreen = false') &&
     tvService.includes('if (ours && (await window.isFullscreen().catch(() => false)))'));
 
-check('icons are drawn in a tint of the accent rather than filled with it',
-  css.includes('.orbit-setnav-icon,') &&
-    /\.orbit-setsec-icon,[\s\S]{0,320}color: color-mix\(in srgb, var\(--c-accent\) 68%, var\(--c-muted\)\)/.test(css) &&
-    !/\.orbit-play \{[\s\S]{0,400}linear-gradient\(135deg, color-mix\(in srgb, var\(--c-accent\) 92%/.test(css));
+check('icons on a page are neutral, so the accent stays for Play and focus',
+  /\.orbit-setsec-icon,[\s\S]{0,200}\{[^}]*color: var\(--c-muted\)/.test(css) && !/\.orbit-play \{[^}]*gradient/.test(css));
 
 // Round eleven reversed half of this one: a page's own lead sits on the page,
 // not on a picture, so it lost its plate. The rule that survives is the shape of
 // it - a heading never wears a backing, and type over artwork always does.
-check('a body of text over artwork has its own backing, a title does not',
-  /\.orbit-gamepage-plate \{[\s\S]{0,700}background: color-mix\(in srgb, #06050e 52%/.test(css) &&
-    /\.orbit-deck-plate \{[\s\S]{0,300}background: #06050eb8/.test(css) &&
-    !/\.orbit-setsec-head h2 \{[\s\S]{0,200}background:/.test(css) &&
-    !/\.orbit-pagehead h1 \{[\s\S]{0,200}background:/.test(css) &&
-    !/\.orbit-pagehead-lead \{[\s\S]{0,700}background: color-mix/.test(css));
+check('type over Stardeck artwork has its own backing, a title does not',
+  /\.orbit-deck-plate \{[\s\S]{0,300}background: #06050eb8/.test(css) &&
+    !/\.orbit-setsec-head h2 \{[\s\S]{0,200}background:/.test(css));
 
 check('the settings lens belongs to its field, and a search names what it found inside a section',
   settings.includes('orbit-setsearch-lens') && css.includes('.orbit-setsearch-lens') &&
@@ -88,16 +84,9 @@ check('the artwork picker asks the stores and the web, in the slot’s own shape
 check('a cover search offers web artwork on the first page when the provider is enabled',
   /if web_on && page == 0 \{\s*\n\s*match webart::covers/.test(libRs));
 
-check('the game page’s facts are one panel in two columns, with the folder on its own line',
-  library.includes('orbit-gamepage-facts') && library.includes('orbit-fact-wide') &&
-    css.includes('.orbit-gamepage-facts .orbit-facts') &&
-    /\.orbit-gamepage-facts \.orbit-facts \{[\s\S]{0,200}grid-template-columns: repeat\(2/.test(css));
+check('the game page’s facts are one row of plain readings', library.includes('<GameFacts') && /\.orbit-facts \{[^}]*display: flex/.test(css));
 
-check('the app’s background follows a game’s banner, not its poster',
-  adaptive.includes('wideArtImmediateFallback') && adaptive.includes('resolveWideArt') &&
-    adaptive.indexOf('wideArtImmediateFallback(game)') < adaptive.indexOf('coverArtCandidates(game)[0]'));
+check('a game page uses the game’s banner, never its poster stretched wide',
+  adaptive.includes('wideArtImmediateFallback') && adaptive.includes('resolveWideArt') && !adaptive.includes('coverArtCandidates'));
 
-if (failures) {
-  console.log(`\n${failures} check${failures === 1 ? '' : 's'} failed`);
-  process.exit(1);
-}
+globalThis.__orbitFailures = (globalThis.__orbitFailures ?? 0) + failures;

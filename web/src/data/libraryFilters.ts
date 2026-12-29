@@ -1,11 +1,12 @@
 import type { LibraryFilter } from '../types';
 
-/** The chips above the library: what the shelf is narrowed to. */
+/** The views every library starts with. */
 export type Filter = LibraryFilter;
 export type FilterDefinition = { id: Filter; label: string };
 
 export const LIBRARY_FILTERS: FilterDefinition[] = [
   { id: 'all', label: 'All games' },
+  { id: 'playing', label: 'Playing' },
   { id: 'favorites', label: 'Favorites' },
   // Last, because it is the one nobody needs every day, and it is the only way
   // back to a game that has been hidden.
@@ -14,7 +15,8 @@ export const LIBRARY_FILTERS: FilterDefinition[] = [
 
 /** A saved order can be from an older version; newly added filters go last. */
 export function orderedLibraryFilters(order?: Filter[]): FilterDefinition[] {
-  if (!order?.length) return LIBRARY_FILTERS;
+  // The order every library was given before Playing was a view of its own.
+  if (!order?.length || order.join() === 'all,favorites,hidden') return LIBRARY_FILTERS;
   const byId = new Map(LIBRARY_FILTERS.map((item) => [item.id, item]));
   const seen = new Set<Filter>();
   const result: FilterDefinition[] = [];

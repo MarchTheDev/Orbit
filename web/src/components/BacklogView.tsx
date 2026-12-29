@@ -9,7 +9,6 @@ import {
   ChevronUp,
   CircleCheck,
   CircleDashed,
-  Clock,
   GripVertical,
   Hourglass,
   LayoutGrid,
@@ -39,9 +38,10 @@ import {
 } from '../utils/releaseCalendar';
 import { useDragReorder } from '../hooks/useDragReorder';
 import { PlanDialog, type PlanPick } from './detail/PlanDialog';
-import { HltbExtraEstimate } from './detail/HltbExtraEstimate';
+import { HltbExtraEstimate } from './game/HltbExtraEstimate';
 import { Cover } from './ui/Cover';
 import { SearchField } from './ui/SearchField';
+import { Select } from './ui/Select';
 import { HeadStat, PageHead } from './ui/Page';
 import { cn } from '../utils/cn';
 import { Modal } from './ui/Modal';
@@ -57,18 +57,18 @@ type Order = 'mine' | 'shortest' | 'longest' | 'added';
 type LengthFilter = 'all' | 'quick' | 'medium' | 'long';
 type LaneFilter = 'all' | 'backlog' | 'playing' | 'planned' | 'favorites' | 'completed' | 'dropped';
 
-const ORDERS: { id: Order; label: string; shortLabel: string; icon: typeof Clock }[] = [
-  { id: 'mine', label: 'My order', shortLabel: 'My order', icon: GripVertical },
-  { id: 'shortest', label: 'Shortest first', shortLabel: 'Shortest', icon: Hourglass },
-  { id: 'longest', label: 'Longest first', shortLabel: 'Longest', icon: Clock },
-  { id: 'added', label: 'Recently added', shortLabel: 'Newest', icon: Plus },
+const ORDERS: { value: Order; label: string }[] = [
+  { value: 'mine', label: 'My order' },
+  { value: 'shortest', label: 'Shortest first' },
+  { value: 'longest', label: 'Longest first' },
+  { value: 'added', label: 'Recently added' },
 ];
 
-const LENGTH_FILTERS: { id: LengthFilter; label: string; hint: string }[] = [
-  { id: 'all', label: 'Any length', hint: 'Every game regardless of runtime' },
-  { id: 'quick', label: '≤ 10h', hint: 'Weekend-sized main story (10 hours or under)' },
-  { id: 'medium', label: '10–30h', hint: 'Medium campaigns between 10 and 30 hours' },
-  { id: 'long', label: '30h+', hint: 'Long RPGs and epics over 30 hours' },
+const LENGTH_FILTERS: { value: LengthFilter; label: string }[] = [
+  { value: 'all', label: 'Any length' },
+  { value: 'quick', label: '≤ 10h' },
+  { value: 'medium', label: '10–30h' },
+  { value: 'long', label: '30h+' },
 ];
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
@@ -107,7 +107,6 @@ export function BacklogView({
   myOrder,
   setMyOrder,
   showReleaseCalendar = true,
-  embedded = false,
 }: {
   games: Game[];
   onSelect: (id: string, readOnlyMoves?: boolean) => void;
@@ -125,7 +124,6 @@ export function BacklogView({
   setMyOrder: (ids: string[]) => void;
   /** Controlled by Settings -> Library and Backlog (on by default). */
   showReleaseCalendar?: boolean;
-  embedded?: boolean;
 }) {
   const [query, setQuery] = useState('');
   const [order, setOrder] = useState<Order>('mine');
@@ -425,132 +423,32 @@ export function BacklogView({
   const movableOrder = order === 'mine' && query.trim() === '' && lengthFilter === 'all';
 
   return (
-    <div className={cn(embedded ? 'flex min-h-full flex-col space-y-5' : 'orbit-page flex min-h-full flex-col', showCalendarBar && 'pb-6')}>
-      {!embedded && (
-        <PageHead
-          kicker="On the horizon"
-          title="Backlog"
-          lead="Prioritize what is next, filter by the hours you have free, and track upcoming releases before launch."
-          meta={
-            <>
-              <HeadStat value={allBacklogLane.length} label="up next" />
-              {backlogHours > 0 && (
-                <span className="inline-flex items-center gap-1.5">
-                  <Hourglass className="size-3.5" />
-                  <b>{Math.round(backlogHours)}h</b> remaining
-                </span>
-              )}
-              {unknown > 0 && <span title="HowLongToBeat has no time for these yet">{unknown} unmeasured</span>}
-              {allPlanned.length > 0 && <span>{allPlanned.length} planned</span>}
-              {unreleasedEntries.length > 0 && (
-                <span className="inline-flex items-center gap-1 text-accent">
-                  <Calendar className="size-3.5" />
-                  <b>{unreleasedEntries.length}</b> upcoming
-                </span>
-              )}
-            </>
-          }
-        />
-      )}
+    <div className={cn('orbit-page flex min-h-full flex-col', showCalendarBar && 'pb-6')}>
+      <PageHead
+        title="Backlog"
+        meta={
+          <>
+            <HeadStat value={allBacklogLane.length} label="up next" />
+            {backlogHours > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <Hourglass className="size-3.5" />
+                <b>{Math.round(backlogHours)}h</b> remaining
+              </span>
+            )}
+            {unknown > 0 && <span title="HowLongToBeat has no time for these yet">{unknown} unmeasured</span>}
+            {allPlanned.length > 0 && <span>{allPlanned.length} planned</span>}
+            {unreleasedEntries.length > 0 && (
+              <span className="inline-flex items-center gap-1 text-fg">
+                <Calendar className="size-3.5" />
+                <b>{unreleasedEntries.length}</b> upcoming
+              </span>
+            )}
+          </>
+        }
+      />
 
-      {/* Unified Command Bar */}
       <div className="orbit-backlog-commandbar">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <SearchField
-            value={query}
-            onChange={setQuery}
-            placeholder="Search backlog, studio, genre..."
-            className="mr-auto min-w-[300px] flex-[2]"
-            inputClassName="!w-full"
-          />
-
-          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-line bg-bg/50 p-1" role="group" aria-label="Filter by story length">
-            {LENGTH_FILTERS.map((lf) => (
-              <button
-                key={lf.id}
-                type="button"
-                onClick={() => setLengthFilter(lf.id)}
-                title={lf.hint}
-                className={cn(
-                  'rounded-lg px-2.5 py-1 text-xs font-medium transition',
-                  lengthFilter === lf.id
-                    ? 'bg-panel2 text-fg shadow-sm'
-                    : 'text-muted hover:text-fg',
-                )}
-              >
-                {lf.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex rounded-xl border border-line bg-bg/50 p-1" role="group" aria-label="Sort backlog">
-            {ORDERS.map((o) => (
-              <button
-                key={o.id}
-                type="button"
-                onClick={() => setOrder(o.id)}
-                title={o.label}
-                className={cn(
-                  'flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition',
-                  order === o.id ? 'bg-panel2 text-fg shadow-sm' : 'text-muted hover:text-fg',
-                )}
-              >
-                <o.icon className="size-3.5" />
-                <span className="hidden md:inline">{o.label}</span>
-                <span className="md:hidden">{o.shortLabel}</span>
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowTimes((v) => !v)}
-            title="Show Main, + Extras, and 100% HowLongToBeat times on every card"
-            aria-pressed={showTimes}
-            className={`chip h-[34px] px-3 ${showTimes ? 'is-active' : ''}`}
-          >
-            <Timer className="size-3.5" />
-            Times
-          </button>
-
-          {backlog.length > 0 && (
-            <button
-              type="button"
-              onClick={pickNextGame}
-              title="Pick a random game from your filtered Up Next queue"
-              className="chip h-[34px] px-3"
-            >
-              <Shuffle className="size-3.5" />
-              Pick next
-            </button>
-          )}
-
-          <div className="ml-auto flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setLibraryQuery('');
-                setPicking(true);
-              }}
-              className="btn-quiet flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm"
-              title="Put a library game on this page, including one taken off it"
-            >
-              <Plus className="size-4" />
-              From the library
-            </button>
-            <button
-              type="button"
-              onClick={() => { setCatalogueGame(null); setPlanning(true); }}
-              className={cn(btnAccent, 'flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm')}
-              title="Add something you plan to play, even if you do not own it yet"
-            >
-              <Plus className="size-4" />
-              Plan a game
-            </button>
-          </div>
-        </div>
-
-        {/* Lane Tabs */}
+        <div className="orbit-backlog-tools">
         <div className="orbit-backlog-lanes" role="tablist" aria-label="Backlog lanes">
           {laneTabs.map((tab) => {
             if (tab.id !== 'all' && tab.id !== 'backlog' && tab.id !== 'playing' && tab.count === 0 && laneFilter !== tab.id) {
@@ -571,6 +469,70 @@ export function BacklogView({
               </button>
             );
           })}
+          </div>
+          <div className="ml-auto flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setLibraryQuery('');
+                setPicking(true);
+              }}
+              className="orbit-btn-plain"
+              title="Put a library game on this page, including one taken off it"
+            >
+              <Plus className="size-4" strokeWidth={1.5} />
+              From the library
+            </button>
+            <button
+              type="button"
+              onClick={() => { setCatalogueGame(null); setPlanning(true); }}
+              className="orbit-btn-solid"
+              title="Add something you plan to play, even if you do not own it yet"
+            >
+              <Plus className="size-4" strokeWidth={1.5} />
+              Plan a game
+            </button>
+          </div>
+        </div>
+        <div className="orbit-backlog-tools">
+          <SearchField value={query} onChange={setQuery} placeholder="Search backlog" className="w-60" inputClassName="!w-full" />
+          <Select
+            value={lengthFilter}
+            onChange={setLengthFilter}
+            options={LENGTH_FILTERS}
+            className="!w-36 text-[13px]"
+            ariaLabel="Filter by story length"
+          />
+          <Select
+            value={order}
+            onChange={setOrder}
+            options={ORDERS}
+            className="!w-44 text-[13px]"
+            ariaLabel="Sort backlog"
+          />
+          <button
+            type="button"
+            onClick={() => setShowTimes((v) => !v)}
+            title="Show Main, + Extras, and 100% HowLongToBeat times on every card"
+            aria-pressed={showTimes}
+            className="orbit-btn-plain"
+          >
+            <Timer className="size-4" strokeWidth={1.5} />
+            Times
+          </button>
+
+          {backlog.length > 0 && (
+            <button
+              type="button"
+              onClick={pickNextGame}
+              title="Pick a random game from your filtered Up Next queue"
+              className="orbit-btn-plain"
+            >
+              <Shuffle className="size-4" strokeWidth={1.5} />
+              Pick next
+            </button>
+          )}
+
           {(query.trim() !== '' || lengthFilter !== 'all' || laneFilter !== 'all') && (
             <button
               type="button"
@@ -579,7 +541,7 @@ export function BacklogView({
                 setLengthFilter('all');
                 setLaneFilter('all');
               }}
-              className="ml-auto inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs text-muted hover:bg-panel2 hover:text-fg"
+              className="orbit-btn-plain"
             >
               <X className="size-3" />
               Reset filters
@@ -600,14 +562,14 @@ export function BacklogView({
               <Cover game={spotlightGame} fit="cover" className="h-20 w-14" />
             </button>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+              <div className="flex items-center gap-2 text-[11px] font-semibold text-fg">
                 <Sparkles className="size-3.5" />
                 Suggested Next Run
               </div>
               <button
                 type="button"
                 onClick={() => onSelect(spotlightGame.id)}
-                className="mt-0.5 block truncate text-left text-base font-bold text-fg hover:text-accent"
+                className="mt-0.5 block truncate text-left text-base font-semibold text-fg hover:text-fg"
               >
                 {spotlightGame.title}
               </button>
@@ -615,7 +577,7 @@ export function BacklogView({
                 {spotlightGame.meta?.developer && <span>{spotlightGame.meta.developer}</span>}
                 {(spotlightGame.hltb?.main ?? 0) > 0 && (
                   <span className="inline-flex items-center gap-1 text-fg/90">
-                    <Hourglass className="size-3 text-accent" />
+                    <Hourglass className="size-3 text-muted" />
                     {spotlightGame.hltb!.main}h main story
                   </span>
                 )}
@@ -731,7 +693,7 @@ export function BacklogView({
                         </div>
                       </div>
                       <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line bg-panel px-2.5 py-1 text-xs font-medium text-fg">
-                        <Plus className="size-3.5 text-accent" />
+                        <Plus className="size-3.5 text-muted" />
                         Add
                       </span>
                     </button>
@@ -993,8 +955,8 @@ function Section({
   return (
     <section className="orbit-backlog-section">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-muted">
-          <Icon className="size-3.5 text-accent" />
+        <h2 className="flex items-center gap-2 text-xs font-semibold text-muted">
+          <Icon className="size-3.5 text-muted" />
           <span>{title}</span>
           <span className="orbit-num rounded-full border border-line bg-panel px-2 py-0.5 text-[11px] tracking-normal text-fg">
             {games.length}
@@ -1034,7 +996,7 @@ function Section({
                     data-orbit-drag-handle=""
                     aria-label={`Drag ${g.title} to rearrange`}
                     title="Drag to rearrange"
-                    className="grid size-8 shrink-0 touch-none cursor-grab place-items-center rounded-lg border border-accent/35 bg-accent/10 text-accent shadow-sm transition hover:border-accent hover:bg-accent/20 active:cursor-grabbing"
+                    className="grid size-8 shrink-0 touch-none cursor-grab place-items-center rounded-lg border border-transparent text-muted transition hover:bg-fg/5 active:cursor-grabbing"
                   >
                     <GripVertical className="size-4" />
                   </button>
@@ -1061,7 +1023,7 @@ function Section({
                     <button
                       type="button"
                       onClick={() => onSelect(g.id, readOnlyMoves === true)}
-                      className="block max-w-full truncate rounded-lg text-left text-[14px] font-semibold leading-tight text-fg hover:text-accent"
+                      className="block max-w-full truncate rounded-lg text-left text-[14px] font-semibold leading-tight text-fg hover:text-fg"
                     >
                       {g.title}
                     </button>
@@ -1090,7 +1052,7 @@ function Section({
                         className={cn(
                           'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10.5px] font-medium transition',
                           upcoming
-                            ? 'border-accent/40 bg-accent/12 text-accent hover:border-accent'
+                            ? 'border-fg/25 bg-fg/8 text-fg hover:border-muted/55'
                             : 'border-line bg-bg/45 text-muted hover:border-muted hover:text-fg',
                         )}
                       >
@@ -1110,7 +1072,7 @@ function Section({
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-snug text-muted">
                       <span>{fmtMinutes(g.playSecs / 60)} played</span>
                       {!onDisk(g) && (
-                        <span className="rounded-md border border-dashed border-line px-1.5 py-0.5 text-[10px]">
+                        <span className="rounded-md border border-dashed border-line px-1.5 py-0.5 text-[11px]">
                           no folder yet
                         </span>
                       )}
@@ -1121,7 +1083,7 @@ function Section({
                             e.stopPropagation();
                             onEditRelease(g);
                           }}
-                          className="inline-flex items-center gap-1 rounded-md border border-accent/40 bg-accent/12 px-1.5 py-0.5 text-[10.5px] font-medium text-accent hover:border-accent"
+                          className="inline-flex items-center gap-1 rounded-md border border-fg/25 bg-fg/8 px-1.5 py-0.5 text-[10.5px] font-medium text-fg hover:border-muted/55"
                           title="Edit upcoming release date"
                         >
                           <Calendar className="size-3" />
@@ -1134,7 +1096,7 @@ function Section({
                           className="inline-flex items-center gap-1 font-medium text-fg/85"
                           title={`HowLongToBeat: ${main}h for the main story`}
                         >
-                          <Hourglass className="size-3 text-accent" />
+                          <Hourglass className="size-3 text-muted" />
                           {left > 0.5 ? `${Math.round(left)}h left` : 'almost done'}
                         </span>
                       )}
@@ -1162,7 +1124,7 @@ function Section({
                         <span
                           key={label}
                           title={`${label}: ${hours > 0 ? `${hours} hours` : 'no time known'}`}
-                          className="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
+                          className="rounded-full px-1.5 py-0.5 text-[11px] font-medium"
                           style={{
                             color: hours > 0 ? colour : undefined,
                             background: hours > 0 ? `color-mix(in srgb, ${colour} 15%, transparent)` : 'transparent',
@@ -1187,7 +1149,7 @@ function Section({
                       }}
                       title={`Edit ${g.title}`}
                       aria-label={`Edit ${g.title}`}
-                      className="grid size-7 place-items-center rounded-md border border-line bg-panel text-muted opacity-100 transition hover:border-accent hover:text-accent sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
+                      className="grid size-7 place-items-center rounded-md border border-line bg-panel text-muted opacity-100 transition hover:border-muted/55 hover:text-fg sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
                     >
                       <Pencil className="size-3.5" />
                     </button>
@@ -1199,7 +1161,7 @@ function Section({
                         onClick={() => onOwned?.(g.id)}
                         title="Mark as owned and add it to the Backlog"
                         aria-label={`Mark ${g.title} as owned and add it to the Backlog`}
-                        className="rounded-md border border-line bg-panel p-1.5 text-muted transition hover:border-accent hover:text-accent"
+                        className="rounded-md border border-line bg-panel p-1.5 text-muted transition hover:border-muted/55 hover:text-fg"
                       >
                         <Check className="size-3.5" />
                       </button>
@@ -1208,7 +1170,7 @@ function Section({
                         onClick={() => onRemove?.(g.id)}
                         title="Take this off the list"
                         aria-label={`Take ${g.title} off the list`}
-                        className="rounded-md border border-rose-500/30 bg-rose-500/10 p-1.5 text-rose-300 transition hover:border-rose-400 hover:bg-rose-500/20 hover:text-rose-200"
+                        className="rounded-md border border-line p-1.5 text-muted transition hover:border-rose-400/50 hover:text-rose-300"
                       >
                         <X className="size-3.5" />
                       </button>
@@ -1222,7 +1184,7 @@ function Section({
                           onClick={() => onStatus(g.id, m.status)}
                           title={`Move to ${m.label}`}
                           aria-label={`Move ${g.title} to ${m.label}`}
-                          className="rounded-md border border-line bg-panel p-1.5 text-muted transition hover:border-accent hover:text-accent"
+                          className="rounded-md border border-line bg-panel p-1.5 text-muted transition hover:border-muted/55 hover:text-fg"
                         >
                           <m.icon className="size-3.5" />
                         </button>
@@ -1285,7 +1247,7 @@ function ReleaseDateDialog({
               className={cn(
                 'rounded-xl border px-3 py-2 text-xs font-semibold transition',
                 mode === id
-                  ? 'border-accent bg-accent/15 text-fg'
+                  ? 'border-fg/25 bg-fg/8 text-fg'
                   : 'border-line bg-panel2/50 text-muted hover:text-fg',
               )}
             >
@@ -1456,8 +1418,8 @@ function PersonalReleaseCalendarBar({
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[13px] font-bold tracking-tight text-fg">Personal Release Calendar</span>
-              <span className="orbit-num rounded-full border border-accent/40 bg-accent/14 px-2 py-0.5 text-[10.5px] font-bold text-accent">
+              <span className="text-[13px] font-semibold tracking-tight text-fg">Personal Release Calendar</span>
+              <span className="orbit-num rounded-full border border-fg/25 bg-fg/8 px-2 py-0.5 text-[10.5px] font-semibold text-fg">
                 {entries.length} upcoming
               </span>
             </div>
@@ -1467,11 +1429,11 @@ function PersonalReleaseCalendarBar({
             <button
               type="button"
               onClick={() => onSelectGame(nextUp.game.id)}
-              className="hidden items-center gap-2 rounded-full border border-line bg-bg/60 px-3 py-1 text-xs text-muted transition hover:border-accent/50 hover:text-fg lg:inline-flex"
+              className="hidden items-center gap-2 rounded-full border border-line bg-bg/60 px-3 py-1 text-xs text-muted transition hover:border-muted/55 hover:text-fg lg:inline-flex"
             >
               <span>Next release:</span>
               <strong className="max-w-[180px] truncate font-semibold text-fg">{nextUp.game.title}</strong>
-              <span className="orbit-num text-accent">
+              <span className="orbit-num text-fg">
                 {nextUp.release.label} ({fmtCountdown(nextUp.release.daysUntil, 'TBA')})
               </span>
             </button>
@@ -1544,7 +1506,7 @@ function PersonalReleaseCalendarBar({
                     >
                       <ChevronLeft className="size-4" />
                     </button>
-                    <span className="min-w-[132px] text-center text-xs font-bold uppercase tracking-[0.14em] text-fg">
+                    <span className="min-w-[132px] text-center text-xs font-semibold text-fg">
                       {monthTitle}
                     </span>
                     <button
@@ -1572,7 +1534,7 @@ function PersonalReleaseCalendarBar({
                             className={cn(
                               'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition',
                               active
-                                ? 'border-accent bg-accent/16 text-accent'
+                                ? 'border-fg/25 bg-fg/8 text-fg'
                                 : 'border-line bg-bg/50 text-muted hover:text-fg',
                             )}
                           >
@@ -1630,17 +1592,17 @@ function PersonalReleaseCalendarBar({
                                   className="h-7 w-5 shrink-0 rounded-[4px]"
                                 />
                                 <div className="min-w-0 flex-1 text-left">
-                                  <div className="truncate text-[11px] font-semibold leading-tight text-fg group-hover:text-accent">
+                                  <div className="truncate text-[11px] font-semibold leading-tight text-fg group-hover:text-fg">
                                     {item.game.title}
                                   </div>
-                                  <div className="orbit-num text-[9.5px] text-accent">
+                                  <div className="orbit-num text-[11px] text-fg">
                                     {fmtCountdown(item.release.daysUntil, 'Soon')}
                                   </div>
                                 </div>
                               </button>
                             ))}
                             {cell.entries.length > 2 && (
-                              <span className="px-1 text-[10px] font-semibold text-muted">
+                              <span className="px-1 text-[11px] font-semibold text-muted">
                                 +{cell.entries.length - 2} more
                               </span>
                             )}
@@ -1669,7 +1631,7 @@ function PersonalReleaseCalendarBar({
                         >
                           <Cover game={game} fit="cover" className="h-10 w-7 shrink-0 rounded-md" />
                           <div className="min-w-0 flex-1">
-                            <div className="truncate text-xs font-semibold text-fg hover:text-accent">
+                            <div className="truncate text-xs font-semibold text-fg hover:text-fg">
                               {game.title}
                             </div>
                             <div className="text-[11px] text-muted">{release.label || 'Coming soon'}</div>
@@ -1680,7 +1642,7 @@ function PersonalReleaseCalendarBar({
                           onClick={() => onEditRelease(game)}
                           title="Set release date"
                           aria-label={`Set release date for ${game.title}`}
-                          className="grid size-7 shrink-0 place-items-center rounded-lg border border-line text-muted hover:border-accent hover:text-accent"
+                          className="grid size-7 shrink-0 place-items-center rounded-lg border border-line text-muted hover:border-muted/55 hover:text-fg"
                         >
                           <Calendar className="size-3.5" />
                         </button>
@@ -1704,9 +1666,9 @@ function PersonalReleaseCalendarBar({
                 return (
                   <div key={game.id} className="orbit-pcal-stripcard">
                     <div className="orbit-pcal-datebadge">
-                      <span className="text-[9.5px] font-bold tracking-[0.14em] text-accent">{monthShort}</span>
-                      <strong className="orbit-num text-lg font-extrabold leading-none text-fg">{dayNum}</strong>
-                      <span className="truncate text-[10px] text-muted">{dow}</span>
+                      <span className="text-[11px] font-semibold text-fg">{monthShort}</span>
+                      <strong className="orbit-num text-lg font-semibold leading-none text-fg">{dayNum}</strong>
+                      <span className="truncate text-[11px] text-muted">{dow}</span>
                     </div>
 
                     <button
@@ -1716,11 +1678,11 @@ function PersonalReleaseCalendarBar({
                     >
                       <Cover game={game} fit="cover" className="h-14 w-10 shrink-0 rounded-lg" />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-[13px] font-semibold text-fg hover:text-accent">
+                        <div className="truncate text-[13px] font-semibold text-fg hover:text-fg">
                           {game.title}
                         </div>
                         <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
-                          <span className="orbit-num font-semibold text-accent">
+                          <span className="orbit-num font-semibold text-fg">
                             {fmtCountdown(release.daysUntil, release.label)}
                           </span>
                           {game.planPlatform && <span>· {game.planPlatform}</span>}
@@ -1733,7 +1695,7 @@ function PersonalReleaseCalendarBar({
                       onClick={() => onEditRelease(game)}
                       title="Edit release date"
                       aria-label={`Edit release date for ${game.title}`}
-                      className="grid size-7 shrink-0 place-items-center rounded-lg border border-line text-muted hover:border-accent hover:text-accent"
+                      className="grid size-7 shrink-0 place-items-center rounded-lg border border-line text-muted hover:border-muted/55 hover:text-fg"
                     >
                       <Pencil className="size-3" />
                     </button>

@@ -1,6 +1,7 @@
+import { appText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 
-const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const app = appText();
 const settings = readFileSync(new URL('../src/components/SettingsView.tsx', import.meta.url), 'utf8');
 const navigation = readFileSync(new URL('../src/utils/settingsNavigation.ts', import.meta.url), 'utf8');
 const usesSharedJump = (source) => source.includes('scrollSettingsSectionToTop(');

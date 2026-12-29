@@ -1,14 +1,15 @@
+import { appText, cssText, componentText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { SAMPLE_GAMES } from '../src/data/sampleGames.ts';
 
-const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+const css = cssText();
 const settingsSrc = readFileSync(new URL('../src/components/SettingsView.tsx', import.meta.url), 'utf8');
-const librarySrc = readFileSync(new URL('../src/components/LibraryView.tsx', import.meta.url), 'utf8');
-const statsSrc = readFileSync(new URL('../src/components/StatisticsView.tsx', import.meta.url), 'utf8');
+const librarySrc = componentText('library', 'game');
+const statsSrc = componentText('activity');
 const logsSrc = readFileSync(new URL('../src/components/LogsView.tsx', import.meta.url), 'utf8');
-const gameLogSrc = readFileSync(new URL('../src/components/detail/GameLogView.tsx', import.meta.url), 'utf8');
-const appSrc = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const gameLogSrc = readFileSync(new URL('../src/components/game/GameLogView.tsx', import.meta.url), 'utf8');
+const appSrc = appText();
 const dragSrc = readFileSync(new URL('../src/hooks/useDragReorder.ts', import.meta.url), 'utf8');
 const paletteSrc = readFileSync(new URL('../src/components/CommandPalette.tsx', import.meta.url), 'utf8');
 
@@ -67,8 +68,8 @@ check(
 // 2. Period control contrast & --c-on-accent luminance
 check('no undefined --c-onaccent variable remains in CSS', !css.includes('var(--c-onaccent)'));
 check(
-  'active period buttons use --c-on-accent on --c-accent',
-  /\.orbit-period button\[aria-pressed='true'\][^{]*\{[^}]*background:\s*var\(--c-accent\);[^}]*color:\s*var\(--c-on-accent\);/s.test(css),
+  'the active period is a neutral raised step, so the accent stays for Play',
+  /\.orbit-period button\[aria-pressed='true'\][^{]*\{[^}]*background:\s*var\(--raise-strong\)/s.test(css),
 );
 applyTheme('orbital');
 check(
@@ -107,13 +108,6 @@ check(
     !librarySrc.includes('shelfFill') &&
     !css.includes('.orbit-shelf-grid.is-filled'),
 );
-check(
-  'CollapsibleGroup uses animated CSS grid collapse wrapper',
-  librarySrc.includes('orbit-viewgroup-collapse') &&
-    css.includes('grid-template-rows: 0fr;') &&
-    css.includes('grid-template-rows: 1fr;'),
-);
-
 // 5. Journal left-side game list + redesigned game interior
 check(
   'Journal restores left-hand game list sidebar and redesigned game workspace',
@@ -168,8 +162,8 @@ check(
 );
 
 check(
-  'Statistics Backlog tab count includes all Backlog page games via onBacklogPage',
-  statsSrc.includes('game.planned || onBacklogPage(game, syncBacklog, backlogOn, backlogOff)'),
+  'Something to play next picks from every game on the Backlog page',
+  statsSrc.includes('onBacklogPage(game, syncBacklog, backlogOn, backlogOff)'),
 );
 
 check(
@@ -188,10 +182,8 @@ check(
 
 // 7. Library Filters button does not mount width-expanding count text when genre is selected
 check(
-  'Library Filters button uses fixed-size indicator instead of inline count badge',
-  librarySrc.includes("cn('chip shrink-0', facetCount > 0 && 'is-filtered')") &&
-    librarySrc.includes('orbit-filter-dot') &&
-    !librarySrc.includes('{facetCount}\n                </span>'),
+  'the Filter button says how many filters are on',
+  librarySrc.includes('{activeCount > 0 && <span className="orbit-count">{activeCount}</span>}'),
 );
 
 // 8. Smart CommandPalette (`play:`, filtering, launch, and Level 2 game actions)

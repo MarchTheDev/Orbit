@@ -9,6 +9,7 @@
  * button. Nothing here can be run against a real device, so the rules are read
  * out of the source and the pure parts are run.
  */
+import { cssText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 import {
   defaultSpots,
@@ -251,7 +252,7 @@ const editor = readFileSync(
 );
 check('every column in the switch grid can shrink below its text',
   wine.includes('orbit-proton-tweaks') && wine.includes('orbit-proton-selects') &&
-    readFileSync(new URL('../src/index.css', import.meta.url), 'utf8').includes('.orbit-proton-selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));'));
+    cssText().includes('.orbit-proton-selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));'));
 check('the fields themselves are allowed to be narrower than their hint',
   (wine.match(/<label className="orbit-proton-field"/g) ?? []).length >= 4);
 check('an environment row shares its width instead of overflowing',
@@ -260,6 +261,6 @@ check('an environment row shares its width instead of overflowing',
     wine.includes('shrink-0 px-2 py-1.5'));
 check('the path fields in the launch editor can shrink too',
   editor.includes('orbit-launchrow-control') &&
-    readFileSync(new URL('../src/index.css', import.meta.url), 'utf8').includes('.orbit-launchrow-control { display: flex; min-width: 0;'));
+    cssText().includes('.orbit-launchrow-control { display: flex; min-width: 0;'));
 
 globalThis.__orbitFailures = (globalThis.__orbitFailures ?? 0) + failures;

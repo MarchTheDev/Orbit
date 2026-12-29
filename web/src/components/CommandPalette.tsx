@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Images,
   BarChart3,
   BookOpen,
   Check,
@@ -50,7 +51,7 @@ function fmtRelative(iso: string | null | undefined): string {
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="rounded border border-line bg-panel2 px-1.5 py-0.5 font-mono text-[10px] text-muted">
+    <kbd className="rounded border border-line bg-panel2 px-1.5 py-0.5 font-mono text-[11px] text-muted">
       {children}
     </kbd>
   );
@@ -656,10 +657,11 @@ export function CommandPalette({
   const staticRows = useMemo<PaletteRow[]>(() => {
     const pages: PaletteRow[] = [
       { id: 'nav-library', recentKey: 'page:library', group: 'Go to', filterCat: 'pages', label: 'Library', hint: 'Shelves, covers, and game pages', keywords: ['home', 'shelf', 'games', 'observatory'], Icon: Library, run: () => onPage('library') },
-      { id: 'nav-statistics', recentKey: 'page:statistics', group: 'Go to', filterCat: 'pages', label: 'Statistics', hint: 'Hours, streaks, and activity charts', keywords: ['stats', 'charts', 'hours', 'playtime'], Icon: BarChart3, run: () => onPage('statistics') },
+      { id: 'nav-statistics', recentKey: 'page:statistics', group: 'Go to', filterCat: 'pages', label: 'Activity', hint: 'Hours, streaks, and charts', keywords: ['statistics', 'stats', 'charts', 'hours', 'playtime'], Icon: BarChart3, run: () => onPage('statistics') },
       { id: 'nav-sessions', recentKey: 'page:sessions', group: 'Go to', filterCat: 'pages', label: 'Sessions', hint: 'Every recorded play session', keywords: ['history', 'clock', 'time'], Icon: Clock, run: () => onPage('sessions') },
       { id: 'nav-logs', recentKey: 'page:logs', group: 'Go to', filterCat: 'pages', label: 'Journal', hint: 'Notes, milestones, and playthroughs', keywords: ['logs', 'notes', 'diary', 'playthrough'], Icon: NotebookPen, run: () => onPage('logs') },
       { id: 'nav-backlog', recentKey: 'page:backlog', group: 'Go to', filterCat: 'pages', label: 'Backlog', hint: 'Games queued up to play next', keywords: ['todo', 'planned', 'queue'], Icon: ListChecks, run: () => onPage('backlog') },
+      { id: 'nav-album', recentKey: 'page:album', group: 'Go to', filterCat: 'pages', label: 'Album', hint: 'Screenshots, recordings, and replays', keywords: ['captures', 'pictures', 'video'], Icon: Images, run: () => onPage('album') },
       { id: 'nav-saves', recentKey: 'page:saves', group: 'Go to', filterCat: 'pages', label: 'Saves', hint: 'Save backups and cloud sync', keywords: ['backups', 'cloud'], Icon: Save, run: () => onPage('saves') },
       { id: 'nav-storage', recentKey: 'page:storage', group: 'Go to', filterCat: 'pages', label: 'Storage', hint: 'Disk usage and moving installs', keywords: ['disk', 'drives', 'space', 'move'], Icon: HardDrive, run: () => onPage('storage') },
       { id: 'nav-settings', recentKey: 'page:settings', group: 'Go to', filterCat: 'pages', label: 'Settings', hint: 'Appearance, libraries, metadata, and overlay', keywords: ['preferences', 'options', 'config'], shortcut: 'Ctrl+,', Icon: Settings, run: onSettings },
@@ -1318,7 +1320,7 @@ export function CommandPalette({
             <button
               type="button"
               onClick={exitGameLevel}
-              className="inline-flex max-w-[13rem] items-center gap-1.5 rounded-lg border border-accent/50 bg-accent/12 px-2.5 py-1 text-xs font-semibold text-fg transition hover:border-accent"
+              className="inline-flex max-w-[13rem] items-center gap-1.5 rounded-lg border border-fg/25 bg-fg/8 px-2.5 py-1 text-xs font-semibold text-fg transition hover:border-muted/55"
               title="Back to all results (Backspace or Esc)"
             >
               <Cover game={levelGame} className="size-4 shrink-0 rounded-sm" />
@@ -1328,7 +1330,7 @@ export function CommandPalette({
           )}
 
           {!levelGame && parsed.verb && (
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-accent/50 bg-accent/12 px-2 py-0.5 text-[11px] font-semibold text-accent">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-fg/25 bg-fg/8 px-2 py-0.5 text-[11px] font-semibold text-fg">
               {VERB_LABELS[parsed.verb]}
             </span>
           )}
@@ -1402,7 +1404,7 @@ export function CommandPalette({
             ) : (
               grouped.map((grp) => (
                 <div key={`${grp.group}-${grp.items[0]?.index ?? 0}`} className="mb-2 last:mb-0">
-                  <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-bold uppercase tracking-widest text-muted">
+                  <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold text-muted">
                     {grp.group}
                   </p>
                   {grp.items.map(({ row, index }) => {
@@ -1423,7 +1425,7 @@ export function CommandPalette({
                           setContextMenu({ x: event.clientX, y: event.clientY, row });
                         }}
                         className={`group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm transition ${
-                          isSelected ? 'bg-accent/14 text-fg' : 'text-fg/90 hover:bg-panel2/70'
+                          isSelected ? 'bg-fg/8 text-fg' : 'text-fg/90 hover:bg-panel2/70'
                         }`}
                       >
                         <button
@@ -1434,17 +1436,17 @@ export function CommandPalette({
                           {row.game && !Icon ? (
                             <Cover
                               game={row.game}
-                              className="h-9 w-7 shrink-0 rounded-md [&_span]:text-[9px]"
+                              className="h-9 w-7 shrink-0 rounded-md [&_span]:text-[11px]"
                               fit="cover"
                             />
                           ) : row.game && Icon ? (
                             <span className="relative h-9 w-7 shrink-0">
                               <Cover
                                 game={row.game}
-                                className="size-full rounded-md [&_span]:text-[9px]"
+                                className="size-full rounded-md [&_span]:text-[11px]"
                                 fit="cover"
                               />
-                              <span className="absolute -bottom-1 -right-1 grid size-4 place-items-center rounded-full border border-line bg-panel text-accent shadow">
+                              <span className="absolute -bottom-1 -right-1 grid size-4 place-items-center rounded-full border border-line bg-panel text-muted shadow">
                                 <Icon className="size-2.5" />
                               </span>
                             </span>
@@ -1459,7 +1461,7 @@ export function CommandPalette({
                             <span
                               className={`grid size-8 shrink-0 place-items-center rounded-lg border transition ${
                                 isSelected
-                                  ? 'border-accent/40 bg-accent/15 text-accent'
+                                  ? 'border-fg/25 bg-fg/8 text-fg'
                                   : 'border-line bg-panel2 text-muted'
                               }`}
                             >
@@ -1471,11 +1473,11 @@ export function CommandPalette({
                             <span className="flex items-center gap-2">
                               <span className="truncate font-medium">{row.label}</span>
                               {row.game && runningId === row.game.id && (
-                                <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-emerald-300">
+                                <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-300">
                                   Running
                                 </span>
                               )}
-                              {row.checked && <Check className="size-3.5 shrink-0 text-accent" />}
+                              {row.checked && <Check className="size-3.5 shrink-0 text-muted" />}
                             </span>
                             {row.hint && (
                               <span className="block truncate text-[11.5px] text-muted">{row.hint}</span>
@@ -1500,7 +1502,7 @@ export function CommandPalette({
                           </button>
                         )}
                         {isSelected && (!row.drillGame || levelGame) && (
-                          <CornerDownLeft className="size-3.5 shrink-0 text-accent" />
+                          <CornerDownLeft className="size-3.5 shrink-0 text-muted" />
                         )}
                       </div>
                     );
@@ -1596,7 +1598,7 @@ function GamePreview({ game, running, onToggleFavorite }: { game: Game; running:
         <Cover game={game} className="size-full" fit="cover" />
       </div>
       <div className="mt-3 flex w-full items-start justify-center gap-1.5">
-        <h4 className="line-clamp-2 min-w-0 flex-1 text-sm font-bold text-fg">{game.title}</h4>
+        <h4 className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold text-fg">{game.title}</h4>
         {onToggleFavorite && !game.planned && (
           <button
             type="button"
@@ -1639,7 +1641,7 @@ function GamePreview({ game, running, onToggleFavorite }: { game: Game; running:
       {(game.meta?.genres?.length ?? 0) > 0 && (
         <div className="mt-3 flex flex-wrap justify-center gap-1">
           {game.meta!.genres.slice(0, 3).map((g) => (
-            <span key={g} className="rounded-full bg-panel2 px-2 py-0.5 text-[10px] text-muted">
+            <span key={g} className="rounded-full bg-panel2 px-2 py-0.5 text-[11px] text-muted">
               {g}
             </span>
           ))}
@@ -1653,10 +1655,10 @@ function ActionPreview({ row }: { row: PaletteRow }) {
   const Icon = row.Icon ?? Pencil;
   return (
     <div className="my-auto flex flex-col items-center text-center">
-      <div className="grid size-12 place-items-center rounded-2xl border border-line bg-panel2 text-accent">
+      <div className="grid size-12 place-items-center rounded-2xl border border-line bg-panel2 text-muted">
         <Icon className="size-5" />
       </div>
-      <h4 className="mt-3 text-sm font-bold text-fg">{row.label}</h4>
+      <h4 className="mt-3 text-sm font-semibold text-fg">{row.label}</h4>
       <p className="mt-1 text-xs leading-relaxed text-muted">{row.hint}</p>
       {row.shortcut && (
         <div className="mt-3">

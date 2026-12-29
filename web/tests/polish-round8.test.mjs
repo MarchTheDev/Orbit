@@ -1,12 +1,13 @@
+import { cssText, componentText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 let failures = 0;
 const check = (label, ok) => { if (ok) console.log(`  ok   ${label}`); else { failures++; console.log(`  FAIL ${label}`); } };
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const css = read('../src/index.css');
+const css = cssText();
 const tv = read('../src/components/TvMode.tsx');
 const edit = read('../src/components/detail/GameEditTab.tsx');
 const launchEditor = read('../src/components/detail/LaunchEditor.tsx');
-const gameDetail = read('../src/components/detail/GameDetail.tsx');
+const gameDetail = componentText('game');
 const types = read('../src/types.ts');
 const session = read('../src-tauri/src/session.rs');
 const lib = read('../src-tauri/src/lib.rs');
@@ -34,9 +35,9 @@ check('Launch settings merge starts-with-game tools and alternative launches int
 check('a launch profile starts the game while a tool rides along, and neither is swept up by the other',
   session.includes('companion.is_alongside()') && lib.includes('fn start_game_alternative(') && lib.includes('profile.is_alongside()'));
 check('the Play arrow offers named launches beside the tools, by name',
-  gameDetail.includes('onRunLaunch?.(index)') && gameDetail.includes('usableAlternatives') && gameDetail.includes('Start it another way'));
+  gameDetail.includes('onRunLaunch(index)') && gameDetail.includes('usableAlternatives') && gameDetail.includes('Start another way'));
 check('the Play arrow offers saved companions and routes selected tracked utilities into a session',
-  gameDetail.includes('aria-label="More launch options"') && gameDetail.includes('onRunCompanion?.(index)') && lib.includes('fn start_game_companion(') && lib.includes('companion.counts_as_playing') && session.includes('pub fn start_action('));
+  gameDetail.includes('onRunCompanion(index)') && lib.includes('fn start_game_companion(') && lib.includes('companion.counts_as_playing') && session.includes('pub fn start_action('));
 check('Edit Game exposes Proton on its own Linux-only page',
   edit.includes("id: 'wine', label: 'Wine', hidden: hideLaunchSettings || desktopOs() !== 'linux'") && edit.includes('<WineSettings'));
 check('ReShade is one switch, with the proxy guessed from the game and the original kept',

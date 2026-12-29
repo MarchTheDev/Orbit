@@ -26,7 +26,25 @@ export interface OverlayShortcuts {
 export type GameStatus = 'backlog' | 'playing' | 'completed' | 'dropped';
 export type PlanPlatform = 'Steam' | 'Epic Games' | 'Nintendo' | 'Other';
 /** The chips narrow the one shelf; Backlog is its own page. */
-export type LibraryFilter = 'all' | 'favorites' | 'hidden';
+export type LibraryFilter = 'all' | 'playing' | 'favorites' | 'hidden';
+
+/** Everything that decides which games the shelf holds, and in what order. */
+export interface LibraryQuery {
+  filter: 'all' | 'favorites' | 'hidden';
+  status: GameStatus | null;
+  genre: string | null;
+  /** Only games that have been played, only ones that have not, or either. */
+  played: boolean | null;
+  start: 'any' | 'steam' | 'local' | 'tracked';
+  sort: SortKey;
+}
+
+/** A named query. The player's own are saved with the settings. */
+export interface LibraryView {
+  id: string;
+  name: string;
+  query: LibraryQuery;
+}
 export type OtherLauncher =
   | 'Epic Games'
   | 'Ubisoft Connect'
@@ -346,22 +364,17 @@ export interface Game {
   running: boolean;
 }
 
-export type ViewMode = 'focus' | 'grid' | 'list';
 export type SortKey = 'title' | 'lastPlayed' | 'playtime' | 'added' | 'size' | 'manual';
 
-/** What a cover reads under it in the Grid wall. */
-export type GridLabel = 'nothing' | 'title' | 'info' | 'title-info';
-/** The shape every cover is drawn in, shared by both library views. */
+/** What is written under a cover on the shelf. */
+export type CoverLabel = 'nothing' | 'title' | 'title-info';
+/** The shape every cover is drawn in. */
 export type CoverShape = '2:3' | '3:4' | '1:1' | '16:9';
 /** How hard the corners of every cover are. */
 export type CoverCorners = 'square' | 'soft' | 'round';
-/** How wide the Details shelf is drawn. */
-export type ShelfSize = 'small' | 'medium' | 'large';
-/** The game page's sections, shown or hidden from the Details view options. */
-export type GameSection = 'overview' | 'gallery' | 'journal' | 'achievements';
 
 /** The top-level screens; Settings is reached from the menu. */
-export type Page = 'library' | 'statistics' | 'sessions' | 'backlog' | 'logs' | 'storage' | 'saves' | 'settings';
+export type Page = 'library' | 'backlog' | 'statistics' | 'sessions' | 'logs' | 'album' | 'storage' | 'saves' | 'settings';
 
 /** A game imported from a Steam library. */
 /** One achievement, as the game's Steam Community page lists it. */
@@ -626,6 +639,8 @@ export interface Settings {
   libraryFilterOrder?: LibraryFilter[];
   /** Library filters the player has chosen not to show. */
   hiddenLibraryFilters?: LibraryFilter[];
+  /** Views of the library the player has saved, in the order they are shown. */
+  libraryViews?: LibraryView[];
   /**
    * Folders games are installed in. Orbit will only ever move a game between
    * these, and never touches a game that sits outside them.

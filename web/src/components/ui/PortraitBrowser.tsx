@@ -122,7 +122,7 @@ export function PortraitBrowser({
                 onClick={() => onChoose(pick)}
                 className={cn(
                   shape === 'wide' ? 'aspect-[16/9] w-full overflow-hidden rounded-lg border-2 bg-black' : 'aspect-[2/3] w-full overflow-hidden rounded-lg border-2 bg-black',
-                  selected === pick.url ? 'border-accent' : 'border-transparent hover:border-muted',
+                  selected === pick.url ? 'border-fg/25' : 'border-transparent hover:border-muted',
                 )}
               >
                 <img src={pick.url} alt={pick.label} loading="lazy" className={cn('w-full object-cover', shape === 'wide' ? 'aspect-[16/9]' : 'aspect-[2/3]')} />
@@ -137,7 +137,7 @@ export function PortraitBrowser({
             type="button"
             disabled={finding || page === 0}
             onClick={() => void ask(page - 1)}
-            className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-[11px] text-muted hover:border-accent hover:text-fg disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-[11px] text-muted hover:border-muted/55 hover:text-fg disabled:opacity-40"
           >
             <ChevronLeft className="size-3.5" />
             Previous
@@ -147,7 +147,7 @@ export function PortraitBrowser({
             type="button"
             disabled={finding || !hasMore}
             onClick={() => void ask(page + 1)}
-            className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-[11px] text-muted hover:border-accent hover:text-fg disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-[11px] text-muted hover:border-muted/55 hover:text-fg disabled:opacity-40"
           >
             More covers
             <ChevronRight className="size-3.5" />

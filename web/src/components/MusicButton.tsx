@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Piano, Volume2, VolumeX } from 'lucide-react';
+import { Volume2, VolumeX } from 'lucide-react';
 import type { Settings } from '../types';
 import { isNative } from '../services/native';
 import { cn } from '../utils/cn';
@@ -82,12 +82,9 @@ export function MusicButton({
         aria-label="Music"
         aria-expanded={open}
         title={!playing ? 'Music is off' : volume <= 0 ? 'Music is muted' : 'Music is on'}
-        className={cn(
-          'flex items-center gap-2 rounded-full p-2 text-muted transition hover:bg-panel/70 hover:text-fg',
-          playing && 'text-accent hover:text-accent',
-        )}
+        className={cn('orbit-iconbtn is-music', open && 'bg-panel2')}
       >
-        {playing && volume > 0 ? <Piano className="size-5" strokeWidth={1.8} /> : <VolumeX className="size-5" strokeWidth={1.8} />}
+        {playing && volume > 0 ? <Volume2 className="size-[18px]" strokeWidth={1.5} /> : <VolumeX className="size-[18px]" strokeWidth={1.5} />}
         {showBars && (
           <span className={cn('orbit-bars', animateBars && 'orbit-bars-active')} aria-hidden>
             <i />
@@ -102,14 +99,14 @@ export function MusicButton({
         <div className="absolute right-0 top-full z-40 mt-2 w-64 space-y-3 rounded-xl border border-line bg-panel p-4 text-sm shadow-2xl">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-2 font-medium">
-              <Volume2 className="size-4 text-accent" />
+              <Volume2 className="size-4 text-muted" />
               Background music
             </span>
             <button
               onClick={() => onChange({ enabled: !playing, volume, unfocused, file })}
               className={cn(
                 'rounded-full border px-3 py-1 text-xs transition',
-                playing ? 'border-accent/60 text-accent' : 'border-line text-muted hover:border-accent/60 hover:text-fg',
+                playing ? 'border-fg/25 text-fg' : 'border-line text-muted hover:border-muted/55 hover:text-fg',
               )}
             >
               {playing ? 'Turn off' : 'Turn on'}
@@ -144,7 +141,7 @@ export function MusicButton({
               setOpen(false);
               onOpenSettings();
             }}
-            className="text-xs text-muted underline decoration-dotted hover:text-accent"
+            className="text-xs text-muted underline decoration-dotted hover:text-fg"
           >
             All sound settings
           </button>

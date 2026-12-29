@@ -290,7 +290,7 @@ export function GameTitle({ game, logo }: { game: Game; logo: boolean }) {
       )}
       <h1
         className={cn(
-          'orbit-hero-enter line-clamp-2 text-[clamp(2.1rem,5.2vh+1.4vw,4.6rem)] font-black leading-[0.98] tracking-[-0.03em] text-white [text-shadow:0_2px_30px_rgba(0,0,0,.55)]',
+          'orbit-hero-enter line-clamp-2 text-[clamp(2.1rem,5.2vh+1.4vw,4.6rem)] font-semibold leading-[0.98] tracking-[-0.03em] text-white [text-shadow:0_2px_30px_rgba(0,0,0,.55)]',
           loaded ? 'sr-only' : 'block',
         )}
       >
@@ -324,7 +324,7 @@ function PanelChoice({
             className={cn(
               'rounded-md px-2.5 py-1 text-[11px] font-semibold transition',
               value === option.id
-                ? 'bg-accent/25 text-fg'
+                ? 'bg-fg/8 text-fg'
                 : 'text-fg/40 hover:text-fg',
             )}
           >
@@ -360,7 +360,7 @@ function PanelToggle({
         aria-hidden
         className={cn(
           'relative h-4 w-8 shrink-0 rounded-full border transition',
-          on ? 'border-accent bg-accent/70' : 'border-line bg-fg/[0.08]',
+          on ? 'border-fg/25 bg-fg/8' : 'border-line bg-fg/[0.08]',
         )}
       >
         <span
@@ -1255,7 +1255,7 @@ export function TvMode({
               <Gamepad2 className="size-9" />
             </span>
             <div className="orbit-deck-plate">
-              <p className="text-2xl font-bold text-white">Nothing to play yet</p>
+              <p className="text-2xl font-semibold text-white">Nothing to play yet</p>
               <p className="mt-1.5 max-w-md text-sm text-white/60">
                 Stardeck shows the games Orbit can start. Add one - or mark a plan as owned - and it
                 turns up here.
@@ -1273,7 +1273,6 @@ export function TvMode({
           <section className="orbit-tv-library" aria-label="Stardeck library">
             <header className="orbit-tv-library-head">
               <div className="orbit-deck-plate min-w-0">
-                <p className="orbit-tv-library-kicker">Your collection</p>
                 <h1>Library</h1>
               </div>
               <p className="orbit-tv-library-count orbit-deck-plate">

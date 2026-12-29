@@ -186,7 +186,7 @@ export function OtherLauncherImportModal({ existing, launcher, path, onPath, onA
           {/* One square, on the left where the eye lands first: tick every
               install in view, across every launcher shown, or untick them. */}
           <button
-            className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-panel2 text-muted transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+            className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-panel2 text-muted transition hover:border-muted/55 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40"
             onClick={toggleAll}
             disabled={inView.length === 0}
             title={
@@ -211,7 +211,7 @@ export function OtherLauncherImportModal({ existing, launcher, path, onPath, onA
             /* The same place Steam's custom path lives: this is the page that
                needs it, and an empty scan is the moment to set it. */
             <label className="min-w-[13rem] flex-1">
-              <span className="mb-1 block text-xs uppercase tracking-widest text-muted">
+              <span className="mb-1 block text-xs text-muted">
                 Custom path
               </span>
               <span className="flex gap-2">
@@ -230,7 +230,7 @@ export function OtherLauncherImportModal({ existing, launcher, path, onPath, onA
                         (picked) => picked && onPath(picked),
                       )
                     }
-                    className="shrink-0 rounded-lg border border-line bg-panel px-3 text-sm text-muted transition hover:border-accent hover:text-accent"
+                    className="shrink-0 rounded-lg border border-line bg-panel px-3 text-sm text-muted transition hover:border-muted/55 hover:text-fg"
                   >
                     Browse
                   </button>
@@ -262,8 +262,8 @@ export function OtherLauncherImportModal({ existing, launcher, path, onPath, onA
                 <li key={launcher} className="rounded-2xl border border-line/70 bg-bg/25 p-2.5">
                   <div className="mb-2 flex items-center justify-between gap-3 px-1">
                     <div className="min-w-0">
-                      <h3 className="truncate text-xs font-semibold uppercase tracking-widest text-fg">{launcher}</h3>
-                      <p className="mt-0.5 text-[10px] text-muted">
+                      <h3 className="truncate text-xs font-semibold text-fg">{launcher}</h3>
+                      <p className="mt-0.5 text-[11px] text-muted">
                         {games.length} {games.length === 1 ? 'install' : 'installs'}
                         {importable.length > 0 && ` · ${selectedInGroup} selected`}
                       </p>
@@ -272,7 +272,7 @@ export function OtherLauncherImportModal({ existing, launcher, path, onPath, onA
                       type="button"
                       onClick={() => toggleLauncher(launcher, games)}
                       disabled={importable.length === 0}
-                      className="shrink-0 rounded-lg border border-line px-2.5 py-1 text-[10px] font-medium text-muted transition hover:border-accent hover:text-fg disabled:opacity-40"
+                      className="shrink-0 rounded-lg border border-line px-2.5 py-1 text-[11px] font-medium text-muted transition hover:border-muted/55 hover:text-fg disabled:opacity-40"
                     >
                       {allSelected ? 'Clear selection' : 'Select all'}
                     </button>
@@ -282,7 +282,7 @@ export function OtherLauncherImportModal({ existing, launcher, path, onPath, onA
                       const known = isKnown(game);
                       return (
                         <li key={`${game.launcher}:${normalizeInstallPath(game.installDir)}`}>
-                          <div className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${known ? 'border-line bg-panel2/20' : 'border-line bg-panel2/40 hover:border-accent/50'}`}>
+                          <div className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${known ? 'border-line bg-panel2/20' : 'border-line bg-panel2/40 hover:border-muted/55'}`}>
                             <CheckboxBox
                               checked={game.include}
                               onChange={() => toggle(game.installDir)}

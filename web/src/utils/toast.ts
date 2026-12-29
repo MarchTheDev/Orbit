@@ -29,6 +29,8 @@ export interface ToastMessage {
    * fade on its own; a question cannot.
    */
   sticky?: boolean;
+  /** Has buttons, but leaves by itself: an Undo is an offer, not a question. */
+  brief?: boolean;
 }
 
 type Listener = (message: ToastMessage) => void;

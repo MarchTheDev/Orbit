@@ -1,7 +1,8 @@
+import { appText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 
-const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
-const journal = readFileSync(new URL('../src/components/detail/GameLogView.tsx', import.meta.url), 'utf8');
+const app = appText();
+const journal = readFileSync(new URL('../src/components/game/GameLogView.tsx', import.meta.url), 'utf8');
 const datePicker = readFileSync(new URL('../src/components/ui/DateTimePicker.tsx', import.meta.url), 'utf8');
 const logs = readFileSync(new URL('../src/components/LogsView.tsx', import.meta.url), 'utf8');
 

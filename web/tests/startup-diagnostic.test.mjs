@@ -1,10 +1,12 @@
 /**
  * A failed native startup must explain itself instead of leaving a blank window.
  */
+import { appText, componentText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 
 const hook = readFileSync(new URL('../src/hooks/useLibrary.ts', import.meta.url), 'utf8');
-const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const app = appText();
+const shell = componentText('shell');
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const startup = readFileSync(new URL('../src/components/Startup.tsx', import.meta.url), 'utf8');
 const linuxWindow = readFileSync(new URL('../src-tauri/src/linux_window.rs', import.meta.url), 'utf8');
@@ -25,8 +27,8 @@ check('native library/settings rejection is caught and kept for the screen',
 check('a retry repeats the initial load',
   hook.includes('setStartupAttempt((attempt) => attempt + 1)') && hook.includes('}, [startupAttempt]);'));
 check('the app shows the original startup error and a retry action',
-  app.includes('role="alert"') && app.includes('{startupError}') && app.includes('onClick={retryStartup}') &&
-    app.includes('Orbit couldn’t finish starting'));
+  app.includes('<StartupError error={startupError} onRetry={retryStartup} />') && shell.includes('role="alert"') &&
+    shell.includes('{error}') && shell.includes('onClick={onRetry}') && shell.includes('Orbit couldn’t finish starting'));
 check('a static HTML message remains if the frontend bundle never runs',
   html.includes('Orbit is starting…') && html.includes('interface did not load') && html.includes('<div id="root">'));
 check('the installed Linux build only avoids WebKit DMA-BUF on Wayland with NVIDIA and honors an explicit choice',

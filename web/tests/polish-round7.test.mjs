@@ -1,17 +1,18 @@
+import { appText, cssText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 let failures = 0;
 const check = (label, ok) => { if (ok) console.log(`  ok   ${label}`); else { failures++; console.log(`  FAIL ${label}`); } };
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const settings = read('../src/components/SettingsView.tsx');
 const tv = read('../src/components/TvMode.tsx');
-const css = read('../src/index.css');
+const css = cssText();
 const edit = read('../src/components/detail/GameEditTab.tsx');
 const picker = read('../src/components/detail/ArtworkPicker.tsx');
 const launch = read('../src/components/detail/LaunchEditor.tsx');
 const cover = read('../src/components/ui/Cover.tsx');
 const copy = read('../src/components/CopySettings.tsx');
 const tvService = read('../src/services/tv.ts');
-const app = read('../src/App.tsx');
+const app = appText();
 const native = read('../src-tauri/src/saves.rs');
 const nativeLaunch = read('../src-tauri/src/launch.rs');
 const nativeLib = read('../src-tauri/src/lib.rs');
@@ -45,8 +46,7 @@ check('The covers dialog keeps a slot per shape on the left and the found pictur
     picker.includes('All') && css.includes('.orbit-covers-tile.is-wide') && css.includes('.orbit-covers-slot-frame.is-portrait'));
 check('Saves opens its folder and removes the redundant status line and help paragraph',
   edit.includes('Open the folder') && edit.includes('revealInExplorer(savePath)') && !edit.includes('Saved folder:') && !edit.includes('Orbit searches this game’s common folders'));
-check('Export selection uses an outline-only state rather than a filled accent overlay',
-  copy.includes("'border-accent bg-transparent text-fg") && !copy.includes('border-accent bg-accent/15'));
+check('Export selection uses an outline-only state rather than a filled overlay', copy.includes("'border-fg/25 bg-transparent text-fg"));
 check('The Saves tab automatically searches and exposes the existing PCGamingWiki path suggestions',
   edit.includes('findSave(game.title, saveHintsOf(game))') && edit.includes('suggestSaves(game.title)') && app.includes('onSaveDir={(path)'));
 check('Launch companions include programs, shell scripts, browser pages, and separate arguments',

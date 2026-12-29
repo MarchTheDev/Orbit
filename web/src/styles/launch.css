@@ -1,0 +1,365 @@
+/* Reworked game editor: fast, centered controls instead of a numbered long form. */
+.orbit-editsection {
+  counter-increment: none;
+  width: min(100%, 64rem);
+  align-self: center;
+  padding: 20px;
+  border: 1px solid var(--c-border);
+  border-radius: 16px;
+  background: var(--c-panel);
+  box-shadow: 0 12px 32px -26px #000b;
+}
+.orbit-editsection-title::before { content: none; }
+.orbit-editsection-head { align-items: center; text-align: center; }
+.orbit-editsection-note { max-width: 65ch; text-align: center; }
+
+/* ------------------------------------------------ the edit page's two flows */
+
+/* Launch settings are three cards, read top to bottom in the order they
+   matter: what Play starts, what else comes with it, and the other ways the
+   same game can start. They used to be one long form, which made "also start
+   my mod manager" and "start the game with different arguments" look like the
+   same question. They are not, and now they are not near each other either. */
+.orbit-launchpage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.orbit-launchkind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: var(--c-panel);
+  color: var(--c-muted);
+  font-size: 12px;
+  font-weight: 600;
+  transition: border-color .15s ease, background .15s ease, color .15s ease;
+}
+.orbit-launchkind:hover { border-color: color-mix(in srgb, var(--c-text) 18%, var(--c-border)); color: var(--c-text); }
+.orbit-launchkind.is-on {
+  border-color: color-mix(in srgb, var(--c-text) 18%, transparent);
+  background: color-mix(in srgb, var(--c-text) 8%, var(--c-panel));
+  color: var(--c-text);
+}
+.orbit-launchnote {
+  padding: 9px 11px;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: var(--c-panel);
+  color: var(--c-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.orbit-launchaddbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 1px dashed color-mix(in srgb, var(--c-border) 90%, var(--c-muted));
+  border-radius: 9px;
+  color: var(--c-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: border-color .15s ease, color .15s ease, background .15s ease;
+}
+.orbit-launchaddbtn:hover {
+  border-color: var(--hairline-strong);
+  background: color-mix(in srgb, var(--c-text) 5%, transparent);
+  color: var(--c-text);
+}
+.orbit-launchempty {
+  padding: 12px;
+  border: 1px dashed var(--c-border);
+  border-radius: 10px;
+  color: var(--c-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.orbit-launchentry {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 11px;
+  border: 1px solid var(--c-border);
+  border-radius: 11px;
+  background: var(--c-panel);
+}
+/* A launch profile is a named thing the player made, so it is drawn like one:
+   a stripe down the side says it is another way in, not another program. */
+.orbit-launchentry.is-profile {
+  border-left: 2px solid color-mix(in srgb, var(--c-text) 18%, transparent);
+}
+.orbit-launchentry-icon {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  place-items: center;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--c-text) 8%, transparent);
+  color: var(--c-muted);
+}
+.orbit-launchentry-head h4 {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--c-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.orbit-launchentry-name { min-width: 0; flex: 1; }
+.orbit-launchentry-nameinput {
+  width: 100%;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--c-text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.orbit-launchentry-nameinput:hover { border-color: var(--c-border); }
+.orbit-launchentry-nameinput:focus {
+  border-color: color-mix(in srgb, var(--c-accent) 60%, var(--c-border));
+  background: var(--c-panel2);
+  outline: none;
+}
+.orbit-launchentry-remove {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--c-muted);
+}
+.orbit-launchentry-remove:hover {
+  border-color: color-mix(in srgb, #fb7185 55%, transparent);
+  color: #fb7185;
+}
+.orbit-launchfooter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+/* ------------------------------------------------------------ ReShade */
+
+/* --- Launch, inside the drawer ------------------------------------------- */
+@media (max-width: 720px) {
+  .orbit-launchrow { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+
+/* --- Wine and Proton, inside the drawer ---------------------------------- */
+@media (max-width: 720px) { .orbit-proton-selects { grid-template-columns: minmax(0, 1fr); } }
+
+/* --- Launch, inside the drawer ------------------------------------------- */
+.orbit-launchpage { display: flex; flex-direction: column; gap: 14px; }
+.orbit-launchpanel { display: flex; flex-direction: column; gap: 10px; }
+.orbit-launchpanel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.orbit-launchpanel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--c-text) 74%, transparent);
+}
+.orbit-launchbadge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c-text) 10%, transparent);
+  font-size: 11px;
+  color: var(--c-muted);
+}
+.orbit-launchkinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.orbit-launchkind {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border: 1px solid var(--c-border);
+  border-radius: 9px;
+  background: var(--c-bg);
+  color: var(--c-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: border-color .14s ease, color .14s ease, background .14s ease;
+}
+.orbit-launchkind:hover { color: var(--c-text); border-color: color-mix(in srgb, var(--c-text) 22%, var(--c-border)); }
+.orbit-launchkind.is-on {
+  border-color: color-mix(in srgb, var(--c-text) 18%, var(--c-border));
+  background: color-mix(in srgb, var(--c-text) 8%, var(--c-bg));
+  color: var(--c-text);
+}
+.orbit-launchkind.is-on svg { color: var(--c-text); }
+.orbit-launchrows { display: flex; flex-direction: column; gap: 2px; }
+.orbit-launchrow {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 14px;
+  padding: 3px 2px;
+}
+.orbit-launchrow.is-stacked { grid-template-columns: minmax(0, 1fr); align-items: start; }
+.orbit-launchrow-label { font-size: 11.5px; font-weight: 600; color: color-mix(in srgb, var(--c-text) 62%, transparent); }
+.orbit-launchrow-control { display: flex; min-width: 0; align-items: center; gap: 6px; }
+.orbit-launchrow-control.is-column { flex-direction: column; align-items: stretch; }
+.orbit-launchbrowse {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  background: var(--c-bg);
+  color: var(--c-muted);
+}
+.orbit-launchbrowse:hover { border-color: color-mix(in srgb, var(--c-text) 18%, var(--c-border)); color: var(--c-text); }
+.orbit-launchaddbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--c-border);
+  border-radius: 999px;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+.orbit-launchaddbtn:hover { border-color: color-mix(in srgb, var(--c-text) 18%, var(--c-border)); }
+.orbit-launchaddbtn.is-quiet { background: none; color: var(--c-muted); border-style: dashed; }
+.orbit-launchaddbtn.is-quiet:hover { color: var(--c-text); }
+.orbit-launchadds { display: flex; flex-wrap: wrap; gap: 6px; }
+.orbit-launchnote { margin: 0; font-size: 11.5px; line-height: 1.55; color: var(--c-muted); }
+.orbit-launchnote.is-quiet { max-width: 62ch; }
+.orbit-launchlist { display: flex; flex-direction: column; gap: 8px; }
+.orbit-launchentry {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 10px;
+  border: 1px solid var(--c-border);
+  border-radius: 11px;
+  background: var(--c-bg);
+}
+.orbit-launchentry-head { display: flex; align-items: center; gap: 8px; }
+.orbit-launchentry-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--c-text) 5%, transparent);
+  color: var(--c-muted);
+}
+.orbit-launchentry-head h4 { flex: 1; min-width: 0; overflow: hidden; font-size: 11.5px; font-weight: 600; color: var(--c-text); text-overflow: ellipsis; white-space: nowrap; }
+.orbit-launchentry-name { flex: 1; min-width: 0; }
+.orbit-launchentry-nameinput {
+  width: 100%;
+  padding: 3px 6px;
+  border: 1px dashed color-mix(in srgb, var(--c-text) 18%, transparent);
+  border-radius: 6px;
+  background: none;
+  color: var(--c-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  outline: none;
+}
+.orbit-launchentry-nameinput:focus { border-style: solid; border-color: color-mix(in srgb, var(--c-accent) 55%, var(--c-border)); }
+.orbit-launchentry-remove { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--c-muted); }
+.orbit-launchentry-remove:hover { background: color-mix(in srgb, #f87171 18%, transparent); color: #ffb4b4; }
+@media (max-width: 720px) {
+  .orbit-launchrow { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+
+/* --- Wine and Proton, inside the drawer ---------------------------------- */
+.orbit-proton { display: flex; flex-direction: column; gap: 10px; }
+.orbit-row-control { display: flex; min-width: 0; align-items: center; gap: 8px; }
+.orbit-row-control > :first-child { flex: 1; min-width: 0; }
+.orbit-proton-tweaks { display: flex; flex-wrap: wrap; gap: 6px; }
+.orbit-proton-selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.orbit-proton-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.orbit-proton-field.is-span-2 { grid-column: 1 / -1; }
+.orbit-proton-env { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.orbit-proton-envhead { display: flex; align-items: center; justify-content: space-between; }
+@media (max-width: 720px) { .orbit-proton-selects { grid-template-columns: minmax(0, 1fr); } }
+
+/* ========================================================== game settings
+   In the middle, one column, the game's picture first.
+
+   The page is a dialog that takes the middle of the window, because it is about
+   one game and nothing else needs to be readable while it is open. Its first
+   block is the cover and the backdrop at size; then the name, the status and the
+   two switches on one line; then the pages. Everything under that is the same
+   grey panel of label-and-control rows repeated - the shape that stops a
+   settings page reading as a form.
+   ========================================================== */
+/* The dialog is a page about one game, not a window the size of the library.
+   At six columns wide the artwork grew to a billboard, the name sat a hand's
+   width from its own fields, and every panel had empty space down one side: the
+   page was large because the frame was, not because it had anything to say. */
+.orbit-modaledit { max-width: 64rem; }
+.orbit-settings {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  align-items: start;
+  gap: 14px 18px;
+  min-height: min(66vh, 38rem);
+}
+.orbit-settings > .orbit-settings-page { grid-column: 2; grid-row: 3; }
+
+/* The name and what it is matched to, on one line under the picture. */
+.orbit-settings-head {
+  padding: 10px 12px;
+  border: 1px solid var(--c-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--c-panel2) 70%, transparent);
+}
+.orbit-settings-name { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.orbit-settings-sub {
+  margin: 0;
+  font-size: 11px;
+  color: var(--c-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.orbit-settings-head > .orbit-settings-flags { margin-left: 0; }
+
+/* Choosing which catalogue entry this game is: a search and a short list of
+   pictures, so the right one is picked by its cover rather than its spelling. */
+.orbit-matchpicker { display: flex; flex-direction: column; gap: 8px; padding: 8px 4px 2px; }
+.orbit-matchpicker > .orbit-input { flex: none; }
+.orbit-matchlist { display: flex; flex-direction: column; gap: 4px; max-height: 16rem; overflow-y: auto; }
+.orbit-matchlist button {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  text-align: left;
+  color: var(--c-text);
+}
+.orbit-matchlist button:hover { border-color: var(--c-border); background: var(--c-panel); }
+.orbit-matchlist img, .orbit-matchlist button > span {
+  width: 30px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 5px;
+  background: var(--c-bg);
+}
+.orbit-matchlist b { min-width: 0; overflow: hidden; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.orbit-matchlist small { font-size: 11px; color: var(--c-muted); font-variant-numeric: tabular-nums; }

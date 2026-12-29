@@ -44,7 +44,7 @@ export class CrashScreen extends Component<
       <div className="grid min-h-screen place-items-center bg-bg px-6 py-10 text-fg">
         <div className="w-full max-w-xl">
           <p className="orbit-kicker">Orbit</p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight">Something in this screen broke</h1>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight">Something in this screen broke</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             The rest of Orbit is still here - the window did not fail to start. Drawing
             {component ? ` ${component.replace(/^at\s+/, '')}` : ' this page'} threw the error below.

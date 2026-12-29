@@ -48,7 +48,7 @@ import {
   siSteamdb,
   siWikipedia,
 } from 'simple-icons';
-import { OVERLAY_BOXES, type FontChoice, type LauncherId, type OverlayBoxId, type Page, type Settings } from '../types';
+import { OVERLAY_BOXES, type FontChoice, type LauncherId, type OverlayBoxId, type Settings } from '../types';
 import { FONTS, THEMES } from '../data/themes';
 import { LAUNCHERS, NOT_SCANNABLE_NOTE, canScan, launcherOn } from '../data/launchers';
 import { desktopOs } from '../utils/platform';
@@ -103,7 +103,6 @@ import {
   type InstallStep,
   type ReleaseInfo,
 } from '../services/updates';
-import { orderedTabs } from './TopNav';
 import { LIBRARY_FILTERS, orderedLibraryFilters, type Filter } from '../data/libraryFilters';
 import { useDragReorder } from '../hooks/useDragReorder';
 import { moveInOrder } from '../utils/reorder';
@@ -276,7 +275,7 @@ function SourceIcon({ id, label, url }: { id: string; label?: string; url?: stri
   if (key === 'vndb') {
     return (
       <span
-        className="grid size-7 shrink-0 place-items-center rounded-lg border border-line text-[9.5px] font-extrabold tracking-tight"
+        className="grid size-7 shrink-0 place-items-center rounded-lg border border-line text-[11px] font-semibold tracking-tight"
         style={{ background: '#101d2c', color: '#7dd3fc' }}
         aria-label="VNDB"
         title="VNDB"
@@ -317,7 +316,7 @@ function SourceIcon({ id, label, url }: { id: string; label?: string; url?: stri
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[13px] font-medium text-fg">{src.label}</span>
               {note && <span className="block truncate text-[11px] text-muted">{note}</span>}
-              {src.url && <span className="block truncate font-mono text-[10px] text-muted">{src.url}</span>}
+              {src.url && <span className="block truncate font-mono text-[11px] text-muted">{src.url}</span>}
             </span>
             {src.kind === "custom" ? (
               <button type="button" onClick={() => remove(src.id)} className="grid size-7 shrink-0 place-items-center rounded-lg border border-transparent text-muted hover:border-rose-400 hover:text-rose-400" title="Remove source"><Trash2 className="size-3.5" /></button>
@@ -391,7 +390,6 @@ function SubHead({ children, anchor }: { children: ReactNode; anchor?: string })
   return (
     <h3 id={anchor} className="orbit-setsubhead scroll-mt-28">
       {children}
-      <span className="h-px flex-1 bg-line" aria-hidden />
     </h3>
   );
 }
@@ -418,49 +416,7 @@ function Group({
   );
 }
 
-/**
- * The tabs, in their current order, dragged about.
- *
- * The same pointer-based reordering the library and the backlog use, because
- * the webview reserves HTML5 drags for files dragged in from the desktop. Each
- * row shows what the tab is called in the bar, so the effect of a move is
- * visible here rather than only up top.
- */
-function TabOrder({ order, onChange }: { order: Page[]; onChange: (next: Page[]) => void }) {
-  const list = useRef<HTMLDivElement>(null);
-  const { bind, dragging, active } = useDragReorder(
-    (fromId, toId, after) => onChange(moveInOrder(order, fromId, toId, after) as Page[]),
-    // A list, so the drop is decided by where the pointer is rather than by
-    // which few pixels of a one-line row it happened to be over.
-    { container: list },
-  );
-  const byId = new Map(orderedTabs([]).map((t) => [t.id, t]));
-
-  return (
-    <div ref={list} className={cn('space-y-1', active && 'cursor-grabbing')}>
-      {order.map((id) => {
-        const tab = byId.get(id);
-        if (!tab) return null;
-        return (
-          <div
-            key={id}
-            {...bind(id)}
-            className={cn(
-              'flex items-center gap-3 rounded-lg border border-line bg-panel px-3 py-2 text-sm transition',
-              dragging === id && 'opacity-90',
-            )}
-          >
-            <GripVertical className="size-4 shrink-0 cursor-grab text-muted" />
-            <tab.Icon className="size-4 shrink-0 text-accent" strokeWidth={1.8} />
-            <span className="font-medium">{tab.label}</span>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-/** The Library chips: ordered by drag, independently hidden with one tap. */
+/** The built-in library views: ordered by drag, independently hidden with one tap. */
 function LibraryFilterOrder({
   order,
   hidden,
@@ -492,7 +448,8 @@ function LibraryFilterOrder({
         const definition = LIBRARY_FILTERS.find((item) => item.id === id);
         if (!definition) return null;
         const shown = !hiddenSet.has(id);
-        const disabled = shown && visibleCount <= 1;
+        // Everything is always one press away, so All games cannot be hidden.
+        const disabled = id === 'all' || (shown && visibleCount <= 1);
         return (
           <div
             key={id}
@@ -510,10 +467,10 @@ function LibraryFilterOrder({
               type="button"
               onClick={() => toggle(id)}
               disabled={disabled}
-              aria-label={`${shown ? 'Hide' : 'Show'} ${definition.label} filter`}
+              aria-label={`${shown ? 'Hide' : 'Show'} ${definition.label} view`}
               aria-pressed={shown}
-              title={disabled ? 'At least one Library filter must stay visible' : `${shown ? 'Hide' : 'Show'} this filter`}
-              className="grid size-8 shrink-0 place-items-center rounded-lg border border-line text-muted transition hover:border-accent hover:text-fg disabled:cursor-not-allowed disabled:opacity-40"
+              title={disabled ? 'At least one view must stay visible' : `${shown ? 'Hide' : 'Show'} this view`}
+              className="grid size-8 shrink-0 place-items-center rounded-lg border border-line text-muted transition hover:border-muted/55 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40"
             >
               {shown ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
             </button>
@@ -589,13 +546,14 @@ const anchorFor = (label: string) => `set-${label.toLowerCase().replace(/[^a-z0-
 const SETTINGS_SEARCH_ITEMS: { label: string; section: string; keywords: string; anchor?: string }[] = [
   { label: 'Themes and colours', section: 'orbit-appearance', keywords: 'appearance background accent nebula theme colour colors' },
   { label: 'Fonts', section: 'orbit-appearance', keywords: 'font typography sans serif rounded mono' },
-  { label: 'Background follows the game', section: 'orbit-appearance', keywords: 'adaptive background blur cover art colour color ambience game selected' },
+  { label: 'Artwork on game pages', section: 'orbit-appearance', keywords: 'adaptive background hero banner picture cover art game page' },
   { label: 'Liquid glass', section: 'orbit-appearance', keywords: 'glass frosted blur transparent acrylic translucency prism' },
   { label: 'Opening animation', section: 'orbit-appearance', keywords: 'startup intro opening motion launch' },
   { label: 'Add games to the Backlog', section: 'orbit-backlog', keywords: 'backlog sync add new games' },
   { label: 'Upcoming release calendar on Backlog', section: 'orbit-backlog', keywords: 'backlog calendar upcoming release dates personal steam coming soon' },
   { label: 'Add new games to Journal', section: 'orbit-journal', keywords: 'journal sync new games automatic add' },
-  { label: 'Library chips', section: 'orbit-library', keywords: 'all favorites hidden reorder show hide' },
+  { label: 'Library views', section: 'orbit-library', keywords: 'chips filters playing all favorites hidden reorder show hide' },
+  { label: 'Library views', section: 'orbit-library', keywords: 'chips filters playing all favorites hidden reorder show hide' },
   { label: 'Library folders and drives', section: 'orbit-library', keywords: 'where installed paths storage folders drives move' },
   { label: 'Hide games', section: 'orbit-library', keywords: 'hidden library visibility' },
   { label: 'Window when a game starts', section: 'orbit-playing', keywords: 'minimize tray close launch' },
@@ -752,7 +710,7 @@ function OverlaySettings({
                   onClick={() => setOverlay({ seconds: length })}
                   className={cn(
                     'rounded-lg border px-3 py-1.5 text-xs',
-                    seconds === length ? 'border-accent bg-accent/15 text-fg' : 'border-line bg-panel2 text-muted hover:border-accent',
+                    seconds === length ? 'border-fg/25 bg-fg/8 text-fg' : 'border-line bg-panel2 text-muted hover:border-muted/55',
                   )}
                 >
                   {length} seconds
@@ -765,7 +723,7 @@ function OverlaySettings({
                       lengths: extras.filter((item) => item !== length),
                       seconds: seconds === length ? 30 : seconds,
                     })}
-                    className="grid size-7 place-items-center rounded-lg border border-line text-muted hover:border-accent hover:text-fg"
+                    className="grid size-7 place-items-center rounded-lg border border-line text-muted hover:border-muted/55 hover:text-fg"
                   >
                     <X className="size-3.5" />
                   </button>
@@ -807,11 +765,11 @@ function OverlaySettings({
               onClick={() => setOverlay({ quality: value })}
               className={cn(
                 'rounded-lg border px-3 py-1.5 text-left',
-                quality === value ? 'border-accent bg-accent/15 text-fg' : 'border-line bg-panel2 text-muted hover:border-accent',
+                quality === value ? 'border-fg/25 bg-fg/8 text-fg' : 'border-line bg-panel2 text-muted hover:border-muted/55',
               )}
             >
               <span className="block text-xs font-medium">{label}</span>
-              <span className="block text-[10px] text-muted">{detail}</span>
+              <span className="block text-[11px] text-muted">{detail}</span>
             </button>
           ))}
         </div>
@@ -823,7 +781,7 @@ function OverlaySettings({
               onClick={() => setOverlay({ fps: value })}
               className={cn(
                 'rounded-lg border px-3 py-1.5 text-xs',
-                fps === value ? 'border-accent bg-accent/15 text-fg' : 'border-line bg-panel2 text-muted hover:border-accent',
+                fps === value ? 'border-fg/25 bg-fg/8 text-fg' : 'border-line bg-panel2 text-muted hover:border-muted/55',
               )}
             >
               {value} fps
@@ -1033,7 +991,7 @@ function OverlaySettings({
                 }}
                 className={cn(
                   'rounded-lg border px-3 py-1.5 text-xs',
-                  shown ? 'border-accent bg-accent/15 text-fg' : 'border-line bg-panel2 text-muted hover:border-accent',
+                  shown ? 'border-fg/25 bg-fg/8 text-fg' : 'border-line bg-panel2 text-muted hover:border-muted/55',
                 )}
               >
                 {shown ? box.label : `${box.label} hidden`}
@@ -1065,8 +1023,6 @@ function fileName(path: string): string {
   return cut >= 0 ? path.slice(cut + 1) : path;
 }
 
-const _keepTabOrder = TabOrder;
-void _keepTabOrder;
 export function SettingsView({
   settings,
   setSettings,
@@ -1477,7 +1433,7 @@ export function SettingsView({
                     ? cn(
                         'inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11.5px] font-medium transition',
                         chosen
-                          ? 'border-accent/50 bg-accent/10 text-fg'
+                          ? 'border-fg/25 bg-fg/8 text-fg'
                           : 'border-line/70 text-muted hover:text-fg',
                       )
                     : 'orbit-setnav-row'}
@@ -1511,7 +1467,6 @@ export function SettingsView({
   return (
     <div className="orbit-page mx-auto max-w-6xl px-5 py-6 sm:px-7">
       <PageHead
-        kicker="System"
         title="Settings"
       />
 
@@ -1578,16 +1533,16 @@ export function SettingsView({
               </span>
               <span className="orbit-themecard-name">
                 {featuredCustomTheme.name}
-                <span className="text-[10px] font-normal text-muted">Edit</span>
+                <span className="text-[11px] font-normal text-muted">Edit</span>
               </span>
             </button>
           ) : (
             <button
               type="button"
               onClick={() => onOpenThemeManager?.()}
-              className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-accent/40 bg-accent/5 px-3 text-sm font-semibold text-fg transition hover:border-accent hover:bg-accent/10"
+              className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-fg/25 bg-fg/8 px-3 text-sm font-semibold text-fg transition hover:border-muted/55 hover:bg-fg/5"
             >
-              <Wand2 className="size-5 text-accent" />
+              <Wand2 className="size-5 text-muted" />
               Create a custom theme
             </button>
           )}
@@ -1618,11 +1573,11 @@ export function SettingsView({
         </div>
 
         <SwitchRow
-          anchor={anchorFor('Background follows the game')}
+          anchor={anchorFor('Artwork on game pages')}
           checked={settings.adaptiveBackground !== false}
           onChange={(v) => setSettings({ adaptiveBackground: v })}
-          label="Background follows the game"
-          hint="The selected game's cover, blurred, behind the library."
+          label="Artwork on game pages"
+          hint="Fill the top of a game's page with its own picture."
         />
 
         <div id={anchorFor('Liquid glass')} className="orbit-setrow scroll-mt-28">
@@ -1694,9 +1649,9 @@ export function SettingsView({
         title="Library"
 
       >
-        <SubHead anchor={anchorFor('Library chips')}>Library filters</SubHead>
+        <SubHead anchor={anchorFor('Library views')}>Library views</SubHead>
         <p className="text-xs leading-relaxed text-muted">
-          Drag to choose the order of the Library chips. Hide the ones you do not use; at least one stays visible.
+          Drag to choose the order of the views at the top of the Library. Hide the ones you do not use.
         </p>
         <LibraryFilterOrder
           order={orderedLibraryFilters(settings.libraryFilterOrder).map((item) => item.id)}
@@ -1707,7 +1662,7 @@ export function SettingsView({
         <SubHead anchor={anchorFor('Hide games')}>Hidden games</SubHead>
         <p className="text-xs leading-relaxed text-muted">
           A game is hidden from its own page or from the right-click menu. It keeps its sessions, notes and playtime,
-          and the Hidden chip on the library page is where it comes back.
+          and the Hidden view in the library is where it comes back.
         </p>
 
         <SubHead anchor={anchorFor('Library folders and drives')}>Where games live</SubHead>
@@ -1758,7 +1713,7 @@ export function SettingsView({
               <button
                 key={d.drive}
                 onClick={() => addFolder(`${driveLabel(d.drive)}Games`)}
-                className="rounded-lg border border-line bg-panel2 px-3 py-1.5 text-xs hover:border-accent"
+                className="rounded-lg border border-line bg-panel2 px-3 py-1.5 text-xs hover:border-muted/55"
               >
                 Use {driveLabel(d.drive)}Games · {fmtBytes(d.free)} free
               </button>
@@ -1943,7 +1898,7 @@ export function SettingsView({
                 key={folder.kind}
                 className="flex flex-wrap items-center gap-3 rounded-xl border border-line/70 bg-panel2/40 px-3.5 py-2.5"
               >
-                <FolderOpen className="size-4 shrink-0 text-accent" />
+                <FolderOpen className="size-4 shrink-0 text-muted" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{folder.label}</p>
                   <p className="truncate text-[11px] text-muted" title={path || undefined}>
@@ -1954,7 +1909,7 @@ export function SettingsView({
                   type="button"
                   disabled={!path}
                   onClick={() => void revealInExplorer(path)}
-                  className="rounded-lg border border-line px-2.5 py-1.5 text-[11px] font-medium text-muted transition hover:border-accent hover:text-fg disabled:opacity-40"
+                  className="rounded-lg border border-line px-2.5 py-1.5 text-[11px] font-medium text-muted transition hover:border-muted/55 hover:text-fg disabled:opacity-40"
                 >
                   Show in Explorer
                 </button>
@@ -2037,7 +1992,7 @@ export function SettingsView({
                   type="button"
                   onClick={() => onImportLauncher(launcher.id)}
                   disabled={!scannable}
-                  className="group flex w-full items-center gap-3 px-3 py-3 text-left transition hover:bg-accent/5 disabled:hover:bg-transparent"
+                  className="group flex w-full items-center gap-3 px-3 py-3 text-left transition hover:bg-fg/5 disabled:hover:bg-transparent"
                 >
                   <span
                     className="grid size-10 shrink-0 place-items-center rounded-xl border bg-panel"
@@ -2052,7 +2007,7 @@ export function SettingsView({
                     </span>
                   </span>
                   {scannable && (
-                    <Download className="size-4 shrink-0 text-muted transition group-hover:text-accent" />
+                    <Download className="size-4 shrink-0 text-muted transition group-hover:text-fg" />
                   )}
                 </button>
                 <div
@@ -2075,16 +2030,16 @@ export function SettingsView({
                     type="button"
                     onClick={onScanDrive}
                     disabled={!native || !onScanDrive}
-                    className="group flex w-full items-center gap-3 px-3 py-3 text-left transition hover:bg-accent/5 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="group flex w-full items-center gap-3 px-3 py-3 text-left transition hover:bg-fg/5 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-accent/35 bg-panel text-accent">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-fg/25 bg-panel text-muted">
                       <HardDrive className="size-5" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-semibold text-fg">Drive or folder</span>
                       <span className="block text-[11px] text-muted">Scan manually</span>
                     </span>
-                    <Download className="size-4 shrink-0 text-muted transition group-hover:text-accent" />
+                    <Download className="size-4 shrink-0 text-muted transition group-hover:text-fg" />
                   </button>
                   <div className="border-t border-line/70 px-3 py-2.5" aria-hidden="true" />
                 </div>
@@ -2233,7 +2188,7 @@ export function SettingsView({
               type="button"
               disabled={!native || musicBusy}
               onClick={() => void chooseMusic()}
-              className="rounded-lg border border-line px-3 py-1.5 text-xs text-muted transition hover:border-accent/50 hover:text-fg disabled:opacity-50"
+              className="rounded-lg border border-line px-3 py-1.5 text-xs text-muted transition hover:border-muted/55 hover:text-fg disabled:opacity-50"
             >
               Choose a file
             </button>
@@ -2244,7 +2199,7 @@ export function SettingsView({
                 setMusicError(null);
                 setSettings({ sound: withSound(settings, { file: null }) });
               }}
-              className="rounded-lg border border-line px-3 py-1.5 text-xs text-muted transition hover:border-accent/50 hover:text-fg disabled:opacity-50"
+              className="rounded-lg border border-line px-3 py-1.5 text-xs text-muted transition hover:border-muted/55 hover:text-fg disabled:opacity-50"
             >
               Restore the default
             </button>
@@ -2294,7 +2249,7 @@ export function SettingsView({
       >
         <div className="rounded-xl border border-line/70 bg-panel2/40 p-4">
           <div className="flex flex-wrap items-start gap-3">
-            <FolderOpen className="mt-0.5 size-4 shrink-0 text-accent" />
+            <FolderOpen className="mt-0.5 size-4 shrink-0 text-muted" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">Data folder</p>
               <p className="truncate text-[11px] text-muted" title={where?.path || undefined}>
@@ -2331,7 +2286,7 @@ export function SettingsView({
 
         <Group>
           <div className="flex flex-wrap items-start gap-3">
-            <Trash2 className="mt-0.5 size-4 shrink-0 text-accent" />
+            <Trash2 className="mt-0.5 size-4 shrink-0 text-muted" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">Replay cache</p>
               <p className="text-xs text-muted">
@@ -2367,7 +2322,7 @@ export function SettingsView({
 
       >
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line/70 bg-panel2/40 px-3.5 py-2.5">
-          <ScrollText className="size-4 shrink-0 text-accent" />
+          <ScrollText className="size-4 shrink-0 text-muted" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium">Log folder</p>
             <p className="truncate text-[11px] text-muted" title={logPath || undefined}>
@@ -2378,7 +2333,7 @@ export function SettingsView({
             type="button"
             disabled={!logPath}
             onClick={() => logPath && void revealInExplorer(logPath)}
-            className="rounded-lg border border-line px-2.5 py-1.5 text-[11px] font-medium text-muted transition hover:border-accent hover:text-fg disabled:opacity-40"
+            className="rounded-lg border border-line px-2.5 py-1.5 text-[11px] font-medium text-muted transition hover:border-muted/55 hover:text-fg disabled:opacity-40"
           >
             Show in Explorer
           </button>
@@ -2460,7 +2415,7 @@ export function SettingsView({
               )}
               <button
                 onClick={() => void openExternal(update?.url ?? RELEASES_URL)}
-                className="flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-xs hover:border-accent hover:text-fg"
+                className="flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-xs hover:border-muted/55 hover:text-fg"
               >
                 <GitBranch className="size-3.5" />
                 Release notes
@@ -2493,7 +2448,7 @@ export function SettingsView({
             <span className="shrink-0">{fmtBytes(where.size)}</span>
             <button
               onClick={() => void revealInExplorer(where.path)}
-              className="flex shrink-0 items-center gap-1.5 rounded-lg border border-line px-2 py-0.5 text-xs hover:border-accent"
+              className="flex shrink-0 items-center gap-1.5 rounded-lg border border-line px-2 py-0.5 text-xs hover:border-muted/55"
             >
               <FolderOpen className="size-3" />
               Open
@@ -2530,7 +2485,7 @@ export function SettingsView({
           </button>
         </div>
         <p className="flex items-center gap-2 pt-1 text-xs text-muted">
-          <ListChecks className="size-3.5 text-accent" />
+          <ListChecks className="size-3.5 text-muted" />
           Hide a game, and it leaves the shelves without losing a second of what you played.
         </p>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-sm text-muted">
@@ -2539,7 +2494,7 @@ export function SettingsView({
           </p>
           <button
             onClick={() => void openExternal('https://github.com/MarchTheDev/Orbit')}
-            className="flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 hover:border-accent hover:text-fg"
+            className="flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 hover:border-muted/55 hover:text-fg"
           >
             <GitBranch className="size-4" />
             Orbit on GitHub

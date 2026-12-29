@@ -1,3 +1,4 @@
+import { cssText, componentText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { DEFAULT_SETTINGS, SAMPLE_GAMES } from '../src/data/sampleGames.ts';
@@ -18,9 +19,9 @@ function check(name, ok, detail = '') {
 
 console.log('polish round 3 checks');
 
-const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
-const librarySrc = readFileSync(new URL('../src/components/LibraryView.tsx', import.meta.url), 'utf8');
-const statsSrc = readFileSync(new URL('../src/components/StatisticsView.tsx', import.meta.url), 'utf8');
+const css = cssText();
+const librarySrc = componentText('library', 'game');
+const statsSrc = componentText('activity');
 const viewerSrc = readFileSync(new URL('../src/components/ui/CaptureViewerModal.tsx', import.meta.url), 'utf8');
 const dragSrc = readFileSync(new URL('../src/hooks/useDragReorder.ts', import.meta.url), 'utf8');
 const settingsSrc = readFileSync(new URL('../src/components/SettingsView.tsx', import.meta.url), 'utf8');
@@ -232,14 +233,17 @@ const renderBacklog = async (games, showReleaseCalendar) => {
   });
 };
 
-await renderBacklog(SAMPLE_GAMES, true);
+// A release a month from today, whatever day the checks are run.
+const soon = new Date(Date.now() + 30 * 864e5).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const withRelease = SAMPLE_GAMES.map((game) => (game.planned ? { ...game, meta: { ...game.meta, releaseDate: soon } } : game));
+await renderBacklog(withRelease, true);
 check(
   'BacklogView renders Personal Release Calendar bottom bar when an unreleased Backlog game exists and setting is on',
   Boolean(document.querySelector('[data-orbit-release-calendar]')) &&
     document.body.textContent.includes('Personal Release Calendar'),
 );
 
-await renderBacklog(SAMPLE_GAMES, false);
+await renderBacklog(withRelease, false);
 check(
   'BacklogView hides Personal Release Calendar bottom bar when showReleaseCalendar is turned off in Settings',
   !document.querySelector('[data-orbit-release-calendar]'),

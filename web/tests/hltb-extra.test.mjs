@@ -10,7 +10,7 @@ function check(name, ok, detail = '') {
 check('84 HLTB extra-content hours become about eight weeks', hltbExtraWeeks(84) === 8);
 check('the estimate states its daily-play assumption and focus', hltbExtraEstimate(84) === 'About 8 weeks at 1.5 hours/day, focusing on extra content.');
 check('short HLTB extra times are shown in days and missing values stay hidden', hltbExtraEstimate(1.5) === 'About 1 day at 1.5 hours/day, focusing on extra content.' && hltbExtraWeeks(0) === null && hltbExtraWeeks(Number.NaN) === null);
-const details = readFileSync(new URL('../src/components/detail/HltbCard.tsx', import.meta.url), 'utf8');
+const details = readFileSync(new URL('../src/components/game/HltbCard.tsx', import.meta.url), 'utf8');
 const backlog = readFileSync(new URL('../src/components/BacklogView.tsx', import.meta.url), 'utf8');
 const plan = readFileSync(new URL('../src/components/detail/PlanPage.tsx', import.meta.url), 'utf8');
 const nativeHltb = readFileSync(new URL('../src-tauri/src/hltb.rs', import.meta.url), 'utf8');

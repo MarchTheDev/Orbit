@@ -7,6 +7,7 @@
  * means - so the shape is checked on both sides here. The Rust half cannot be
  * compiled in this checkout, so it is read rather than run.
  */
+import { appText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 import {
   CAPTURE_ACTIONS,
@@ -124,7 +125,7 @@ console.log('the desktop side reads the same shape');
 const rust = readFileSync(new URL('../src-tauri/src/overlay.rs', import.meta.url), 'utf8');
 const settingsUi = readFileSync(new URL('../src/components/ShortcutEditor.tsx', import.meta.url), 'utf8');
 const settingsView = readFileSync(new URL('../src/components/SettingsView.tsx', import.meta.url), 'utf8');
-const appSource = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const appSource = appText();
 const nativeService = readFileSync(new URL('../src/services/native.ts', import.meta.url), 'utf8');
 const types = readFileSync(new URL('../src/types.ts', import.meta.url), 'utf8');
 check('the pad chords come from the settings, not from constants in the pad loop',
@@ -166,7 +167,7 @@ check('the pad can take a capture with the panel closed',
 check('the file is named in the player\'s own time, told once by the page',
   rust.includes('pub fn set_clock_offset(') &&
     rust.includes('fn stamp_now()') &&
-    readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8').includes('setClockOffset(new Date().getTimezoneOffset())'));
+    appText().includes('setClockOffset(new Date().getTimezoneOffset())'));
 check('a panel on screen draws that toast itself, and refreshes its gallery',
   rust.includes('pub const CAPTURED_EVENT: &str = "overlay-captured"') &&
     readFileSync(new URL('../src/components/OverlayView.tsx', import.meta.url), 'utf8').includes("'overlay-captured'"));

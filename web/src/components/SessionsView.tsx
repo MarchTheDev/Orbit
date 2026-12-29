@@ -40,13 +40,10 @@ export function SessionsView({
   games,
   onChanged,
   onOpenGame,
-  embedded = false,
 }: {
   games: Game[];
   onChanged: () => void;
   onOpenGame: (id: string) => void;
-  /** Drawn inside Statistics, where the page header belongs to that page. */
-  embedded?: boolean;
 }) {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
@@ -181,7 +178,7 @@ export function SessionsView({
 
   const logButton = (
     <button
-      className={`${btnPrimary} flex shrink-0 items-center gap-2 ${embedded ? '' : 'ml-auto'}`}
+      className={`${btnPrimary} flex shrink-0 items-center gap-2 `}
       onClick={() => {
         setLoggingGameId(null);
         setLogging(true);
@@ -194,18 +191,12 @@ export function SessionsView({
   );
 
   return (
-    <div className={embedded ? 'space-y-5' : 'orbit-page'}>
-      {embedded ? (
-        <div className="flex justify-end">{logButton}</div>
-      ) : (
-        <PageHead
-          kicker="Playtime"
-          title="Sessions"
-          lead="Tracked playtime and hand-logged sessions, newest first."
-        >
-          <div className="orbit-pageactions">{logButton}</div>
-        </PageHead>
-      )}
+    <div className={'orbit-page'}>
+      <PageHead
+        title="Sessions"
+      >
+        <div className="orbit-pageactions">{logButton}</div>
+      </PageHead>
 
       {stats && (
         <Telemetry>
@@ -264,7 +255,7 @@ export function SessionsView({
                     className="flex min-w-0 items-center gap-3 rounded-xl text-left"
                     title={`Open ${row.gameTitle}`}
                   >
-                    {game ? <Cover game={game} className="h-32 w-24 shrink-0 rounded-lg shadow-md" /> : <span className="grid h-32 w-24 shrink-0 place-items-center rounded-lg bg-panel2 text-accent"><Clock className="size-5" /></span>}
+                    {game ? <Cover game={game} className="h-32 w-24 shrink-0 rounded-lg shadow-md" /> : <span className="grid h-32 w-24 shrink-0 place-items-center rounded-lg bg-panel2 text-fg"><Clock className="size-5" /></span>}
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-semibold leading-tight">{row.gameTitle}</span>
                       <span className="mt-1 block text-[13px] leading-snug text-muted">
@@ -275,15 +266,15 @@ export function SessionsView({
                   </button>
                   <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
                     <div className="mr-auto min-w-24 sm:mr-0 sm:text-right">
-                      <p className="text-[9px] uppercase tracking-widest text-muted">Played</p>
+                      <p className="text-[11px] text-muted">Played</p>
                       <p className="font-mono text-sm font-semibold text-fg">{fmtClock(row.durationSecs)}</p>
                     </div>
-                    <span className="rounded-full border border-line bg-bg/40 px-2.5 py-1 text-[10px] text-muted" title={fmtEndedBy(row.endedBy, row.manual)}>
+                    <span className="rounded-full border border-line bg-bg/40 px-2.5 py-1 text-[11px] text-muted" title={fmtEndedBy(row.endedBy, row.manual)}>
                       {fmtEndedBy(row.endedBy, row.manual)}
                     </span>
                     <div className="flex shrink-0 gap-1.5">
                       <button
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs text-accent transition hover:border-accent"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs text-fg transition hover:border-muted/55"
                         onClick={() => setEditing(row)}
                         title="Correct when it started and how long it ran"
                       >
@@ -340,17 +331,17 @@ export function SessionsView({
                   tabIndex={0}
                   className="orbit-row cursor-pointer"
                 >
-                  <span className="w-5 shrink-0 text-center font-mono text-xs text-muted">{String(index + 1).padStart(2, '0')}</span>
-                  <Cover game={game} className="size-16 shrink-0 rounded-xl" />
+                  <span className="w-5 shrink-0 text-center text-xs tabular-nums text-muted">{index + 1}</span>
+                  <Cover game={game} className="size-12 shrink-0 rounded-lg" />
                   <div className="min-w-0 flex-1">
                     <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5">
                       <span className="truncate text-sm font-medium">{game.title}</span>
-                      <span className="font-mono text-xs text-muted">{fmtClock(game.playSecs)}</span>
+                      <span className="text-xs tabular-nums text-muted">{fmtClock(game.playSecs)}</span>
                     </div>
                     <div className="orbit-rail">
                       <span className="transition-[width]" style={{ width: `${fraction}%` }} />
                     </div>
-                    <p className="mt-1 text-[10px] text-muted">{game.sessionCount > 0 ? `${game.sessionCount} sessions recorded` : 'Manually tracked playtime'}</p>
+                    <p className="mt-1 text-[11px] text-muted">{game.sessionCount > 0 ? `${game.sessionCount} sessions recorded` : 'Manually tracked playtime'}</p>
                   </div>
                 </div>
               );
@@ -396,7 +387,7 @@ export function SessionsView({
           <form onSubmit={savePlaytime} className="space-y-4">
             <div className="grid grid-cols-3 gap-2.5">
               <label className="block min-w-0">
-                <span className="mb-1 block text-xs uppercase tracking-widest text-muted">Hours</span>
+                <span className="mb-1 block text-xs text-muted">Hours</span>
                 <input
                   type="number"
                   min={0}
@@ -409,7 +400,7 @@ export function SessionsView({
                 />
               </label>
               <label className="block min-w-0">
-                <span className="mb-1 block text-xs uppercase tracking-widest text-muted">Minutes</span>
+                <span className="mb-1 block text-xs text-muted">Minutes</span>
                 <input
                   type="number"
                   min={0}
@@ -422,7 +413,7 @@ export function SessionsView({
                 />
               </label>
               <label className="block min-w-0">
-                <span className="mb-1 block text-xs uppercase tracking-widest text-muted">Seconds</span>
+                <span className="mb-1 block text-xs text-muted">Seconds</span>
                 <input
                   type="number"
                   min={0}

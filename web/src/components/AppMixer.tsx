@@ -128,7 +128,7 @@ export function AppMixer({ pad = false, game = '', compact = false, onMore }: { 
               data-mix={app.id}
               aria-label={app.muted ? `Unmute ${app.name}` : `Mute ${app.name}`}
               onClick={() => setVolume(app.id, app.volume, !app.muted)}
-              className="grid size-7 shrink-0 place-items-center rounded-lg border border-line text-muted hover:border-accent hover:text-fg"
+              className="grid size-7 shrink-0 place-items-center rounded-lg border border-line text-muted hover:border-muted/55 hover:text-fg"
             >
               {app.muted ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
             </button>
@@ -140,7 +140,7 @@ export function AppMixer({ pad = false, game = '', compact = false, onMore }: { 
               data-mix={app.id}
               aria-label={`Quieter ${app.name}`}
               onClick={() => nudge(app.id, -1)}
-              className="grid size-7 shrink-0 place-items-center rounded-lg border border-line text-muted hover:border-accent hover:text-fg"
+              className="grid size-7 shrink-0 place-items-center rounded-lg border border-line text-muted hover:border-muted/55 hover:text-fg"
             >
               <Minus className="size-3.5" />
             </button>
@@ -161,7 +161,7 @@ export function AppMixer({ pad = false, game = '', compact = false, onMore }: { 
               data-mix={app.id}
               aria-label={`Louder ${app.name}`}
               onClick={() => nudge(app.id, 1)}
-              className="grid size-7 shrink-0 place-items-center rounded-lg border border-line text-muted hover:border-accent hover:text-fg"
+              className="grid size-7 shrink-0 place-items-center rounded-lg border border-line text-muted hover:border-muted/55 hover:text-fg"
             >
               <Plus className="size-3.5" />
             </button>
@@ -177,7 +177,7 @@ export function AppMixer({ pad = false, game = '', compact = false, onMore }: { 
             setMore(open);
             onMore?.(open);
           }}
-          className="w-full rounded-xl border border-line px-3 py-1.5 text-xs text-muted hover:border-accent hover:text-fg"
+          className="w-full rounded-xl border border-line px-3 py-1.5 text-xs text-muted hover:border-muted/55 hover:text-fg"
         >
           {more ? 'Less' : `More · ${arranged.rest.length}`}
         </button>

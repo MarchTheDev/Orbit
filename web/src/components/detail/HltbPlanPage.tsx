@@ -93,7 +93,7 @@ export function HltbPlanPage({
         {suggestion.coverUrl ? (
           <img src={suggestion.coverUrl} alt={`${suggestion.name} cover`} className="absolute inset-0 size-full object-contain" />
         ) : (
-          <div className="absolute inset-0 grid place-items-center text-accent/60"><Sparkles className="size-12" /></div>
+          <div className="absolute inset-0 grid place-items-center text-fg"><Sparkles className="size-12" /></div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-panel via-black/35 to-black/10" />
         <button
@@ -113,10 +113,10 @@ export function HltbPlanPage({
           <X className="size-4" />
         </button>
         <div className="absolute bottom-0 inset-x-0 p-6">
-          <span className="mb-2 inline-flex items-center gap-1 rounded-lg border border-white/15 bg-black/35 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/80">
+          <span className="mb-2 inline-flex items-center gap-1 rounded-lg border border-white/15 bg-black/35 px-2 py-1 text-[11px] font-semibold text-white/80">
             <Sparkles className="size-3" /> HowLongToBeat
           </span>
-          <h2 className="text-3xl font-bold leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,.75)]">{suggestion.name}</h2>
+          <h2 className="text-3xl font-semibold leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,.75)]">{suggestion.name}</h2>
           {details?.platforms.length ? (
             <p className="mt-2 flex flex-wrap gap-1.5">
               {details.platforms.map((platform) => (
@@ -130,12 +130,12 @@ export function HltbPlanPage({
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-5">
         {(details?.releaseDate || details?.developers?.length || details?.publishers?.length || details?.genres?.length || details?.wikipediaSummary) && (
           <section className="rounded-2xl border border-line bg-panel2/35 p-4">
-            <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">Release & catalogue information</h3>
+            <h3 className="mb-3 text-[11px] font-semibold text-muted">Release & catalogue information</h3>
             {details.releaseDate && (
               <p className="mb-2 flex flex-wrap items-center gap-2 text-sm text-fg">
                 <span className="font-semibold">Release date</span>
                 <span>{formatRelease(details.releaseDate)}</span>
-                {isUpcoming(details.releaseDate) && <span className="rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[10px] font-semibold text-accent">Upcoming</span>}
+                {isUpcoming(details.releaseDate) && <span className="rounded-full border border-fg/25 bg-fg/8 px-2 py-0.5 text-[11px] font-semibold text-fg">Upcoming</span>}
               </p>
             )}
             {details.releaseRegions?.length ? <p className="mb-2 text-xs text-muted"><b className="text-fg">Regional release dates:</b> {details.releaseRegions.map(formatRelease).join(' · ')}</p> : null}
@@ -143,18 +143,18 @@ export function HltbPlanPage({
             {details.publishers?.length ? <p className="mt-1 text-xs text-muted"><b className="text-fg">Publisher:</b> {details.publishers.join(', ')}</p> : null}
             {details.genres?.length ? <p className="mt-1 text-xs text-muted"><b className="text-fg">Genres:</b> {details.genres.join(', ')}</p> : null}
             {details.wikipediaSummary && <p className="mt-3 text-sm leading-relaxed text-muted">{details.wikipediaSummary}</p>}
-            <p className="mt-3 text-[10px] text-muted/70">HLTB catalogue · Wikidata / Wikipedia when available</p>
+            <p className="mt-3 text-[11px] text-muted/70">HLTB catalogue · Wikidata / Wikipedia when available</p>
           </section>
         )}
         <section>
-          <h3 className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+          <h3 className="mb-3 flex items-center gap-2 text-[11px] font-semibold text-muted">
             <Clock className="size-3.5" /> How long to beat
           </h3>
           {times.length ? (
             <div className="grid gap-2 sm:grid-cols-3">
               {times.map((item) => (
                 <div key={item.label} className="rounded-2xl border border-line bg-panel2/40 px-3.5 py-3">
-                  <p className="font-mono text-xl font-bold leading-none" style={{ color: item.color }}>{formatHours(item.hours)}</p>
+                  <p className="font-mono text-xl font-semibold leading-none" style={{ color: item.color }}>{formatHours(item.hours)}</p>
                   <p className="mt-1.5 text-[11px] text-muted">{item.label}</p>
                   <div className="mt-2 h-1 overflow-hidden rounded-full bg-line">
                     <div className="h-full rounded-full" style={{ width: `${(item.hours / longest) * 100}%`, background: item.color }} />
@@ -170,7 +170,7 @@ export function HltbPlanPage({
         </section>
 
         <section>
-          <h3 className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">HowLongToBeat description</h3>
+          <h3 className="mb-2.5 text-[11px] font-semibold text-muted">HowLongToBeat description</h3>
           {details?.description ? (
             <p className="whitespace-pre-line text-sm leading-relaxed text-fg">{details.description}</p>
           ) : loading ? (
@@ -187,7 +187,7 @@ export function HltbPlanPage({
           <button
             type="button"
             onClick={() => void openExternal(`${HLTB_GAME_URL}${suggestion.id}`)}
-            className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted underline decoration-dotted hover:text-accent"
+            className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted underline decoration-dotted hover:text-fg"
           >
             Read on HowLongToBeat <ExternalLink className="size-3" />
           </button>
@@ -195,13 +195,13 @@ export function HltbPlanPage({
       </div>
 
       <footer className="flex shrink-0 items-center gap-3 border-t border-line bg-panel2/40 px-6 py-4">
-        <p className="hidden flex-1 text-[10px] leading-tight text-muted/60 sm:block">Times and description via HowLongToBeat</p>
+        <p className="hidden flex-1 text-[11px] leading-tight text-muted/60 sm:block">Times and description via HowLongToBeat</p>
         <button type="button" onClick={onBack} className="rounded-xl px-4 py-2.5 text-sm text-muted hover:text-fg">Not yet</button>
         <button
           type="button"
           disabled={adding || alreadyAdded}
           onClick={() => onAdd(details ?? undefined)}
-          className={cn('btn-accent flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-bold disabled:opacity-50')}
+          className={cn('btn-accent flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold disabled:opacity-50')}
         >
           {adding ? <LoaderCircle className="size-4 animate-spin" /> : <Plus className="size-4" />}
           {alreadyAdded ? 'Already in Orbit' : 'Add to backlog'}

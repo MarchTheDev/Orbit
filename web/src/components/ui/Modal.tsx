@@ -136,4 +136,4 @@ export const labelCls = 'orbit-kicker mb-1.5 block';
 export const btnPrimary = 'btn-accent rounded-lg px-4 py-2 text-sm';
 export const btnGhost = 'btn-quiet rounded-lg px-4 py-2 text-sm disabled:cursor-not-allowed';
 /** A Browse button: looks like part of the field it fills. */
-export const btnBrowse = 'shrink-0 rounded-lg border border-line bg-panel px-3 py-2 text-sm text-muted hover:border-accent hover:text-accent';
+export const btnBrowse = 'shrink-0 rounded-lg border border-line bg-panel px-3 py-2 text-sm text-muted hover:border-muted/55 hover:text-fg';

@@ -164,9 +164,9 @@ export function CopySettings({
       </p>
 
       <div className="grid gap-4 lg:grid-cols-2">
-      <div className="space-y-3 rounded-2xl border border-accent/25 bg-accent/[0.04] p-4">
+      <div className="space-y-3 rounded-2xl border border-fg/25 bg-fg/8 p-4">
         <div className="flex items-start gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-accent/25 bg-accent/10 text-accent">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-fg/25 bg-fg/8 text-muted">
             <FileDown className="size-4" />
           </span>
           <div>
@@ -202,7 +202,7 @@ export function CopySettings({
           type="button"
           disabled={!native || busy}
           onClick={() => void choose()}
-          className="rounded-lg border border-line px-3 py-1.5 text-xs text-muted transition hover:border-accent/50 hover:text-fg disabled:opacity-50"
+          className="rounded-lg border border-line px-3 py-1.5 text-xs text-muted transition hover:border-muted/55 hover:text-fg disabled:opacity-50"
         >
           Choose a file
         </button>
@@ -286,14 +286,14 @@ function Piece({
       className={cn(
         'rounded-2xl border px-3 py-3 text-left transition',
         on
-          ? 'border-accent bg-transparent text-fg'
-          : 'border-line/70 bg-bg/30 text-muted hover:border-accent/40 hover:text-fg',
+          ? 'border-fg/25 bg-transparent text-fg'
+          : 'border-line/70 bg-bg/30 text-muted hover:border-muted/55 hover:text-fg',
         locked && 'cursor-default',
         disabled && !locked && 'cursor-not-allowed opacity-40',
       )}
     >
       <span className="block text-sm font-semibold">{title}</span>
-      <span className={cn('mt-0.5 block text-[11px]', on ? 'text-accent' : 'text-muted')}>{detail}</span>
+      <span className={cn('mt-0.5 block text-[11px]', on ? 'text-fg' : 'text-muted')}>{detail}</span>
     </button>
   );
 }

@@ -1,3 +1,4 @@
+import { appText, cssText, componentText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 import { inLibraryShelf, libraryCount, onBacklogPage, onJournalPage } from '../src/utils/library.ts';
 
@@ -41,22 +42,20 @@ const backlogView = readFileSync(new URL('../src/components/BacklogView.tsx', im
 check('Backlog cards show a square drag handle and reserve its width in every lane', backlogView.includes('grid size-8 shrink-0 place-items-center rounded-lg border') && backlogView.includes('<GripVertical className="size-4" />'));
 check('Backlog pointer reordering targets the card under the pointer in both grid directions', backlogView.includes('{ container: list, grid: true }') && dragHook.includes('cardAt(cards, x, y, heldId)') && dragHook.includes('setPointerCapture'));
 check('Backlog covers fill the same thumbnail frame as the 1.2 layout', backlogView.includes('<Cover game={g} fit="cover"'));
-check('removing a plan has a visible rose danger treatment', backlogView.includes('border-rose-500/30 bg-rose-500/10') && backlogView.includes('hover:bg-rose-500/20'));
+check('removing a plan is quiet until it is pointed at, then turns rose', backlogView.includes('hover:border-rose-400/50 hover:text-rose-300'));
 const logsView = readFileSync(new URL('../src/components/LogsView.tsx', import.meta.url), 'utf8');
-const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
-const gameDetail = readFileSync(new URL('../src/components/detail/GameDetail.tsx', import.meta.url), 'utf8');
+const app = appText();
+const gameDetail = componentText('game');
 const gameEditor = readFileSync(new URL('../src/components/detail/GameEditDialog.tsx', import.meta.url), 'utf8');
 check('removing a game from the Journal uses the in-app confirmation and preserves logs and sessions', logsView.includes('<ConfirmDialog') && logsView.includes('title={`Remove ${membershipTarget.title} from the Journal?`') && logsView.includes('Its logs, notes, sessions and Library record stay intact.') && !logsView.includes('confirm(`Remove ${menuGame.title} from the Journal?'));
-check('removing a game from the Backlog uses the in-app confirmation and preserves its Library record', app.includes('<ConfirmDialog') && app.includes('title={`Remove ${backlogRemovalTarget.title} from the Backlog?`}') && app.includes('remain in your Library with its files, sessions and notes') && !app.includes('confirm(`Remove ${game.title} from the Backlog?'));
-check('Backlog details use the Status dropdown without duplicate move-to-status actions',
-  gameDetail.includes('ariaLabel="Where this game sits"') &&
-    gameDetail.includes('<div className="flex min-w-0 flex-1 flex-col gap-1 rounded-lg bg-panel2 px-3 py-2">') &&
-    gameDetail.includes('value={game.status}') &&
-    !gameDetail.includes('Move to playing now') && !gameDetail.includes('Move to Backlog'));
+check('removing a game from the Backlog uses the in-app confirmation and preserves its Library record',
+  /title=\{`Remove \$\{\w+\.title\} from the Backlog\?`\}/.test(app) && app.includes('remain in your Library with its files, sessions and notes') && !app.includes('confirm(`Remove'));
+check('a game page has one status control and no duplicate move actions',
+  gameDetail.includes('value={game.status}') && !gameDetail.includes('Move to playing now') && !gameDetail.includes('Move to Backlog'));
 check('the Remove from Backlog editor action uses destructive rose styling',
   gameEditor.includes('orbit-btn is-danger') &&
-    readFileSync(new URL('../src/index.css', import.meta.url), 'utf8').includes('.orbit-btn.is-danger { border-color: #f8717150;'));
-const statistics = readFileSync(new URL('../src/components/StatisticsView.tsx', import.meta.url), 'utf8');
+    cssText().includes('.orbit-btn.is-danger { border-color: #f8717150;'));
+const statistics = componentText('activity');
 check('Overview quick picks use the exact Backlog page membership rather than every Library game',
   statistics.includes('onBacklogPage(game, syncBacklog, backlogOn, backlogOff)') &&
     !/const pool = allGames\.filter\(\(game\) =>\s*game\.status === 'backlog'/.test(statistics));

@@ -30,7 +30,7 @@ export function CloudTransferOrb({
     <div className={cn('fixed right-5 z-50 flex items-center gap-2', lift ? 'bottom-24' : 'bottom-5')}>
       <div className="pointer-events-none max-w-52 rounded-xl border border-line bg-panel/95 px-3 py-2 shadow-lg">
         <p className="flex items-center gap-1.5 truncate text-xs font-semibold text-fg">
-          {job.up ? <CloudUpload className="size-3.5 shrink-0 text-accent" /> : <CloudDownload className="size-3.5 shrink-0 text-accent" />}
+          {job.up ? <CloudUpload className="size-3.5 shrink-0 text-muted" /> : <CloudDownload className="size-3.5 shrink-0 text-muted" />}
           <span className="truncate">{heading}</span>
         </p>
         {job.title && job.title !== heading && (
@@ -61,11 +61,11 @@ export function CloudTransferOrb({
           ) : null}
         </svg>
         {known ? (
-          <span className="text-[11px] font-bold tabular-nums text-fg">{Math.round(pct * 100)}%</span>
+          <span className="text-[11px] font-semibold tabular-nums text-fg">{Math.round(pct * 100)}%</span>
         ) : (
           <>
             <span className="absolute inset-1 animate-pulse rounded-full border-2 border-accent/70" />
-            <LoaderCircle className="size-5 animate-spin text-accent" />
+            <LoaderCircle className="size-5 animate-spin text-muted" />
           </>
         )}
       </div>

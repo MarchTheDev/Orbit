@@ -245,7 +245,7 @@ export function CloudTools() {
           type="button"
           disabled={!isNative() || busy !== null}
           onClick={() => void check()}
-          className="rounded-lg border border-line px-3 py-1.5 text-xs text-fg hover:border-accent disabled:opacity-50"
+          className="rounded-lg border border-line px-3 py-1.5 text-xs text-fg hover:border-muted/55 disabled:opacity-50"
         >
           {busy === 'check' ? 'Checking…' : 'Check for an update'}
         </button>
@@ -255,7 +255,7 @@ export function CloudTools() {
             disabled={!isNative() || busy !== null}
             onClick={() => void get(true)}
             title={latest ? `The current release is ${latest}` : 'A newer rclone is out'}
-            className="rounded-lg border border-line px-3 py-1.5 text-xs text-fg hover:border-accent disabled:opacity-50"
+            className="rounded-lg border border-line px-3 py-1.5 text-xs text-fg hover:border-muted/55 disabled:opacity-50"
           >
             {busy === 'update' ? 'Updating…' : 'Update rclone'}
           </button>
@@ -515,8 +515,8 @@ export function AddCloud({
             className={cn(
               'rounded-2xl border px-3 py-3 text-sm font-semibold transition disabled:opacity-50',
               accountKind === item.id
-                ? 'border-accent bg-accent/15 text-fg shadow-[0_0_24px_-12px_var(--c-accent)]'
-                : 'border-line/70 bg-bg/30 text-fg hover:border-accent/40',
+                ? 'border-fg/25 bg-fg/8 text-fg shadow-[0_0_24px_-12px_var(--c-accent)]'
+                : 'border-line/70 bg-bg/30 text-fg hover:border-muted/55',
             )}
           >
             {busy === item.id && item.kind === 'oauth' ? 'Cancel' : item.label}
@@ -571,8 +571,8 @@ export function AddCloud({
               className={cn(
                 'rounded-2xl border px-3 py-2.5 text-left text-sm font-semibold transition disabled:opacity-50',
                 server === item.id
-                  ? 'border-accent bg-accent/15 text-fg shadow-[0_0_24px_-12px_var(--c-accent)]'
-                  : 'border-line/70 bg-bg/30 text-muted hover:border-accent/40 hover:text-fg',
+                  ? 'border-fg/25 bg-fg/8 text-fg shadow-[0_0_24px_-12px_var(--c-accent)]'
+                  : 'border-line/70 bg-bg/30 text-muted hover:border-muted/55 hover:text-fg',
               )}
             >
               {item.id === 'smb' ? 'Shared folder' : item.label}
@@ -614,7 +614,7 @@ export function AddCloud({
       {authUrl && !authOpened && (
         <p className="text-xs text-muted">
           The sign-in page should be open. If it is not,{' '}
-          <button type="button" onClick={() => void openExternal(authUrl)} className="text-accent underline-offset-2 hover:underline">
+          <button type="button" onClick={() => void openExternal(authUrl)} className="text-fg underline-offset-2 hover:underline">
             open it
           </button>
           .
@@ -951,16 +951,16 @@ export function CloudPanel({
                     className={cn(
                       'w-full cursor-grab rounded-2xl border p-1.5 text-left transition active:cursor-grabbing [&_img]:pointer-events-none',
                       on
-                        ? 'border-accent bg-accent/15 text-fg'
-                        : 'border-line/70 bg-bg/30 text-muted hover:border-accent/40 hover:text-fg',
+                        ? 'border-fg/25 bg-fg/8 text-fg'
+                        : 'border-line/70 bg-bg/30 text-muted hover:border-muted/55 hover:text-fg',
                     )}
                   >
                     <span className="relative block overflow-hidden rounded-lg">
                       <Cover game={game} className="aspect-[2/3] w-full [clip-path:inset(0_round_0.5rem)]" />
                     </span>
                     <span className="mt-1 block truncate text-xs font-semibold">{game.title}</span>
-                    <span className="mt-0.5 block break-all text-[10px] leading-snug text-muted line-clamp-2">{dirs[game.id]}</span>
-                    <span className={cn('mt-0.5 block text-[10px]', on ? 'text-accent' : 'text-muted')}>
+                    <span className="mt-0.5 block break-all text-[11px] leading-snug text-muted line-clamp-2">{dirs[game.id]}</span>
+                    <span className={cn('mt-0.5 block text-[11px]', on ? 'text-fg' : 'text-muted')}>
                       {on ? 'Included' : 'Left out'}
                     </span>
                   </button>
@@ -975,7 +975,7 @@ export function CloudPanel({
         <p className="text-xs text-muted">rclone is not here yet. Get it in Settings, under Backups.</p>
       )}
       {update && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-accent bg-accent/15 px-3 py-2 shadow-[0_0_24px_-12px_var(--c-accent)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-fg/25 bg-fg/8 px-3 py-2 shadow-[0_0_24px_-12px_var(--c-accent)]">
           <p className="text-xs text-fg">A newer rclone is out{latest ? ` · ${latest}` : ''}.</p>
           <button
             type="button"
@@ -1019,7 +1019,7 @@ export function CloudPanel({
                 setPicking((on) => !on);
               }
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs text-fg hover:border-accent disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs text-fg hover:border-muted/55 disabled:opacity-50"
           >
             {busy?.startsWith('down-') ? <LoaderCircle className="size-3.5 animate-spin" /> : <CloudDownload className="size-3.5" />}
             {busy?.startsWith('down-') ? 'Restoring…' : restoreCount(chosen.length)}
@@ -1033,7 +1033,7 @@ export function CloudPanel({
                 type="button"
                 disabled={busy !== null}
                 onClick={() => askRestore(cloud, chosen)}
-                className="rounded-lg border border-line px-2.5 py-1 text-xs text-muted hover:border-accent hover:text-fg disabled:opacity-50"
+                className="rounded-lg border border-line px-2.5 py-1 text-xs text-muted hover:border-muted/55 hover:text-fg disabled:opacity-50"
               >
                 {cloudLabel(cloud, accounts)}
               </button>
@@ -1074,7 +1074,7 @@ export function CloudPanel({
           setOpen(true);
           refresh();
         }}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm text-muted hover:border-accent hover:text-fg"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm text-muted hover:border-muted/55 hover:text-fg"
       >
         <Cloud className="size-4" />
         Cloud
@@ -1193,7 +1193,7 @@ function CloudCard({
           <button
             type="button"
             onClick={() => void openExternal(page)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-xs text-fg hover:border-accent"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-xs text-fg hover:border-muted/55"
           >
             <ExternalLink className="size-3.5" />
             Open {account.provider || 'cloud'}
@@ -1214,7 +1214,7 @@ function CloudCard({
             type="button"
             disabled={busy !== null || moving || (path.trim() || 'Orbit') === (account.folder?.trim() || 'Orbit')}
             onClick={() => void move()}
-            className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-xs text-fg hover:border-accent disabled:opacity-50"
+            className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-xs text-fg hover:border-muted/55 disabled:opacity-50"
           >
             {moving ? 'Moving…' : 'Move'}
           </button>
@@ -1226,7 +1226,7 @@ function CloudCard({
           disabled={busy !== null || selected === 0}
           title={selected === 0 ? 'Choose a game first.' : undefined}
           onClick={onSend}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-xs text-fg hover:border-accent disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-xs text-fg hover:border-muted/55 disabled:opacity-50"
         >
           {busy === `send-${account.remote}` ? <LoaderCircle className="size-3.5 animate-spin" /> : <CloudUpload className="size-3.5" />}
           {selected === 1 ? 'Send 1 game' : selected > 1 ? `Send ${selected} games` : 'Send'}
@@ -1236,7 +1236,7 @@ function CloudCard({
           disabled={busy !== null || selected === 0}
           title={selected === 0 ? 'Choose a game to restore.' : 'Put the chosen games back into their save folders.'}
           onClick={onRestore}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-xs text-fg hover:border-accent disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-xs text-fg hover:border-muted/55 disabled:opacity-50"
         >
           {busy === `down-${account.remote}` ? <LoaderCircle className="size-3.5 animate-spin" /> : <CloudDownload className="size-3.5" />}
           {busy === `down-${account.remote}` ? 'Restoring…' : restoreCount(selected)}
@@ -1245,7 +1245,7 @@ function CloudCard({
           <button
             type="button"
             onClick={() => setCopying((on) => !on)}
-            className="rounded-lg border border-line px-2.5 py-1 text-xs text-muted hover:border-accent hover:text-fg"
+            className="rounded-lg border border-line px-2.5 py-1 text-xs text-muted hover:border-muted/55 hover:text-fg"
           >
             Copy from another cloud
           </button>
@@ -1259,7 +1259,7 @@ function CloudCard({
               type="button"
               disabled={busy !== null}
               onClick={() => onCopyFrom(other)}
-              className="rounded-lg border border-line px-2.5 py-1 text-xs text-muted hover:border-accent hover:text-fg disabled:opacity-50"
+              className="rounded-lg border border-line px-2.5 py-1 text-xs text-muted hover:border-muted/55 hover:text-fg disabled:opacity-50"
             >
               {busy === `copy-${account.remote}` ? 'Copying…' : cloudLabel(other, [account, ...others])}
             </button>

@@ -22,7 +22,7 @@ import { createPortal } from 'react-dom';
 import type { GameFacts, GameSuggestion, HltbData } from '../../types';
 import { fetchFacts } from '../../services/metadata';
 import { fetchHltb } from '../../services/hltb';
-import { HltbExtraEstimate } from './HltbExtraEstimate';
+import { HltbExtraEstimate } from '../game/HltbExtraEstimate';
 import { openExternal } from '../../services/desktop';
 import { cn } from '../../utils/cn';
 import { parseRequirements, storageOf, withoutStorage } from '../../utils/requirements';
@@ -296,7 +296,7 @@ export function PlanPage({
           {facts?.logoUrl && (
             <img src={facts.logoUrl} alt="" className="mb-2.5 max-h-12 w-auto max-w-64 object-contain drop-shadow-lg" />
           )}
-          <h2 className="text-3xl font-bold leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,.75)]">{title}</h2>
+          <h2 className="text-3xl font-semibold leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,.75)]">{title}</h2>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-white/75">
             {facts?.developer && (
               <span className="flex items-center gap-1.5">
@@ -322,7 +322,7 @@ export function PlanPage({
             <p className="text-sm text-muted">The store page could not be read: {factsError}</p>
             <button
               onClick={load}
-              className="flex items-center gap-2 rounded-lg border border-line bg-panel px-3 py-1.5 text-xs font-medium text-fg hover:border-accent"
+              className="flex items-center gap-2 rounded-lg border border-line bg-panel px-3 py-1.5 text-xs font-medium text-fg hover:border-muted/55"
             >
               <RefreshCw className="size-3.5" />
               Try again
@@ -332,16 +332,16 @@ export function PlanPage({
 
         <div className="space-y-7">
           {(facts?.comingSoon || (facts?.releaseDate && isUpcomingDate(facts.releaseDate))) && (
-            <section className="rounded-2xl border border-accent/30 bg-accent/5 p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-accent">Upcoming release</p>
-              <p className="mt-1.5 text-lg font-bold text-fg">{facts?.releaseDate || 'Release date to be announced'}</p>
+            <section className="rounded-2xl border border-fg/25 bg-fg/8 p-4">
+              <p className="text-[11px] font-semibold text-fg">Upcoming release</p>
+              <p className="mt-1.5 text-lg font-semibold text-fg">{facts?.releaseDate || 'Release date to be announced'}</p>
               <p className="mt-1 text-xs text-muted">Release information from the Steam catalogue.</p>
             </section>
           )}
           {/* How long it takes is the answer a plan is decided by, so it does
               not wait its turn under the pictures. */}
           <section>
-            <p className="mb-2.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+            <p className="mb-2.5 flex items-center gap-2 text-[11px] font-semibold text-muted">
               <Clock className="size-3.5" />
               How long to beat
             </p>
@@ -353,7 +353,7 @@ export function PlanPage({
                     className="rounded-2xl border border-line bg-panel2/40 px-3.5 py-3"
                     style={{ boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${row.colour} 12%, transparent)` }}
                   >
-                    <p className="font-mono text-xl font-bold leading-none" style={{ color: row.colour }}>
+                    <p className="font-mono text-xl font-semibold leading-none" style={{ color: row.colour }}>
                       {fmtHours(row.hours)}
                     </p>
                     <p className="mt-1.5 text-[11px] text-muted">{row.label}</p>
@@ -394,11 +394,11 @@ export function PlanPage({
             <section>
               <SheetLabel icon={HardDrive}>Space it needs</SheetLabel>
               <div className="mx-auto flex max-w-xl items-center gap-3.5 rounded-2xl border border-line bg-panel2/40 px-4 py-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-accent/40 bg-accent/10 text-accent">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-fg/25 bg-fg/8 text-muted">
                   <HardDrive className="size-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="font-mono text-xl font-bold leading-none text-fg">{storage.size}</p>
+                  <p className="font-mono text-xl font-semibold leading-none text-fg">{storage.size}</p>
                   <p className="mt-1.5 text-[11px] leading-tight text-muted">
                     {storage.note || 'before updates and extras'}
                   </p>
@@ -430,7 +430,7 @@ export function PlanPage({
                     </p>
                   )}
                   {longEnough && (
-                    <button onClick={() => setMore(!more)} className="mt-1.5 text-xs font-medium text-accent hover:underline">
+                    <button onClick={() => setMore(!more)} className="mt-1.5 text-xs font-medium text-fg hover:underline">
                       {more ? 'Show less' : 'Read the whole page'}
                     </button>
                   )}
@@ -457,8 +457,8 @@ export function PlanPage({
                           className={cn(
                             'rounded-lg border px-2.5 py-1 text-[11px] font-medium transition',
                             at === Math.min(showing, playable.length - 1)
-                              ? 'border-accent bg-accent/10 text-fg'
-                              : 'border-line bg-panel2/40 text-muted hover:border-accent/60 hover:text-fg',
+                              ? 'border-fg/25 bg-fg/8 text-fg'
+                              : 'border-line bg-panel2/40 text-muted hover:border-muted/55 hover:text-fg',
                           )}
                         >
                           {movie.name || `Trailer ${at + 1}`}
@@ -513,7 +513,7 @@ export function PlanPage({
                             index > 0 && 'border-t border-line/70',
                           )}
                         >
-                          <dt className="w-32 shrink-0 text-[11px] uppercase tracking-[0.06em] text-muted">
+                          <dt className="w-32 shrink-0 text-[11px] text-muted">
                             {spec.label}
                           </dt>
                           <dd className="min-w-0 flex-1 text-[13px] leading-relaxed text-fg">{spec.value}</dd>
@@ -535,14 +535,14 @@ export function PlanPage({
       </div>
 
       <div className="flex items-center gap-3 border-t border-line bg-panel2/40 px-6 py-4">
-        <p className="hidden flex-1 text-[10px] leading-tight text-muted/60 sm:block">
+        <p className="hidden flex-1 text-[11px] leading-tight text-muted/60 sm:block">
           Store details via Steam &amp; bonker.dev · times via HowLongToBeat
         </p>
         {facts?.homepage && (
           <button
             onClick={() => void openExternal(facts.homepage ?? '')}
             title="Open the game's own site"
-            className="grid size-9 place-items-center rounded-xl border border-line bg-panel text-muted transition hover:border-accent hover:text-fg"
+            className="grid size-9 place-items-center rounded-xl border border-line bg-panel text-muted transition hover:border-muted/55 hover:text-fg"
           >
             <Globe className="size-4" />
           </button>
@@ -561,7 +561,7 @@ export function PlanPage({
               hltb: hltb ?? undefined,
             })
           }
-          className="btn-accent flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-bold disabled:opacity-50"
+          className="btn-accent flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold disabled:opacity-50"
         >
           {adding ? <LoaderCircle className="size-4 animate-spin" /> : alreadyAdded ? <Check className="size-4" /> : <Plus className="size-4" />}
           {alreadyAdded ? 'Already in Orbit' : 'Add to backlog'}
@@ -590,7 +590,7 @@ function fmtHours(hours: number): string {
 /** The small uppercase heading each part of the page opens with. */
 function SheetLabel({ icon: Icon, children }: { icon: typeof Clock; children: string }) {
   return (
-    <p className="mb-2.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+    <p className="mb-2.5 flex items-center gap-2 text-[11px] font-semibold text-muted">
       <Icon className="size-3.5" />
       {children}
     </p>

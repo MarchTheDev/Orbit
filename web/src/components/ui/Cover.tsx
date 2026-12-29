@@ -47,7 +47,7 @@ export function warmCover(game: Game) {
  *
  * 1. a cover already sitting next to the game on disk
  * 2. the store's own artwork
- * 3. initials on a gradient, which always works
+ * 3. the title on the game's own colour, which always works
  *
  * Shapes are not assumed. A grid tile is a tall rectangle, and a store banner is
  * a wide one, so pasting a banner into a tile crops most of it away, which is
@@ -97,26 +97,22 @@ export function Cover({
     return <Artwork src={source} alt={game.title} className={className} style={style} fit={fit} loading={loading} onFail={() => fail(source)} />;
   }
 
-  const initials = game.title
-    .split(/\s+/)
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 3)
-    .toUpperCase();
+  return <PlainCover game={game} className={className} style={style} />;
+}
+
+/**
+ * A box with no picture: the game's own colour, and its name.
+ *
+ * The name is set like a printed cover, and gives way to initials where the
+ * frame is too small to read it. The choice is made in the stylesheet, by the
+ * width of the frame.
+ */
+function PlainCover({ game, className, style }: { game: Game; className?: string; style?: CSSProperties }) {
+  const initials = game.title.split(/\s+/).map((word) => word[0]).join('').slice(0, 2).toUpperCase();
   return (
-    <div
-      className={cn('relative flex items-center justify-center overflow-hidden', className)}
-      style={{
-        // A dark observatory plate with the game's own hue as a low wash, so a
-        // library without artwork still reads as one set rather than a wall of
-        // saturated colour blocks.
-        background: `radial-gradient(circle at 32% 16%, hsl(${game.hue} 38% 38% / .42), transparent 64%), linear-gradient(165deg, var(--c-panel2), var(--c-panel))`,
-        ...style,
-      }}
-    >
-      <div className="absolute size-[140%] rounded-full border border-white/[0.07]" />
-      <div className="absolute size-[86%] rounded-full border border-white/[0.05]" />
-      <span className="relative text-2xl font-bold tracking-[0.06em] text-fg/85">{initials}</span>
+    <div className={cn('orbit-plaincover', className)} style={{ '--hue': game.hue, ...style } as CSSProperties} aria-hidden>
+      <b>{game.title}</b>
+      <i>{initials}</i>
     </div>
   );
 }

@@ -214,7 +214,7 @@ export function DateTimePicker({
         className={cn(inputCls, 'flex min-h-10 items-center justify-between gap-3 text-left', !shownValue && 'text-muted', className)}
       >
         <span className="min-w-0 truncate">{shownValue ?? placeholder}</span>
-        <CalendarDays className="size-4 shrink-0 text-accent" aria-hidden />
+        <CalendarDays className="size-4 shrink-0 text-muted" aria-hidden />
       </button>
 
       {open && position && createPortal(
@@ -253,7 +253,7 @@ export function DateTimePicker({
 
           <div className="grid grid-cols-7 gap-1 text-center">
             {WEEKDAYS.map((weekday) => (
-              <span key={weekday} className="py-1 text-[10px] font-medium text-muted" aria-hidden>
+              <span key={weekday} className="py-1 text-[11px] font-medium text-muted" aria-hidden>
                 {weekday}
               </span>
             ))}
@@ -278,7 +278,7 @@ export function DateTimePicker({
                     isSelected
                       ? 'bg-accent font-semibold text-bg shadow-sm'
                       : isToday
-                        ? 'border border-accent/50 text-accent hover:bg-accent/10'
+                        ? 'border border-fg/25 text-fg hover:bg-fg/5'
                         : 'text-fg hover:bg-panel2',
                     !inMonth && !isSelected && 'text-muted/55',
                   )}
@@ -291,7 +291,7 @@ export function DateTimePicker({
 
           <div className="mt-3 flex items-center gap-2 border-t border-line/70 pt-3">
             <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-line bg-panel2 px-2 py-1 text-fg">
-              <Clock3 className="size-3.5 shrink-0 text-accent" aria-hidden />
+              <Clock3 className="size-3.5 shrink-0 text-muted" aria-hidden />
               {optionalTime && !timeSet ? (
                 <button
                   type="button"
@@ -322,7 +322,7 @@ export function DateTimePicker({
             <button
               type="button"
               onClick={() => chooseDay(new Date())}
-              className="rounded-lg border border-line px-2.5 py-2 text-xs text-muted transition hover:border-accent hover:text-fg"
+              className="rounded-lg border border-line px-2.5 py-2 text-xs text-muted transition hover:border-muted/55 hover:text-fg"
             >
               Today
             </button>
@@ -365,7 +365,7 @@ export function DateTimePicker({
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="rounded-lg bg-accent/15 px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent/25"
+              className="rounded-lg bg-fg/8 px-3 py-1.5 text-xs font-semibold text-fg transition hover:bg-fg/5"
             >
               Done
             </button>

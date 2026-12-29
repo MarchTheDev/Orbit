@@ -11,7 +11,7 @@ import { createRoot } from 'react-dom/client';
 import type { Game, Settings } from '../types';
 import { DEFAULT_SETTINGS, SAMPLE_GAMES } from '../data/sampleGames';
 import { applyTheme } from '../data/themes';
-import { StatisticsView, type StatsTab } from '../components/StatisticsView';
+import { ActivityOverview } from '../components/activity/ActivityOverview';
 import { SettingsView } from '../components/SettingsView';
 import { LogsView } from '../components/LogsView';
 import { GameEditDialog } from '../components/detail/GameEditDialog';
@@ -62,7 +62,6 @@ function Preview() {
     window.location.hash = next;
     setSurfaceState(next);
   };
-  const [tab, setTab] = useState<StatsTab>('overview');
   const [editing, setEditing] = useState<Game | null>(null);
   const [localSettings, setLocalSettings] = useState<Settings>(settings);
 
@@ -103,27 +102,7 @@ function Preview() {
         </div>
       )}
 
-      {surface === 'statistics' && (
-        <StatisticsView
-          games={games}
-          journalGames={games}
-          allGames={games}
-          settings={localSettings}
-          setSettings={(patch) => setLocalSettings((current) => ({ ...current, ...patch }))}
-          onChanged={() => undefined}
-          onOpenGame={() => undefined}
-          onEditGame={(id) => setEditing(games.find((game) => game.id === id) ?? null)}
-          onUpdate={() => undefined}
-          onAddPlanned={() => undefined}
-          onRemove={() => undefined}
-          onBacklogStatus={() => undefined}
-          onBacklogMembership={() => undefined}
-          onJournalMembership={() => undefined}
-          fetchMetadata
-          tab={tab}
-          onTab={setTab}
-        />
-      )}
+      {surface === 'statistics' && <ActivityOverview games={games} allGames={games} settings={localSettings} onOpenGame={() => undefined} />}
 
       {surface === 'settings' && (
         <SettingsView

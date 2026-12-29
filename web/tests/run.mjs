@@ -48,7 +48,7 @@ const checks = [
   'tests/launchers.test.mjs',
   'tests/launcher-path.test.mjs',
   'tests/idle-animations.test.mjs',
-  'tests/tab-order.test.mjs',
+  'tests/places.test.mjs',
   'tests/overlay-toast.test.mjs',
   'tests/overlay-layout-reset.test.mjs',
   'tests/capture-pipeline.test.mjs',
@@ -80,25 +80,40 @@ const checks = [
   'tests/polish-round12.test.mjs',
   'tests/stardeck-regressions.test.mjs',
   'tests/metadata-fields.test.mjs',
+  'tests/library-query.test.mjs',
 ];
 
+// `npm test -- tv-mode editor` runs only those files.
+const wanted = process.argv.slice(2);
+const chosen = wanted.length ? checks.filter((file) => wanted.some((name) => file.includes(name))) : checks;
+
+async function run(file) {
+  const out = path.join(dir, path.basename(file).replace('.test.mjs', '.mjs'));
+  await build({
+    entryPoints: [file],
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    outfile: out,
+    // Left to Node, so the bundle finds the copies installed here.
+    // `esbuild` too: one check builds the app again to render it, and a
+    // bundled esbuild cannot require `fs` at run time.
+    external: ['jsdom', 'react', 'react-dom', 'react-dom/server', 'lucide-react', 'esbuild'],
+    jsx: 'automatic',
+    logLevel: 'silent',
+  });
+  await import(pathToFileURL(path.resolve(out)).href);
+}
+
 try {
-  for (const file of checks) {
-    const out = path.join(dir, path.basename(file).replace('.test.mjs', '.mjs'));
-    await build({
-      entryPoints: [file],
-      bundle: true,
-      format: 'esm',
-      platform: 'node',
-      outfile: out,
-      // Left to Node, so the bundle finds the copies installed here.
-      // `esbuild` too: one check builds the app again to render it, and a
-      // bundled esbuild cannot require `fs` at run time.
-      external: ['jsdom', 'react', 'react-dom', 'react-dom/server', 'lucide-react', 'esbuild'],
-      jsx: 'automatic',
-      logLevel: 'silent',
-    });
-    await import(pathToFileURL(path.resolve(out)).href);
+  for (const file of chosen) {
+    try {
+      await run(file);
+    } catch (error) {
+      // A file that cannot start is one failure, not the end of the run.
+      globalThis.__orbitFailures = (globalThis.__orbitFailures ?? 0) + 1;
+      console.error(`  FAIL ${file}: ${error?.message ?? error}`);
+    }
   }
 } finally {
   rmSync(dir, { recursive: true, force: true });

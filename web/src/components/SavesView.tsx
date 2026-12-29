@@ -422,9 +422,7 @@ export function SavesView({
   return (
     <div className="orbit-page mx-auto max-w-4xl px-6 py-6">
       <PageHead
-        kicker="Safe copies"
         title="Saves"
-        lead="A copy of each game's save files, made here. Turn auto on and Orbit takes one when a session ends. Nothing else has to be installed."
         meta={
           rows.length > 0 ? (
             <>
@@ -508,7 +506,7 @@ export function SavesView({
           <button
             type="button"
             onClick={() => void revealInExplorer(status.root)}
-            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line px-2 py-0.5 text-xs text-muted hover:border-accent hover:text-fg"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line px-2 py-0.5 text-xs text-muted hover:border-muted/55 hover:text-fg"
           >
             <FolderOpen className="size-3" />
             Open
@@ -519,7 +517,7 @@ export function SavesView({
               onClick={() => void pickFolder('Where should save copies be kept?', settings.saves?.backupRoot || undefined).then((path) => {
                 if (path) setSettings({ saves: { ...settings.saves, backupRoot: path } });
               })}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line px-2 py-0.5 text-xs text-muted hover:border-accent hover:text-fg"
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line px-2 py-0.5 text-xs text-muted hover:border-muted/55 hover:text-fg"
             >
               Change
             </button>
@@ -528,7 +526,7 @@ export function SavesView({
             <button
               type="button"
               onClick={() => setSettings((current) => ({ saves: { ...current.saves, backupRoot: '' } }))}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line px-2 py-0.5 text-xs text-muted hover:border-accent hover:text-fg"
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line px-2 py-0.5 text-xs text-muted hover:border-muted/55 hover:text-fg"
             >
               Use Orbit's folder
             </button>
@@ -552,7 +550,7 @@ export function SavesView({
           <button
             type="button"
             onClick={() => setShowHidden(true)}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs text-muted hover:border-accent hover:text-fg"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs text-muted hover:border-muted/55 hover:text-fg"
           >
             <Eye className="size-3.5" />
             Show hidden games
@@ -578,15 +576,15 @@ export function SavesView({
                 hidden.has(game.id) && 'opacity-70',
               )}
             >
-              <div className="flex items-stretch">
+              <div className="flex w-full items-stretch">
               <button
                 onClick={() => setOpenId((current) => (current === game.id ? null : game.id))}
                 {...bind(game.id)}
-                className="flex min-w-0 flex-1 cursor-grab items-center justify-between gap-3 py-3 pr-4 text-left active:cursor-grabbing"
+                className="flex min-w-0 flex-1 cursor-grab items-center justify-between gap-3 pr-1 text-left active:cursor-grabbing"
               >
                 <span className="flex min-w-0 items-center gap-3">
                   <GripVertical className="ml-1 size-4 shrink-0 text-muted" aria-hidden />
-                  <Cover game={game} className="h-16 w-11 shrink-0 overflow-hidden rounded-md [&_span]:text-[11px]" />
+                  <Cover game={game} className="h-12 w-8 shrink-0 overflow-hidden rounded-md [&_span]:text-[11px]" />
                   <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold">{game.title}</span>
                   <span className="block text-xs text-muted">
@@ -654,7 +652,7 @@ export function SavesView({
               const gone = hidden.has(game.id);
               return (
                 <li key={game.id} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2">
-                  <Cover game={game} className="h-12 w-9 shrink-0 overflow-hidden rounded-lg [&_span]:text-[10px]" />
+                  <Cover game={game} className="h-12 w-9 shrink-0 overflow-hidden rounded-lg [&_span]:text-[11px]" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{game.title}</span>
                     <span className="block text-[11px] text-muted">{gone ? 'Hidden from Saves' : 'In the Saves list'}</span>
@@ -662,7 +660,7 @@ export function SavesView({
                   <button
                     type="button"
                     onClick={() => setHidden(game.id, !gone)}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs text-muted hover:border-accent hover:text-fg"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs text-muted hover:border-muted/55 hover:text-fg"
                   >
                     {gone ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
                     {gone ? 'Show' : 'Hide'}
@@ -826,8 +824,8 @@ function CloudActionButton({
   }, [open]);
 
   const className = compact
-    ? 'flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs text-fg hover:border-accent disabled:opacity-40'
-    : 'inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm text-muted hover:border-accent hover:text-fg disabled:opacity-50';
+    ? 'flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs text-fg hover:border-muted/55 disabled:opacity-40'
+    : 'inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm text-muted hover:border-muted/55 hover:text-fg disabled:opacity-50';
 
   if (clouds.length <= 1) {
     return (
@@ -861,7 +859,7 @@ function CloudActionButton({
             <button
               key={cloud.remote}
               type="button"
-              className="block w-full rounded-lg px-3 py-1.5 text-left text-xs text-fg hover:bg-accent/15"
+              className="block w-full rounded-lg px-3 py-1.5 text-left text-xs text-fg hover:bg-fg/5"
               onClick={() => {
                 setOpen(false);
                 onPick(cloud);
@@ -873,7 +871,7 @@ function CloudActionButton({
           {allowAll && (
             <button
               type="button"
-              className="block w-full rounded-lg px-3 py-1.5 text-left text-xs font-semibold text-fg hover:bg-accent/15"
+              className="block w-full rounded-lg px-3 py-1.5 text-left text-xs font-semibold text-fg hover:bg-fg/5"
               onClick={() => {
                 setOpen(false);
                 onPick('all');
@@ -962,7 +960,7 @@ function SaveRow({
             />
             {isNative() && (
               <button
-                className="flex items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs text-muted hover:border-accent hover:text-fg"
+                className="flex items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs text-muted hover:border-muted/55 hover:text-fg"
                 onClick={() => void pickFolder('Where does this game keep its saves?').then((p) => p && onDir(p))}
               >
                 <FolderOpen className="size-3.5" />
@@ -983,7 +981,7 @@ function SaveRow({
               say(`The copy is on this PC. The cloud did not take it. ${String(e).replace(/^Error:\s*/, '')}`);
             }
           }, `Backed up ${game.title}`)}
-          className="flex items-center gap-1.5 rounded-lg bg-accent/15 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent/25 disabled:opacity-40"
+          className="flex items-center gap-1.5 rounded-lg bg-fg/8 px-3 py-1.5 text-xs font-semibold text-fg hover:bg-fg/5 disabled:opacity-40"
         >
           <HardDriveDownload className="size-3.5" />
           Back up now
@@ -1000,7 +998,7 @@ function SaveRow({
         <button
           disabled={busy || cloudBusy || !isNative()}
           onClick={() => void run(() => restoreSave(game.id, game.title, dir || null, saveHintsOf(game), savePlaceOf(game, settings)), `Restored ${game.title}`)}
-          className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs text-muted hover:border-accent hover:text-fg disabled:opacity-40"
+          className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs text-muted hover:border-muted/55 hover:text-fg disabled:opacity-40"
         >
           <ArchiveRestore className="size-3.5" />
           Restore latest
@@ -1029,7 +1027,7 @@ function SaveRow({
                 onDir(found);
               }, `Found a save folder for ${game.title}`)
             }
-            className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs text-muted hover:border-accent hover:text-fg disabled:opacity-40"
+            className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs text-muted hover:border-muted/55 hover:text-fg disabled:opacity-40"
           >
             <Search className="size-3.5" />
             Look again

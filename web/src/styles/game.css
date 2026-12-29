@@ -1,0 +1,68 @@
+/* One game's page: its artwork, then what is known about it. */
+.orbit-game { animation: orbit-rise .2s var(--ease-out); }
+.orbit-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  min-height: min(460px, 56vh);
+  padding: 16px var(--page-x) 24px;
+  overflow: clip;
+  overflow-clip-margin: 0px;
+  background: color-mix(in srgb, hsl(var(--hue) 34% 30%) 46%, var(--c-bg));
+}
+.orbit-hero-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 24%; animation: orbit-fade .3s var(--ease-out); }
+/* The picture settles into the room, and leaves the title a calm place. */
+.orbit-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, var(--c-bg), color-mix(in srgb, var(--c-bg) 62%, transparent) 42%, color-mix(in srgb, var(--c-bg) 8%, transparent) 80%); }
+.orbit-hero > :not(.orbit-hero-art) { position: relative; z-index: 1; }
+@keyframes orbit-fade { from { opacity: 0; } }
+.orbit-hero-back { display: flex; align-items: center; align-self: flex-start; gap: 8px; height: 32px; margin-left: -4px; padding: 0 12px 0 8px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--c-bg) 72%, transparent); color: var(--c-text); font-size: 13px; font-weight: 500; cursor: pointer; }
+.orbit-hero-back:hover { background: var(--c-bg); }
+.orbit-hero-body { display: flex; align-items: flex-end; gap: 24px; width: 100%; max-width: calc(1440px - 2 * var(--page-x)); margin: 0 auto; }
+.orbit-hero-cover { flex: none; width: 168px; aspect-ratio: 3 / 4; border-radius: 10px; box-shadow: 0 12px 32px rgb(0 0 0 / .32); }
+.orbit-hero h1 { max-width: 20ch; font-size: clamp(28px, 3.4vw, 44px); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+.orbit-hero p { margin-top: 8px; color: color-mix(in srgb, var(--c-text) 78%, transparent); font-size: 14px; }
+.orbit-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; }
+.orbit-hero-actions .orbit-iconbtn.is-large { background: color-mix(in srgb, var(--c-bg) 60%, transparent); }
+.orbit-hero-actions .orbit-iconbtn.is-large:hover { background: var(--c-bg); }
+.orbit-hero-note { margin-left: 8px; color: var(--c-muted); font-size: 13px; }
+
+.orbit-game-body { max-width: 1440px; margin: 0 auto; padding: 0 var(--page-x) 120px; }
+.orbit-facts { display: flex; flex-wrap: wrap; gap: 20px 48px; padding: 16px 0 24px; }
+.orbit-facts dt { color: var(--c-muted); font-size: 12px; line-height: 16px; }
+.orbit-facts dd { margin-top: 4px; font-size: 16px; font-weight: 500; line-height: 24px; font-variant-numeric: tabular-nums; }
+.orbit-facts small { display: block; color: var(--c-muted); font-size: 12px; font-weight: 400; }
+.orbit-facts small.inline { display: inline; }
+.orbit-facts-time { display: flex; align-items: center; gap: 16px; }
+.orbit-facts .orbit-story { color: var(--c-accent); }
+.orbit-facts button.orbit-facts-select { gap: 6px; padding: 0; border: 0; background: none; font-size: 16px; font-weight: 500; line-height: 24px; }
+
+.orbit-tabs { display: flex; gap: 24px; overflow-x: auto; border-bottom: 1px solid var(--hairline); scrollbar-width: none; }
+.orbit-tabs button { position: relative; flex: none; height: 40px; padding: 0; border: 0; background: none; color: var(--c-muted); font-size: 14px; font-weight: 500; cursor: pointer; }
+.orbit-tabs button:hover, .orbit-tabs button[aria-selected='true'] { color: var(--c-text); }
+.orbit-tabs button[aria-selected='true']::after { content: ''; position: absolute; right: 0; bottom: 0; left: 0; height: 2px; background: var(--c-text); }
+.orbit-tabs button:focus-visible { outline-offset: -2px; }
+.orbit-tabs span { margin-left: 6px; color: var(--c-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.orbit-game-panel { padding-top: 24px; }
+.orbit-game-columns { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: 24px 56px; }
+@media (max-width: 1000px) { .orbit-game-columns { grid-template-columns: minmax(0, 1fr); } }
+.orbit-section-head { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin-bottom: 8px; }
+.orbit-section-head h2 { font-size: 15px; font-weight: 600; }
+.orbit-prose { max-width: 68ch; color: color-mix(in srgb, var(--c-text) 82%, transparent); font-size: 14px; line-height: 24px; }
+.orbit-note-line, .orbit-quiet { margin-bottom: 12px; color: var(--c-muted); font-size: 13px; }
+.orbit-error-line { margin-top: 8px; color: #f0808c; font-size: 13px; }
+.orbit-rows { max-width: 720px; margin-top: 24px; font-size: 13px; }
+.orbit-rows > div { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 16px; min-height: 40px; align-items: center; border-top: 1px solid var(--hairline); }
+.orbit-rows dt { color: var(--c-muted); }
+.orbit-path { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.orbit-path span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.orbit-path svg { color: var(--c-muted); }
+.orbit-path:hover span, .orbit-links button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.orbit-links { display: flex; gap: 20px; margin-top: 20px; }
+.orbit-links button { padding: 0; border: 0; background: none; color: var(--c-muted); font-size: 13px; cursor: pointer; }
+.orbit-links button:hover { color: var(--c-text); }
+@media (max-width: 760px) {
+  .orbit-hero-cover { width: 104px; }
+  .orbit-hero-body { gap: 16px; }
+}

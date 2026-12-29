@@ -4,7 +4,7 @@ import type { Game, GameLog } from '../types';
 import { clearPlaythroughLogs, countLogs, listAllLogs, listCurrentPlaythroughs, type CurrentPlaythrough } from '../services/native';
 import { rememberPlaythrough } from '../services/playthroughs';
 import { Cover } from './ui/Cover';
-import { GameLogView } from './detail/GameLogView';
+import { GameLogView } from './game/GameLogView';
 import { SearchField } from './ui/SearchField';
 import { HeadStat, PageHead } from './ui/Page';
 import { useDragReorder } from '../hooks/useDragReorder';
@@ -33,7 +33,6 @@ export function LogsView({
   onEditGame,
   order = [],
   onOrder,
-  embedded = false,
   focusRequest = null,
 }: {
   /** The games currently included in the Journal. */
@@ -47,8 +46,6 @@ export function LogsView({
   order?: string[];
   /** Called with the whole list once one has been dragged somewhere. */
   onOrder?: (ids: string[]) => void;
-  /** Drawn inside Statistics, where the page header belongs to that page. */
-  embedded?: boolean;
   /** External request (e.g. from the command palette) to select a specific game. */
   focusRequest?: { id: string; token: number } | null;
 }) {
@@ -274,28 +271,19 @@ export function LogsView({
   const selectedRun = selected ? runOf(selected.id) : null;
 
   return (
-    <div className={embedded ? '' : 'orbit-page'}>
-      {embedded ? (
-        <p className="mb-3 text-right text-[11px] text-muted">
-          {visibleLogCount} {visibleLogCount === 1 ? 'log' : 'logs'} in {gamesWithLogs}{' '}
-          {gamesWithLogs === 1 ? 'game' : 'games'}
-        </p>
-      ) : (
-        <PageHead
-          kicker="Field notes"
-          title="Journal"
-          lead="Everything you have written down, game by game. Orbit writes the first entry itself: the moment a game is played for the first time, a line saying so appears here."
-          meta={
-            <>
-              <HeadStat value={visibleLogCount} label={visibleLogCount === 1 ? 'log' : 'logs'} />
-              <HeadStat value={gamesWithLogs} label={gamesWithLogs === 1 ? 'game written about' : 'games written about'} />
-              {games.length === allGames.length && total > logs.length && (
-                <span>latest {logs.length} of {total}</span>
-              )}
-            </>
-          }
-        />
-      )}
+    <div className="orbit-page">
+      <PageHead
+        title="Journal"
+        meta={
+          <>
+            <HeadStat value={visibleLogCount} label={visibleLogCount === 1 ? 'log' : 'logs'} />
+            <HeadStat value={gamesWithLogs} label={gamesWithLogs === 1 ? 'game written about' : 'games written about'} />
+            {games.length === allGames.length && total > logs.length && (
+              <span>latest {logs.length} of {total}</span>
+            )}
+          </>
+        }
+      />
 
       <div className="grid gap-6 lg:grid-cols-[20.5rem_1fr]">
         <aside className="space-y-3">
@@ -312,16 +300,11 @@ export function LogsView({
               onClick={() => setShowAddGames(true)}
               title="Add games to the Journal"
               aria-label="Add games to the Journal"
-              className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-panel text-muted transition hover:border-accent hover:bg-accent/10 hover:text-accent"
+              className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-panel text-muted transition hover:border-muted/55 hover:bg-fg/5 hover:text-fg"
             >
               <Plus className="size-4" />
             </button>
           </SearchField>
-          {onOrder && query.trim() === '' && (
-            <p className="px-1 text-[11px] text-muted">
-              Press a game and move it to put the ones you write about most first.
-            </p>
-          )}
 
           <ul
             ref={list}
@@ -345,13 +328,13 @@ export function LogsView({
                     data-orbit-journal-game={g.id}
                     {...bind(g.id)}
                     className={`flex w-full items-center gap-3.5 rounded-xl border px-3 py-2.5 text-left transition ${
-                      active ? 'border-accent bg-accent/10' : 'border-line hover:border-accent/60'
+                      active ? 'border-transparent bg-fg/8' : 'border-transparent hover:bg-fg/5'
                     } ${dragging === g.id ? 'opacity-90' : ''}`}
                   >
                     <Cover
                       game={g}
                       fit="cover"
-                      className="h-14 w-10 shrink-0 overflow-hidden rounded-lg border border-white/10 shadow-sm [&_span]:text-[10px]"
+                      className="h-14 w-10 shrink-0 overflow-hidden rounded-lg border border-white/10 shadow-sm [&_span]:text-[11px]"
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-semibold leading-snug">{g.title}</span>

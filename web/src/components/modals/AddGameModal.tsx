@@ -389,7 +389,7 @@ export function AddGameModal({
           </div>
         </header>
         {dropped.length > 0 && (
-          <div className="space-y-1 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-xs">
+          <div className="space-y-1 rounded-xl border border-fg/25 bg-fg/8 px-3 py-2 text-xs">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-muted">Dropped on Orbit:</span>
               {dropped.map((p) => (
@@ -431,8 +431,8 @@ export function AddGameModal({
                       title={m.name}
                       className={`flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition ${
                         m.appId === match?.appId
-                          ? 'border-accent/60 bg-accent/10 text-accent'
-                          : 'border-line bg-panel/60 text-muted hover:border-accent/50 hover:text-fg'
+                          ? 'border-fg/25 bg-fg/8 text-fg'
+                          : 'border-line bg-panel/60 text-muted hover:border-muted/55 hover:text-fg'
                       }`}
                     >
                       {m.coverUrl && <img src={m.coverUrl} alt="" className="h-4 w-6 shrink-0 rounded-sm object-cover" />}
@@ -582,7 +582,7 @@ export function AddGameModal({
                     type="button"
                     onClick={() => void takeExe(p.exePath)}
                     className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2 py-1 text-left text-[11px] ${
-                      p.exePath === d.exePath ? 'border-accent/60 text-accent' : 'border-line text-muted hover:border-accent/40 hover:text-fg'
+                      p.exePath === d.exePath ? 'border-fg/25 text-fg' : 'border-line text-muted hover:border-muted/55 hover:text-fg'
                     }`}
                   >
                     <span className="truncate font-mono">{baseName(p.exePath)}</span>
@@ -615,7 +615,7 @@ export function AddGameModal({
                 <img src={storeCover} alt="" className="h-12 w-9 shrink-0 rounded bg-black object-cover" />
               ) : (
                 <div
-                  className="grid h-12 w-9 shrink-0 place-items-center rounded border border-line text-[10px] font-semibold text-fg/85"
+                  className="grid h-12 w-9 shrink-0 place-items-center rounded border border-line text-[11px] font-semibold text-fg/85"
                   style={{
                     background: `radial-gradient(circle at 32% 16%, hsl(${hashHue(d.title || 'Orbit')} 38% 38% / .42), transparent 64%), linear-gradient(165deg, var(--c-panel2), var(--c-panel))`,
                   }}

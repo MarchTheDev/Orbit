@@ -138,7 +138,7 @@ export function TvDetails({
             ref={back}
             data-tv-action="back"
             onClick={onBack}
-            className={cn('flex items-center gap-2 rounded-full border border-white/15 bg-[#0d0b18]/85 py-2 pl-3 pr-4 text-[13px] font-semibold text-white/90 transition hover:border-accent/70 hover:bg-accent/15 hover:text-white focus-visible:ring-4 focus-visible:ring-accent/40', !tvLite && 'backdrop-blur-md')}
+            className={cn('flex items-center gap-2 rounded-full border border-white/15 bg-[#0d0b18]/85 py-2 pl-3 pr-4 text-[13px] font-semibold text-white/90 transition hover:border-muted/55 hover:bg-fg/5 hover:text-white focus-visible:ring-4 focus-visible:ring-accent/40', !tvLite && 'backdrop-blur-md')}
           >
             <ArrowLeft className="size-4" />
             Back to the rail
@@ -148,7 +148,7 @@ export function TvDetails({
               ref={play}
               data-tv-action="play"
               onClick={onStop}
-              className="flex items-center gap-2 rounded-full bg-rose-500 px-5 py-2 text-[13px] font-bold text-white transition hover:brightness-110 focus-visible:ring-4 focus-visible:ring-rose-400/40"
+              className="flex items-center gap-2 rounded-full bg-rose-500 px-5 py-2 text-[13px] font-semibold text-white transition hover:brightness-110 focus-visible:ring-4 focus-visible:ring-rose-400/40"
             >
               <Square className="size-3.5" fill="currentColor" strokeWidth={0} />
               Stop session
@@ -158,7 +158,7 @@ export function TvDetails({
               ref={play}
               data-tv-action="play"
               onClick={onPlay}
-              className="flex items-center gap-2 rounded-full bg-white px-6 py-2 text-[13px] font-bold text-black transition hover:scale-[1.03] focus-visible:ring-4 focus-visible:ring-white/35"
+              className="flex items-center gap-2 rounded-full bg-white px-6 py-2 text-[13px] font-semibold text-black transition hover:scale-[1.03] focus-visible:ring-4 focus-visible:ring-white/35"
             >
               <Play className="size-3.5" fill="currentColor" strokeWidth={0} />
               Play
@@ -181,7 +181,7 @@ export function TvDetails({
             onClick={onEdit}
             aria-label="Game settings"
             title="Game settings"
-            className={cn('grid size-9 place-items-center rounded-full border border-white/15 bg-[#0d0b18]/85 text-white/85 transition hover:border-accent/70 hover:text-white focus-visible:ring-4 focus-visible:ring-accent/40', !tvLite && 'backdrop-blur-md')}
+            className={cn('grid size-9 place-items-center rounded-full border border-white/15 bg-[#0d0b18]/85 text-white/85 transition hover:border-muted/55 hover:text-white focus-visible:ring-4 focus-visible:ring-accent/40', !tvLite && 'backdrop-blur-md')}
           >
             <Pencil className="size-4" />
           </button>
@@ -211,7 +211,7 @@ export function TvDetails({
               onClick={() => setTab(name)}
               className={cn(
                 'rounded-full border px-4 py-1.5 text-[12.5px] font-semibold capitalize transition focus-visible:ring-4 focus-visible:ring-accent/40',
-                tab === name ? 'border-accent/60 bg-accent/15 text-white' : 'border-white/15 bg-[#0d0b18]/70 text-white/60 hover:text-white',
+                tab === name ? 'border-fg/25 bg-fg/8 text-white' : 'border-white/15 bg-[#0d0b18]/70 text-white/60 hover:text-white',
               )}
             >
               {name}
@@ -243,7 +243,7 @@ export function TvDetails({
                       <div key={row.label} className={cn('px-3.5 py-2.5', card)}>
                         <div className="flex items-baseline justify-between gap-3">
                           <span className="text-[12.5px] text-white/60">{row.label}</span>
-                          <span className="font-mono text-base font-bold" style={{ color: row.colour }}>{row.hours}h</span>
+                          <span className="font-mono text-base font-semibold" style={{ color: row.colour }}>{row.hours}h</span>
                         </div>
                         <div className="mt-2 h-1 overflow-hidden rounded-full bg-black/40">
                           <div className="h-full rounded-full" style={{ width: `${longest > 0 ? (row.hours / longest) * 100 : 0}%`, background: row.colour }} />
@@ -276,7 +276,7 @@ export function TvDetails({
                 <section>
                   <Heading icon={Trophy}>Achievements</Heading>
                   <div className={cn('px-3.5 py-3', card)}>
-                    <p className="font-mono text-lg font-bold text-white">{unlocked}<span className="text-white/35"> / {achievements}</span></p>
+                    <p className="font-mono text-lg font-semibold text-white">{unlocked}<span className="text-white/35"> / {achievements}</span></p>
                     <div className="mt-2 h-1 overflow-hidden rounded-full bg-black/40">
                       <div className="h-full rounded-full bg-amber-400" style={{ width: `${Math.round((unlocked / achievements) * 100)}%` }} />
                     </div>
@@ -346,7 +346,7 @@ export function TvDetails({
 function Line({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-3 border-b border-white/10 pb-1.5">
-      <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/35">{label}</span>
+      <span className="text-[11px] font-semibold text-white/35">{label}</span>
       <span className="text-right text-[12.5px] font-medium text-white/80">{children}</span>
     </div>
   );
@@ -355,8 +355,8 @@ function Line({ label, children }: { label: string; children: React.ReactNode })
 function Tile({ value, label }: { value: string; label: string }) {
   return (
     <div className={cn('rounded-xl border border-white/15 bg-[#0d0b18]/85 px-3.5 py-2.5', !tvLite && 'backdrop-blur-md')}>
-      <p className="truncate text-[15px] font-bold text-white">{value}</p>
-      <p className="mt-0.5 text-[10px] uppercase tracking-[0.14em] text-white/35">{label}</p>
+      <p className="truncate text-[15px] font-semibold text-white">{value}</p>
+      <p className="mt-0.5 text-[11px] text-white/35">{label}</p>
     </div>
   );
 }
@@ -364,7 +364,7 @@ function Tile({ value, label }: { value: string; label: string }) {
 /** The heading each block of the page opens with. */
 function Heading({ icon: Icon, children }: { icon: typeof Award; children: React.ReactNode }) {
   return (
-    <p className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">
+    <p className="mb-2 flex items-center gap-2 text-[11px] font-semibold text-white/40">
       <Icon className="size-3.5" />
       {children}
     </p>

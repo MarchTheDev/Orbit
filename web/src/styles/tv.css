@@ -1,0 +1,575 @@
+/* ------------------------------------------------------------- the Stardeck */
+
+/* A line of type over artwork always gets a plate behind it.
+   It is the difference between text that
+   happens to sit on a picture and text that can be read against one. These are
+   the two shapes it comes in: `.orbit-deck-plate` for a block of words, and the
+   `[data-plate]` marker for anything drawn over Stardeck's own covers. */
+.orbit-deck-plate {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: #06050eb8;
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: inset 0 1px 0 #ffffff14;
+}
+
+/* Stardeck is the covers, and nothing else.
+   The screen is one row of covers with the selected game at its centre, over a
+   picture of that same game blurred almost out of recognition. There is no bar
+   across the top: Deck and Library are two pills floating on the picture, and
+   everything that is not browsing - the look of the room, adding a game,
+   Orbit's settings, the way back to the desktop, power - is one Escape away in
+   the sidebar.
+
+   The selected game's own panel floats down the left edge instead of a strip
+   under the row: on a television the panel describing a game should not be
+   fighting the row of games for the same horizontal rule. */
+.orbit-deck {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+}
+
+/* --- the light: the selected cover, blurred ---------------------------------- */
+.orbit-deckbackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #05040d;
+  pointer-events: none;
+}
+.orbit-deckbackdrop-layer {
+  position: absolute;
+  inset: -14%;
+  background-position: center;
+  background-size: cover;
+  /* The room is glass. A little less blur and a great deal more lightness than
+     a dark wash: the cover behind the covers should read as a picture seen
+     through frosted glass, with its own colours and light, rather than as a
+     backdrop painted out until only the covers are left. */
+  filter: blur(62px) saturate(1.34) brightness(1.18);
+  transform: scale(1.16);
+  opacity: 0;
+  animation: deck-backdrop-in .6s var(--ease-out) both;
+  will-change: opacity;
+}
+@keyframes deck-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.orbit-deckbackdrop-tint {
+  position: absolute;
+  inset: 0;
+  background: hsl(250 40% 14% / .2);
+  mix-blend-mode: multiply;
+}
+/* The shade: darker at the bottom and along the left edge, where the covers and
+   the game's panel sit, so the type is read against the darkest part of the
+   picture rather than the brightest. */
+/* The shade is what a glass room needs instead of paint: a vignette, so the
+   edges go quiet and the middle of the screen keeps the picture's light, plus
+   one soft band at the foot where the reflection sits. */
+.orbit-deckbackdrop-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 50% 34%, transparent 40%, #05040d86 100%),
+    linear-gradient(180deg, #05040d33 0%, transparent 24%, transparent 66%, #05040dbf 100%);
+}
+/* The glass itself: one very drained wash over the whole picture, so a bright
+   cover does not turn the room into a lightbox, and the covers still separate
+   from what is behind them. */
+.orbit-deckbackdrop-glass {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, #0a0813 15%, transparent);
+  -webkit-backdrop-filter: blur(2px) saturate(1.06);
+  backdrop-filter: blur(2px) saturate(1.06);
+}
+.tv-lite .orbit-deckbackdrop-layer { filter: blur(30px) saturate(1.1) brightness(.86); }
+.tv-lite .orbit-deckbackdrop-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* --- the pills: which page this is ----------------------------------------- */
+.orbit-deck-pills {
+  position: absolute;
+  z-index: 20;
+  top: max(18px, env(safe-area-inset-top));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transform: translateX(-50%);
+}
+.orbit-deck-pillgroup {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid #ffffff1f;
+  background: #0a0813a8;
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 1px 0 #ffffff14, 0 14px 34px -18px #000;
+}
+.orbit-deck-pillbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #ffffffa6;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color .14s var(--ease-snap), background-color .14s var(--ease-snap), border-color .14s var(--ease-snap);
+}
+.orbit-deck-pillbtn svg { opacity: .75; }
+.orbit-deck-pillbtn:hover { color: #fff; background: #ffffff12; }
+.orbit-deck-pillbtn[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--c-text) 16%, transparent);
+  background: color-mix(in srgb, var(--c-text) 11%, #0a0813);
+  color: #fff;
+  box-shadow: inset 0 1px 0 #ffffff1a;
+}
+.orbit-deck-pillbtn[aria-pressed='true'] svg { color: var(--c-text); opacity: 1; }
+
+/* The session, beside the pills rather than in a bar of its own. */
+.orbit-deck-playing {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(30vw, 20rem);
+  height: 42px;
+  padding: 0 8px 0 14px;
+  border-radius: 999px;
+  border: 1px solid #ffffff1f;
+  background: #0a0813a8;
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.orbit-deck-playing > button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: #ffffff14;
+  color: #fff;
+  cursor: pointer;
+}
+.orbit-deck-playing > button:hover { background: #ffffff26; }
+.orbit-deck-playing-dot,
+.orbit-deck-live {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--c-accent);
+}
+
+/* --- the shelf: one row of covers across the middle ------------------------ */
+.orbit-deck .orbit-deck-index {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0 clamp(16px, 3.4vw, 42px);
+}
+/* The carousel: a continuous shelf of covers around the selection. Each cover
+   is placed by its distance from the middle — a cumulative offset built from the
+   neighbours' own widths plus a constant gap, then scaled and dimmed — so the
+   covers ahead are visible and the space between two stays the same as the row
+   turns. The transform animates, so walking the rail slides the whole shelf as
+   one object rather than restyling three cards in place. */
+.orbit-deck .orbit-deck-cards {
+  /* The shelf fills the stage it is given, so every cover is placed from a
+     definite centre rather than from a height a flex row may leave unset. */
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: visible;
+}
+.orbit-deck .orbit-deck-cards > li {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) translateX(calc(var(--deck-x, 0) * var(--deck-w, 10rem))) scale(var(--deck-scale, 1));
+  opacity: var(--deck-opacity, 1);
+  filter: brightness(calc(1 - var(--deck-shade, 0)));
+  transform-origin: center center;
+  transition: transform .44s cubic-bezier(.2,.78,.25,1), opacity .32s var(--ease-out), filter .32s var(--ease-out);
+  will-change: transform, opacity;
+}
+.orbit-deck .orbit-deck-card {
+  display: block;
+  transform-origin: center center;
+}
+/* A neighbour the pointer is over brightens where it stands. It is not pulled
+   into the middle: the middle belongs to one game at a time. */
+.orbit-deck .orbit-deck-card:hover { filter: brightness(1.06); }
+.orbit-deck .orbit-deck-frame {
+  display: block;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 26px 60px -22px #000c, inset 0 0 0 1px #ffffff1a;
+}
+.orbit-deck .orbit-deck-frame.is-poster { width: var(--deck-w, 10rem); aspect-ratio: 2 / 3; }
+.orbit-deck .orbit-deck-frame.is-banner { width: var(--deck-w, 16rem); aspect-ratio: 16 / 9; }
+.orbit-deck .orbit-deck-card[data-deck-position='0'] .orbit-deck-frame {
+  box-shadow: 0 34px 80px -26px #000, inset 0 0 0 1px #ffffff2e;
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-deck .orbit-deck-cards > li { transition: none; }
+}
+.orbit-deck .orbit-deck-on {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #06050ee0;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* The count and the two steps, under the row on nothing at all. */
+.orbit-deck-stepsline {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 0 max(20px, env(safe-area-inset-bottom));
+}
+.orbit-deck-counter {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff73;
+}
+.orbit-deck-counter b { color: #fff; font-size: 13px; font-weight: 600; }
+.orbit-deck-counter i { font-style: normal; opacity: .5; }
+.orbit-deck-steps { display: flex; gap: 6px; }
+.orbit-deck-step {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid #ffffff24;
+  background: #0a081399;
+  color: #ffffffa6;
+  cursor: pointer;
+  transition: color .12s var(--ease-snap), border-color .12s var(--ease-snap);
+}
+.orbit-deck-step:hover { border-color: #ffffff59; color: #fff; }
+
+/* The game changed: the page's contents come in rather than swapping over. */
+.orbit-tv-tabpanel { animation: deck-game-in .32s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes deck-game-in {
+  from { opacity: .5; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-tv-tabpanel { animation: none; }
+}
+
+/* --- the left-hand Stardeck menu (Escape) ----------------------------------- */
+.orbit-deckmenu-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: flex-start;
+  background: transparent;
+}
+.orbit-deckmenu-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: #05040da8;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  cursor: default;
+}
+/* The sidebar is read from a couch, not from a chair: its type, its rows and
+   its tiles are sized for the distance, and it takes a third of the screen
+   rather than a quarter. Everything in it is one press away with a stick, so
+   the targets are large and the gaps between them are readable. */
+.orbit-deckside {
+  position: relative;
+  display: flex;
+  width: min(34rem, 92vw);
+  height: 100%;
+  flex-direction: column;
+  overflow-y: auto;
+  border-right: 1px solid #ffffff1a;
+  background: color-mix(in srgb, var(--c-panel) 97%, transparent);
+  box-shadow: 30px 0 90px -30px #000;
+  animation: deckside-in .24s var(--ease-out) both;
+  overscroll-behavior: contain;
+}
+html.orbit-linux .orbit-deckside { background: var(--c-panel); }
+@keyframes deckside-in {
+  from { transform: translate3d(-24px, 0, 0); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes deckside-out {
+  from { transform: none; opacity: 1; }
+  to { transform: translate3d(-24px, 0, 0); opacity: 0; }
+}
+.orbit-deckmenu-wrap.is-exiting .orbit-deckside { animation: deckside-out .2s var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) {
+  .orbit-deckside { animation: none; }
+}
+.orbit-deckside-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: max(26px, env(safe-area-inset-top)) 28px 18px;
+}
+.orbit-deckside-mark {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--c-text);
+}
+.orbit-deckside-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.orbit-deckside-back:hover { color: var(--c-text); }
+.orbit-deckside-close {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: none;
+  color: color-mix(in srgb, var(--c-text) 55%, transparent);
+  cursor: pointer;
+}
+.orbit-deckside-close:hover { background: color-mix(in srgb, var(--c-text) 8%, transparent); color: var(--c-text); }
+.orbit-deckside-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 22px max(26px, env(safe-area-inset-bottom));
+}
+/* A row: an icon in its own tile, the name, what it holds, and a chevron. */
+.orbit-deckside-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 16px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--c-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color .14s var(--ease-snap), border-color .14s var(--ease-snap);
+}
+.orbit-deckside-item:hover {
+  border-color: color-mix(in srgb, var(--c-text) 10%, transparent);
+  background: color-mix(in srgb, var(--c-text) 6%, transparent);
+}
+.orbit-deckside-itemicon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--c-text) 8%, transparent);
+  color: var(--c-muted);
+}
+.orbit-deckside-itemlabel { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.orbit-deckside-itemhint { display: block; margin-top: 2px; font-size: 13px; color: var(--c-muted); }
+.orbit-deckside-running {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 13px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 10%, transparent);
+  background: color-mix(in srgb, var(--c-text) 5%, transparent);
+}
+.orbit-deckside-running-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--c-muted);
+}
+.orbit-deckside-running-name {
+  display: block;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.orbit-deckside-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 16%, transparent);
+  background: none;
+  color: var(--c-text);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.orbit-deckside-chip:hover { border-color: var(--hairline-strong); }
+.orbit-deckside-note { margin: 2px 4px; font-size: 11.5px; line-height: 1.6; color: var(--c-muted); }
+.orbit-deckside-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--c-text) 8%, transparent);
+}
+/* The mode is a cut, in and out, on a slow renderer and a fast one alike. */
+.orbit-deck,
+.orbit-deck * { transition-duration: .16s; }
+@media (prefers-reduced-motion: reduce) {
+  .orbit-deck *,
+  .orbit-deck { transition: none !important; animation: none !important; }
+}
+
+/* ------------------------------------------------------------------ TV mode */
+
+/* The hub is the window, so the page has nothing behind it to show through.
+   The room is darker than the app: a couch is further from the screen than a
+   chair, and the selected game's artwork does the lighting. */
+html.orbit-tv,
+html.orbit-tv body {
+  background: #05040d;
+  overflow: hidden;
+}
+html.orbit-tv body::after {
+  display: none;
+}
+html.orbit-tv body, html.orbit-tv #root {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  background: #05040d;
+}
+html.orbit-tv body { overflow: hidden; }
+/* Full height from the window it is in; the dynamic viewport is the floor for
+   the browser case, where the surface has to cover the screen it asked for. */
+.tv-root { height: 100%; min-height: 100dvh; }
+
+.tv-root {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% -15%, color-mix(in srgb, var(--c-text) 7%, transparent), transparent),
+    #05040d;
+}
+
+/* The deck keeps its deliberate, compositor-friendly slide between games.
+   Only native scrolling is immediate; reduced-motion preferences are respected
+   by the focused transition rules below. */
+.tv-root,
+.tv-root * {
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv-root .orbit-deck-card,
+  .tv-root .orbit-deck-cards > li { animation: none !important; transition: none !important; }
+}
+
+/* The lite hub: every animation and transition becomes its first and last
+   frame. On a runtime that repaints slowly, motion is the whole payroll; the
+   room stands still instead, and answers at once. */
+.tv-lite *,
+.tv-lite *::before,
+.tv-lite *::after {
+  animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0s !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+/* TV mode is still: the music visualizer is the one intentional exception. */
+@media (prefers-reduced-motion: no-preference) {
+  .tv-root .orbit-bars-active i:nth-child(1) {
+    animation: orbit-bar-1 1.05s ease-in-out infinite !important;
+  }
+  .tv-root .orbit-bars-active i:nth-child(2) {
+    animation: orbit-bar-2 .68s ease-in-out infinite -0.22s !important;
+  }
+  .tv-root .orbit-bars-active i:nth-child(3) {
+    animation: orbit-bar-3 1.42s ease-in-out infinite -0.58s !important;
+  }
+  .tv-root .orbit-bars-active i:nth-child(4) {
+    animation: orbit-bar-4 .84s ease-in-out infinite -0.36s !important;
+  }
+}
+/* A direction from a pad is sent as the arrow key the keyboard would send, so
+   both arrive at the same `focus()` call - which means the ring has to be drawn
+   from `:focus` too, not only from the class the generic nav adds. Covers are
+   left out: their ring belongs to the artwork, never to the name under it. */
+html.orbit-pad .tv-root button:not(.tv-cover):focus,
+html.orbit-pad .tv-root [data-tv-action].orbit-pad-focus {
+  outline: 3px solid color-mix(in srgb, var(--c-accent) 85%, transparent);
+  outline-offset: 3px;
+}
+
+/* Grouped view menus: collapsible categories with smooth height & opacity transition */
+
+/* Playtime by day - stacked per-game activity bar chart */
+.orbit-playtime-summary { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--c-muted); margin-bottom: 10px; }
+.orbit-playtime-summary b { color: var(--c-text); font-weight: 600; font-variant-numeric: tabular-nums; }
