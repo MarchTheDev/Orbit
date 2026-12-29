@@ -2,7 +2,7 @@
 import { JSDOM } from 'jsdom';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { OtherLauncherImportModal } from '../src/components/OtherLauncherImportModal.tsx';
+import { LauncherImport } from '../src/components/imports/LauncherImport.tsx';
 import { pathPromptFor } from '../src/data/launchers.ts';
 
 // The modal asks whether it is running inside the desktop app while it renders,
@@ -32,7 +32,7 @@ async function render(launcher, path) {
   const root = createRoot(holder);
   await act(async () => {
     root.render(
-      createElement(OtherLauncherImportModal, {
+      createElement(LauncherImport, {
         existing: [],
         launcher,
         path,
@@ -50,7 +50,7 @@ async function render(launcher, path) {
 
 console.log('the custom path field');
 const heroic = await render('Heroic Games Library', '/srv/heroic');
-check('Heroic gets one', heroic.includes('Custom path'));
+check('Heroic gets one', heroic.includes('Where '));
 check(
   'and it holds the folder already saved',
   heroic.includes('value="/srv/heroic"'),
@@ -58,27 +58,24 @@ check(
 );
 check(
   'an empty one says the defaults will be used',
-  (await render('Heroic Games Library', undefined)).includes('Leave empty to find it automatically'),
+  (await render('Heroic Games Library', undefined)).includes('Found automatically'),
 );
 
 for (const launcher of ['Epic Games', 'Ubisoft Connect', 'GOG Galaxy', 'EA app']) {
   check(
     `${launcher} does not get one`,
-    !(await render(launcher)).includes('Custom path'),
+    !(await render(launcher)).includes('Where '),
     'a launcher with no folder to name must not offer a box to type one into',
   );
 }
 
 check(
   'Xbox gets one, which is what the data says it should',
-  (await render('Xbox')).includes('Custom path') && pathPromptFor('Xbox') !== undefined,
+  (await render('Xbox')).includes('Where ') && pathPromptFor('Xbox') !== undefined,
 );
 check(
   'Amazon Luna gets one, pointing at the folder Nile writes',
-  (await render('Amazon Luna')).includes('Custom path') && pathPromptFor('Amazon Luna') !== undefined,
+  (await render('Amazon Luna')).includes('Where ') && pathPromptFor('Amazon Luna') !== undefined,
 );
 
-if (failures > 0) {
-  console.error(`\n${failures} check(s) failed`);
-  process.exit(1);
-}
+globalThis.__orbitFailures = (globalThis.__orbitFailures ?? 0) + failures;

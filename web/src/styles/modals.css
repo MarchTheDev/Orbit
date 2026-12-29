@@ -1,95 +1,19 @@
-/* Fields keep to a reading width: a text input the width of a dialog is a line
-   nobody's eye can follow back to its label. */
-
-/* -------------------------------------------------------------------- dialogs
-
-   A dialog is a sheet of the app's own surface lifted off the page, not a card
-   dropped on a black screen: the scrim is the room colour at four-fifths, the
-   frame is a panel with one lit edge, and the heading is a kicker over a title
-   with a hairline under it. The middle scrolls and the head and foot do not, so
-   a long form never pushes its own buttons out of view. */
-.orbit-modal-scrim {
-  background:
-    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--c-bg) 72%, transparent), transparent 70%),
-    color-mix(in srgb, var(--c-bg) 82%, transparent);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-}
-.orbit-modal-scrim.is-bare {
-  background: color-mix(in srgb, var(--c-bg) 90%, transparent);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-}
-html.orbit-linux .orbit-modal-scrim,
-html.orbit-linux .orbit-modal-scrim.is-bare {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  background: color-mix(in srgb, var(--c-bg) 88%, transparent);
-}
-.orbit-modal {
-  border: 1px solid color-mix(in srgb, var(--c-text) 11%, transparent);
-  border-radius: 16px;
-  background: var(--c-panel);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent),
-    0 40px 90px -40px rgba(0, 0, 0, .9);
-}
-.orbit-modal-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 18px 22px 14px;
-  border-bottom: 1px solid color-mix(in srgb, var(--c-text) 8%, transparent);
-}
-.orbit-modal-title {
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -.012em;
-  line-height: 1.25;
-  color: var(--c-text);
-}
-.orbit-modal-sub {
-  margin-top: 3px;
-  max-width: 74ch;
-  font-size: 11.5px;
-  line-height: 1.6;
-  color: var(--c-muted);
-  text-wrap: pretty;
-}
-.orbit-modal-x {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 28px;
-  height: 28px;
-  margin: -4px -6px 0 0;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: none;
-  color: var(--c-muted);
-  cursor: pointer;
-  transition: color .12s var(--ease-snap), background-color .12s var(--ease-snap), border-color .12s var(--ease-snap);
-}
-.orbit-modal-x:hover {
-  color: var(--c-text);
-  background: color-mix(in srgb, var(--c-text) 7%, transparent);
-  border-color: color-mix(in srgb, var(--c-text) 12%, transparent);
-}
+/* Dialogs: a flat sheet over a plain, dark scrim. The middle scrolls and the
+   head and foot do not, so a long form keeps its buttons in view. */
+.orbit-modal-scrim { background: rgb(0 0 0 / .62); }
+.orbit-modal { border: 1px solid var(--hairline); border-radius: 12px; background: var(--c-panel); box-shadow: 0 24px 64px rgb(0 0 0 / .4); }
+.orbit-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px 28px 16px; }
+.orbit-modal-title { font: 700 30px/32px var(--font-title); }
+.orbit-modal-sub { max-width: 68ch; margin-top: 4px; color: var(--c-muted); font-size: 15px; line-height: 22px; text-wrap: pretty; }
+.orbit-modal-x { display: grid; flex: none; place-items: center; width: 36px; height: 36px; margin: -4px -8px 0 0; border: 0; border-radius: 8px; background: none; color: var(--c-muted); cursor: pointer; }
+.orbit-modal-x:hover { background: var(--raise); color: var(--c-text); }
 .orbit-modal-body {
   min-height: 0;
   flex: 1;
   overflow-y: auto;
-  padding: 18px 22px 20px;
+  padding: 4px 28px 28px;
 }
-.orbit-modal-foot {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 22px;
-  border-top: 1px solid color-mix(in srgb, var(--c-text) 8%, transparent);
-  background: color-mix(in srgb, var(--c-bg) 40%, transparent);
-}
+.orbit-modal-foot { padding: 16px 28px; border-top: 1px solid var(--hairline); }
 
 /* ---------------------------------------------------------------- liquid glass
 
@@ -110,18 +34,10 @@ html.orbit-linux .orbit-modal-scrim.is-bare {
 
    Everything here is additive: with the class absent, none of it applies. */
 /* Conservative glass: panels, top bar and elevated surfaces only. Lists and game content stay opaque. */
-html.orbit-glass .orbit-panel,
-html.orbit-glass .orbit-themecard:not([data-chosen]),
-html.orbit-glass .orbit-stats-panel {
+html.orbit-glass .orbit-panel {
   background-color: color-mix(in srgb, var(--c-panel) 68%, transparent) !important;
   -webkit-backdrop-filter: blur(16px) saturate(1.35);
   backdrop-filter: blur(16px) saturate(1.35);
-}
-/* The Stardeck sidebar: solid enough to read over the blurred cover behind it */
-html.orbit-glass .orbit-deckside {
-  background-color: color-mix(in srgb, var(--c-panel) 84%, transparent) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(1.3);
-  backdrop-filter: blur(18px) saturate(1.3);
 }
 /* Modal and overlay sheets */
 html.orbit-glass .orbit-modal,
@@ -134,13 +50,24 @@ html.orbit-glass .orbit-ovbox {
 }
 /* And Linux gets the flat app it already had. */
 html.orbit-linux.orbit-glass .orbit-panel,
-html.orbit-linux.orbit-glass .orbit-themecard,
-html.orbit-linux.orbit-glass .orbit-stats-panel,
-html.orbit-linux.orbit-glass .orbit-deckside,
 html.orbit-linux.orbit-glass .orbit-modal,
 html.orbit-linux.orbit-glass .orbit-ovsheet {
   background-color: var(--c-panel) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   box-shadow: none !important;
+}
+
+/* The Glass style is a material treatment, not a see-through mode. Keep each
+   app surface opaque while adding a stronger soft-focus edge and a controlled
+   28px backdrop blur on platforms that can composite it smoothly. */
+html.orbit-glass :is(.orbit-panel, .orbit-modal, .orbit-ovsheet, .orbit-ovbox, [role='dialog']) {
+  background-color: var(--c-panel) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.12) !important;
+  backdrop-filter: blur(28px) saturate(1.12) !important;
+  border-color: var(--hairline) !important;
+}
+html.orbit-linux.orbit-glass :is(.orbit-panel, .orbit-modal, .orbit-ovsheet, .orbit-ovbox, [role='dialog']) {
+  -webkit-backdrop-filter: blur(28px) saturate(1.12) !important;
+  backdrop-filter: blur(28px) saturate(1.12) !important;
 }

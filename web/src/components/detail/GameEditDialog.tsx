@@ -49,8 +49,7 @@ export function GameEditDialog({
   return (
     <>
       <Modal
-        title="Game settings"
-        subtitle={game.title}
+        title="Edit game"
         size="xl"
         bare
         panelClassName="orbit-modaledit"
@@ -58,13 +57,13 @@ export function GameEditDialog({
         footer={
           <div className="orbit-edit-footer">
             {onRemoveFromBacklog && (
-              <button type="button" className="orbit-btn is-danger" onClick={() => setConfirmRemove(true)}>
-                <Trash2 className="size-3.5" /> Remove from Backlog
+              <button type="button" className="orbit-btn-plain is-danger mr-auto" onClick={() => setConfirmRemove(true)}>
+                <Trash2 /> Remove from Backlog
               </button>
             )}
-            <span className="orbit-edit-status" role="status">{dirty ? 'Unsaved changes' : 'All changes saved'}</span>
-            <button type="button" className="orbit-btn is-quiet" onClick={requestClose}>Close</button>
-            <button type="button" className="orbit-btn is-accent" disabled={!dirty} onClick={saveAndClose}>Save changes</button>
+            <span className="orbit-edit-status" role="status">{dirty ? 'Unsaved changes' : ''}</span>
+            <button type="button" className="orbit-btn-plain" onClick={requestClose}>Close</button>
+            <button type="button" className="orbit-play is-small" disabled={!dirty} onClick={saveAndClose}>Save changes</button>
           </div>
         }
       >

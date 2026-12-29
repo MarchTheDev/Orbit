@@ -126,7 +126,4 @@ check(
   ),
 );
 
-if (failures > 0) {
-  console.error(`\n${failures} check(s) failed`);
-  process.exit(1);
-}
+globalThis.__orbitFailures = (globalThis.__orbitFailures ?? 0) + failures;

@@ -45,13 +45,13 @@
 .orbit-switch:hover { border-color: color-mix(in srgb, var(--c-text) 34%, transparent); background: color-mix(in srgb, var(--c-panel) 88%, transparent); }
 .orbit-switch[data-on],
 .orbit-switch[aria-checked='true'] {
-  background: var(--c-accent);
-  border-color: var(--c-accent);
+  background: var(--c-text);
+  border-color: var(--c-text);
 }
 .orbit-switch[data-on] > i,
 .orbit-switch[aria-checked='true'] > i {
   transform: translateX(18px);
-  background: #fff;
+  background: var(--c-bg);
   box-shadow: 0 1px 4px rgba(0,0,0,.32), 0 0 0 1px rgba(0,0,0,.08);
 }
 .orbit-switch:focus-visible {
@@ -65,7 +65,7 @@
 
 /* A label above a value, quiet enough to sit beside a headline. */
 .orbit-kicker {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--c-muted);
 }
@@ -84,7 +84,7 @@
   background: color-mix(in srgb, var(--c-text) 3%, transparent);
   border-radius: 9px;
   padding: 5px 11px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--c-muted);
   transition: color .12s var(--ease-snap), border-color .12s var(--ease-snap), background-color .12s var(--ease-snap), transform .12s var(--ease-snap);
@@ -117,10 +117,6 @@
   transition: width .22s var(--ease-snap);
 }
 
-/* A cover keeps a thin light edge so it separates from dark artwork behind it. */
-.orbit-cover {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 8%, transparent), 0 14px 38px -16px rgba(0, 0, 0, .7);
-}
 /*
  * The panel's corners, and the cards inside it.
  *
@@ -141,7 +137,6 @@
 .modal-backdrop-enter { animation: modal-backdrop-enter 0.14s ease-out both; }
 .modal-panel-enter { animation: modal-panel-enter 0.18s var(--ease-snap) both; }
 .orbit-tab-enter { animation: orbit-tab-enter 0.16s var(--ease-snap) backwards; }
-.orbit-hero-enter { animation: orbit-hero-enter 0.24s var(--ease-snap) both; }
 
 @keyframes modal-backdrop-enter {
   from { opacity: 0; }
@@ -155,16 +150,11 @@
   from { opacity: 0; transform: translateY(7px); }
   to { opacity: 1; transform: translateY(0); }
 }
-@keyframes orbit-hero-enter {
-  from { opacity: 0; transform: translateY(12px) scale(.99); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .modal-backdrop-enter,
   .modal-panel-enter,
-  .orbit-tab-enter,
-  .orbit-hero-enter { animation: none !important; }
+  .orbit-tab-enter { animation: none !important; }
 }
 
 /* The Orbit mark: the two orbits turn against each other, carrying the bodies
@@ -190,8 +180,7 @@
    rule lives further down; the extra class is what beats it. */
 .orbit-idle .orbit-spin-outer,
 .orbit-idle .orbit-spin-inner,
-.orbit-idle .orbit-twinkle,
-.orbit-idle .orbit-pulse {
+.orbit-idle .orbit-twinkle {
   animation: none !important;
 }
 
@@ -320,8 +309,7 @@ html.orbit-pad [data-orbit-journal-game].orbit-pad-focus {
 @media (prefers-reduced-motion: reduce) {
   .orbit-spin-inner,
   .orbit-spin-outer,
-  .orbit-twinkle,
-  .save-manage-in { animation: none !important; }
+  .orbit-twinkle { animation: none !important; }
 }
 
 /* A card that was jumped to from somewhere else says so for a moment, so a
@@ -374,7 +362,7 @@ html.orbit-pad [data-orbit-journal-game].orbit-pad-focus {
   background: color-mix(in srgb, var(--c-panel2) 55%, transparent);
   padding: 0.85rem 1rem;
   font-family: var(--font-mono, ui-monospace, 'Cascadia Mono', Consolas, monospace);
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.65;
   color: var(--c-muted);
   white-space: pre;
@@ -433,24 +421,8 @@ input[type='time']::-webkit-calendar-picker-indicator:hover {
   }
 }
 
-/* A slow pulse for the now-playing dot, so a running game is visible at a
- * glance without anything moving that does not have to. */
-@keyframes orbit-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
-}
-
-.orbit-pulse {
-  animation: orbit-pulse 2.4s ease-in-out infinite;
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .orbit-pulse,
   .orbit-bars i {
     animation: none;
   }
@@ -567,7 +539,7 @@ input[type='time']::-webkit-calendar-picker-indicator:hover {
 .btn-accent {
   background-color: var(--c-accent);
   border: 1px solid var(--c-accent);
-  border-radius: 12px;
+  border-radius: 8px;
   color: var(--c-on-accent);
   font-weight: 600;
   transition: background-color 0.12s var(--ease-snap), border-color 0.12s var(--ease-snap), color 0.12s var(--ease-snap), transform 0.1s var(--ease-snap);
@@ -689,19 +661,6 @@ input[type='time']::-webkit-calendar-picker-indicator:hover {
   .orbit-bars i { animation: none !important; transition: none !important; }
 }
 
-@keyframes save-manage-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.save-manage-in {
-  animation: save-manage-in 200ms ease-out;
-}
 
 @keyframes orbit-bar-1 {
   0%,
@@ -744,7 +703,7 @@ input[type='number']::-webkit-outer-spin-button {
   height: 6px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--c-text) 18%, transparent);
-  accent-color: var(--c-accent);
+  accent-color: var(--c-text);
   cursor: pointer;
 }
 .orbit-range::-webkit-slider-thumb {
@@ -752,7 +711,7 @@ input[type='number']::-webkit-outer-spin-button {
   width: 14px;
   height: 14px;
   border-radius: 999px;
-  background: var(--c-accent);
+  background: var(--c-text);
   border: 2px solid color-mix(in srgb, var(--c-bg) 70%, transparent);
 }
 .orbit-range:disabled {

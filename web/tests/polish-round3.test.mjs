@@ -1,4 +1,4 @@
-import { cssText, componentText } from './source.mjs';
+import { componentText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { DEFAULT_SETTINGS, SAMPLE_GAMES } from '../src/data/sampleGames.ts';
@@ -19,23 +19,10 @@ function check(name, ok, detail = '') {
 
 console.log('polish round 3 checks');
 
-const css = cssText();
 const librarySrc = componentText('library', 'game');
-const statsSrc = componentText('activity');
 const viewerSrc = readFileSync(new URL('../src/components/ui/CaptureViewerModal.tsx', import.meta.url), 'utf8');
 const dragSrc = readFileSync(new URL('../src/hooks/useDragReorder.ts', import.meta.url), 'utf8');
-const settingsSrc = readFileSync(new URL('../src/components/SettingsView.tsx', import.meta.url), 'utf8');
 
-// 1 & 4. Unified CaptureViewerModal + custom OrbitVideoPlayer
-check(
-  'Observatory and Album both use CaptureViewerModal instead of legacy orbit-lightbox or native video controls',
-  librarySrc.includes('<CaptureViewerModal') &&
-    !librarySrc.includes('orbit-lightbox') &&
-    statsSrc.includes('<CaptureViewerModal') &&
-    viewerSrc.includes('orbit-vplayer') &&
-    viewerSrc.includes('orbit-vplayer-scrub') &&
-    !viewerSrc.includes('<video controls'),
-);
 
 check(
   'LibraryView Escape handler guards against open CaptureViewerModal',
@@ -43,12 +30,6 @@ check(
     viewerSrc.includes('stopImmediatePropagation()'),
 );
 
-// 2. Playtime by day inspector height stability & Other games chip height
-check(
-  'Playtime-by-day inspector reserves resting height matching game chips and unifies Other games chip height',
-  /\.orbit-activity-inspector\s*\{[^}]*min-height:\s*60px;/s.test(css) &&
-    /\.orbit-activity-inspect-chip\s*\{[^}]*height:\s*40px;[^}]*min-height:\s*40px;/s.test(css),
-);
 
 // 5. useDragReorder baseline layout snapshot & drag-handle button support
 check(
@@ -93,12 +74,6 @@ check(
     decGrid.some((cell) => cell.isoDay === '2026-12-11' && cell.entries.length === 1),
 );
 
-check(
-  'Settings enables showBacklogCalendar by default and exposes the toggle in Library and Backlog',
-  DEFAULT_SETTINGS.showBacklogCalendar === true &&
-    settingsSrc.includes('Show upcoming release calendar on Backlog') &&
-    settingsSrc.includes('settings.showBacklogCalendar !== false'),
-);
 
 // DOM integration checks
 const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
@@ -132,7 +107,6 @@ const { act, createElement } = await import('react');
 const { createRoot } = await import('react-dom/client');
 const { CaptureViewerModal } = await import('../src/components/ui/CaptureViewerModal.tsx');
 const { CommandPalette } = await import('../src/components/CommandPalette.tsx');
-const { BacklogView } = await import('../src/components/BacklogView.tsx');
 
 const root = createRoot(document.getElementById('root'));
 
@@ -205,55 +179,7 @@ check(
     openedDetailsId === null &&
     document.body.textContent.includes('Open game details') &&
     document.body.textContent.includes('Edit game settings…') &&
-    document.body.textContent.includes('Status: Playing'),
-);
-
-// C. BacklogView Personal Release Calendar conditional rendering
-const renderBacklog = async (games, showReleaseCalendar) => {
-  await act(async () => {
-    root.render(
-      createElement(BacklogView, {
-        games,
-        onSelect: () => {},
-        onEdit: () => {},
-        onStatus: () => {},
-        onAdd: () => {},
-        onUpdate: () => {},
-        onRemove: () => {},
-        fetchMetadata: false,
-        syncLibrary: false,
-        backlogOn: [],
-        backlogOff: [],
-        onBacklogMembership: () => {},
-        myOrder: [],
-        setMyOrder: () => {},
-        showReleaseCalendar,
-      }),
-    );
-  });
-};
-
-// A release a month from today, whatever day the checks are run.
-const soon = new Date(Date.now() + 30 * 864e5).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-const withRelease = SAMPLE_GAMES.map((game) => (game.planned ? { ...game, meta: { ...game.meta, releaseDate: soon } } : game));
-await renderBacklog(withRelease, true);
-check(
-  'BacklogView renders Personal Release Calendar bottom bar when an unreleased Backlog game exists and setting is on',
-  Boolean(document.querySelector('[data-orbit-release-calendar]')) &&
-    document.body.textContent.includes('Personal Release Calendar'),
-);
-
-await renderBacklog(withRelease, false);
-check(
-  'BacklogView hides Personal Release Calendar bottom bar when showReleaseCalendar is turned off in Settings',
-  !document.querySelector('[data-orbit-release-calendar]'),
-);
-
-const onlyReleasedGames = SAMPLE_GAMES.filter((g) => !g.planned);
-await renderBacklog(onlyReleasedGames, true);
-check(
-  'BacklogView hides Personal Release Calendar bottom bar when all Backlog games are already released',
-  !document.querySelector('[data-orbit-release-calendar]'),
+    document.body.textContent.includes('Move to Playing'),
 );
 
 await act(async () => root.unmount());

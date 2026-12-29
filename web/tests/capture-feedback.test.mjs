@@ -1,10 +1,11 @@
+import { componentText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const overlay = readFileSync(path.join(root, 'web', 'src', 'components', 'OverlayView.tsx'), 'utf8');
-const settings = readFileSync(path.join(root, 'web', 'src', 'components', 'SettingsView.tsx'), 'utf8');
+const settings = componentText('settings');
 const cover = readFileSync(path.join(root, 'web', 'src', 'components', 'ui', 'Cover.tsx'), 'utf8');
 const gamepad = readFileSync(path.join(root, 'web', 'src', 'hooks', 'useGamepad.ts'), 'utf8');
 

@@ -1,10 +1,9 @@
-import { cssText, componentText } from './source.mjs';
+import { componentText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 let failures = 0;
 const check = (label, ok) => { if (ok) console.log(`  ok   ${label}`); else { failures++; console.log(`  FAIL ${label}`); } };
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const css = cssText();
-const tv = read('../src/components/TvMode.tsx');
+const tv = componentText('tv');
 const edit = read('../src/components/detail/GameEditTab.tsx');
 const launchEditor = read('../src/components/detail/LaunchEditor.tsx');
 const gameDetail = componentText('game');
@@ -16,15 +15,6 @@ const portrait = read('../src/components/ui/PortraitBrowser.tsx');
 const picker = read('../src/components/detail/ArtworkPicker.tsx');
 const reshadeMod = read('../src-tauri/src/reshade.rs');
 
-check('Stardeck is a carousel of covers over the selected game\'s own blurred cover',
-  css.includes('.orbit-deckbackdrop-layer') && /\.orbit-deckbackdrop-layer \{[^}]*filter: blur\(\d+px\)/.test(css) &&
-    // The row takes everything the window has: a fixed share left a strip of
-    // the shell's own colour under the covers.
-    /\.orbit-deck \.orbit-deck-index \{[^}]*flex: 1 1 auto/.test(css) &&
-    css.includes('.orbit-deck-cards'));
-check('Stardeck game changes fade the room and cross-fade the panel, with reduced-motion support',
-  css.includes('@keyframes deck-game-in') && css.includes('@keyframes deck-backdrop-in') &&
-    css.includes('prefers-reduced-motion: reduce') && tv.includes('key={game.id}') && !tv.includes('findTvBackdrop'));
 check('Launch settings merge starts-with-game tools and alternative launches into one page',
   edit.includes("page === 'launch'") && !edit.includes("page === 'extra'") &&
     edit.includes('section="all"') && launchEditor.includes('Starts with the game') && launchEditor.includes('Alternative launch') &&

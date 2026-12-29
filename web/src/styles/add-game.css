@@ -1,234 +1,30 @@
-/* -------------------------------------------------------------- adding a game
+/* Adding a game: its name and cover first, then where it is. */
+.orbit-add { display: grid; gap: 28px; }
+.orbit-add-face { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 20px; align-items: end; }
+.orbit-add-faceart { width: 100%; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 8px; background: var(--raise-strong); }
+.orbit-add-faceart img { width: 100%; height: 100%; object-fit: cover; }
+.orbit-add-faceart > .orbit-plaincover { width: 100%; height: 100%; }
+.orbit-add-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.orbit-add-grid > .is-wide { grid-column: 1 / -1; }
+.orbit-add h3 { margin-bottom: 12px; font: 700 24px/28px var(--font-title); }
+.orbit-add details > summary { width: fit-content; margin-bottom: 12px; font: 700 24px/28px var(--font-title); cursor: pointer; }
+.orbit-add-programs { max-height: 160px; margin-top: 8px; overflow-y: auto; }
+.orbit-add-programs button { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 7px 10px; border: 0; border-radius: 6px; background: none; color: var(--c-muted); font-size: 15px; text-align: left; cursor: pointer; }
+.orbit-add-programs button:hover { background: var(--raise); }
+.orbit-add-programs button[aria-pressed='true'] { background: var(--raise-strong); color: var(--c-text); }
 
-   Adding a game is a choice between sources and then a review of what was
-   found. The sources are cards with a mark, a name and what they will do, not
-   two lines of grey text in a bordered row; the review is the accent-tinted
-   block it was, because that is the one thing on the dialog that is about to
-   become a game. */
-.orbit-add { display: flex; flex-direction: column; gap: 14px; }
-/* The dialog's own face: the tile as the library will draw it, the title as
-   type, and the one action that fills the rest in. */
-.orbit-add-face {
-  display: flex;
-  align-items: flex-end;
-  gap: 16px;
-  padding: 16px;
-  border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
-  background:
-    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--c-text) 6%, transparent), transparent 58%),
-    color-mix(in srgb, var(--c-panel2) 60%, transparent);
-}
-.orbit-add-faceart {
-  flex: none;
-  width: 88px;
-  height: 118px;
-  border-radius: 9px;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, #fff 12%, transparent);
-  box-shadow: 0 16px 32px -16px rgba(0, 0, 0, .85);
-}
-.orbit-add-facecopy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
-.orbit-add-kicker {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--c-muted);
-}
-.orbit-add-title {
-  width: 100%;
-  padding: 2px 0;
-  border: 0;
-  border-bottom: 1px solid transparent;
-  background: none;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -.02em;
-  line-height: 1.15;
-  color: var(--c-text);
-  outline: none;
-}
-.orbit-add-title:hover { border-bottom-color: color-mix(in srgb, var(--c-text) 14%, transparent); }
-.orbit-add-title:focus-visible { border-bottom-color: var(--c-accent); }
-.orbit-add-title::placeholder { color: color-mix(in srgb, var(--c-muted) 70%, transparent); }
-.orbit-add-sub { font-size: 11.5px; line-height: 1.55; color: var(--c-muted); }
-.orbit-add-faceacts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 6px; }
-.orbit-add-search {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 12px;
-  border-radius: 9px;
-  border: 1px solid color-mix(in srgb, var(--c-text) 15%, transparent);
-  background: color-mix(in srgb, var(--c-text) 7%, transparent);
-  color: #141a06;
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color .12s var(--ease-snap), border-color .12s var(--ease-snap);
-}
-.orbit-add-search { color: var(--c-muted); background: color-mix(in srgb, var(--c-text) 6%, transparent); }
-.orbit-add-search:hover:not(:disabled) { background: color-mix(in srgb, var(--c-text) 11%, transparent); border-color: var(--hairline-strong); }
-.orbit-add-search:disabled { opacity: .45; cursor: not-allowed; }
-.orbit-add-tagline { font-size: 10.5px; color: var(--c-muted); font-variant-numeric: tabular-nums; }
-.orbit-add-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 40rem; }
-@media (min-width: 640px) { .orbit-add-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.orbit-addfound-lede { font-size: 11.5px; line-height: 1.6; color: var(--c-muted); }
-.orbit-addfound-grid { display: grid; gap: 12px; max-width: 46rem; }
-@media (min-width: 640px) { .orbit-addfound-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.orbit-addgroup { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--c-text) 8%, transparent); }
-.orbit-addgroup:first-child { padding-top: 0; border-top: 0; }
-.orbit-sourcecard {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-width: 0;
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--c-text) 10%, transparent);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--c-panel2) 60%, transparent);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color .12s var(--ease-snap), background-color .12s var(--ease-snap);
-}
-.orbit-sourcecard:hover {
-  border-color: color-mix(in srgb, var(--c-text) 18%, transparent);
-  background: color-mix(in srgb, var(--c-text) 4%, transparent);
-}
-.orbit-sourcecard:disabled { opacity: .5; cursor: not-allowed; }
-.orbit-sourcecard:disabled:hover { border-color: color-mix(in srgb, var(--c-text) 10%, transparent); background: color-mix(in srgb, var(--c-panel2) 60%, transparent); }
-.orbit-sourcecard-icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--c-text) 14%, transparent);
-  background: color-mix(in srgb, var(--c-bg) 60%, transparent);
-  color: var(--c-text);
-}
-.orbit-sourcecard-icon.is-accent { border-color: color-mix(in srgb, var(--c-text) 14%, transparent); color: var(--c-text); }
-.orbit-sourcecard-copy { min-width: 0; flex: 1; }
-.orbit-sourcecard-copy b {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--c-text);
-}
-.orbit-sourcecard-copy em { display: block; font-size: 10.5px; font-style: normal; color: var(--c-muted); }
-.orbit-sourcecard-go { flex: none; width: 15px; height: 15px; color: var(--c-muted); transition: color .12s var(--ease-snap); }
-.orbit-sourcecard:hover .orbit-sourcecard-go { color: var(--c-text); }
-.orbit-sourcecard-tag { flex: none; font-size: 11px;color: var(--c-muted); }
-.orbit-addfound {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-  padding: 14px 15px;
-  border-radius: 13px;
-  border: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
-  background:
-    linear-gradient(155deg, color-mix(in srgb, var(--c-text) 4%, transparent), transparent 60%),
-    color-mix(in srgb, var(--c-panel2) 62%, transparent);
-}
-.orbit-addnote {
-  padding: 8px 11px;
-  border-radius: 9px;
-  border: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
-  background: color-mix(in srgb, var(--c-bg) 45%, transparent);
-  font-size: 11.5px;
-  line-height: 1.55;
-  color: var(--c-muted);
-}
-
-/* A list of things that can be brought in, checked one at a time. Rows are
-   separated by a hairline rather than boxed, so a hundred Steam games read as
-   one list and not a hundred cards. */
-.orbit-importlist {
-  display: flex;
-  flex-direction: column;
-  max-height: 26rem;
-  overflow-y: auto;
-  border: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--c-bg) 30%, transparent);
-}
-.orbit-importrow {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 7px 11px;
-  border-top: 1px solid color-mix(in srgb, var(--c-text) 6%, transparent);
-}
-.orbit-importrow:first-child { border-top: 0; }
-.orbit-importrow:hover { background: color-mix(in srgb, var(--c-text) 4%, transparent); }
+/* Games a scan found, one row each. */
+.orbit-import { display: grid; gap: 20px; }
+.orbit-importrow { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 8px; border-bottom: 1px solid var(--hairline); }
+.orbit-importrow:hover { background: var(--raise); }
 .orbit-importrow[data-known] { opacity: .55; }
-.orbit-importrow[data-known]:hover { background: none; }
-.orbit-importrow-copy { min-width: 0; flex: 1; }
-.orbit-importrow-copy b {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--c-text);
-}
-.orbit-importrow-copy em {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 10.5px;
-  font-style: normal;
-  color: var(--c-muted);
-}
-.orbit-importrow-meta { flex: none; text-align: right; }
-.orbit-importrow-meta b {
-  display: block;
-  font-size: 11px;
-  font-weight: 600;
-  color: color-mix(in srgb, var(--c-text) 82%, transparent);
-  font-variant-numeric: tabular-nums;
-}
-.orbit-importrow-meta em { display: block; font-size: 11px; font-style: normal; color: var(--c-muted); }
-
-/* A section is a named run of the record with a rule over it, numbered in the
-   margin so a long form has a shape when it is scrolled. */
-.orbit-editsection {
-  counter-increment: editsection;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 18px 0 6px;
-  border-top: 1px solid color-mix(in srgb, var(--c-text) 8%, transparent);
-}
-.orbit-editsection-head { display: flex; flex-direction: column; gap: 3px; }
-.orbit-editsection-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: -.005em;
-  color: var(--c-text);
-}
-.orbit-editsection-title::before {
-  content: counter(editsection, decimal-leading-zero);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--c-muted);
-}
-.orbit-editsection-title svg { color: var(--c-muted); }
-.orbit-editsection-note {
-  max-width: 74ch;
-  font-size: 11.5px;
-  line-height: 1.6;
-  color: var(--c-muted);
-  text-wrap: pretty;
-}
+.orbit-importrow-copy { flex: 1; min-width: 0; }
+.orbit-importrow :is(b, em) { display: block; overflow: hidden; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+.orbit-importrow b { font-weight: 600; }
+.orbit-importrow em { color: var(--c-muted); font-size: 14px; }
+.orbit-importrow-meta { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.orbit-importrow-name { width: 100%; padding: 0; border: 0; background: none; font-weight: 600; }
+.orbit-importrow-name:focus-visible { outline: 0; box-shadow: 0 1px 0 var(--c-accent); }
+.orbit-importrow-program { width: 240px; min-width: 0; }
+.orbit-importrow.is-program .orbit-importrow-meta { width: 72px; }
+@media (max-width: 760px) { .orbit-importrow-program { display: none; } }

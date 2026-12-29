@@ -480,14 +480,14 @@ export function CaptureViewerModal({
               {viewerGame ? (
                 <Cover game={viewerGame} className="size-full" fit="cover" />
               ) : (
-                <span className="grid size-full place-items-center bg-panel2 text-[11px] font-semibold text-muted">
+                <span className="grid size-full place-items-center bg-panel2 text-xs font-semibold text-muted">
                   {viewerTitle.slice(0, 2).toUpperCase()}
                 </span>
               )}
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h4 className="truncate text-[13.5px] font-semibold text-fg">{viewerTitle}</h4>
+                <h4 className="truncate text-sm font-semibold text-fg">{viewerTitle}</h4>
                 <span className="orbit-viewer-badge">
                   {item.kind === 'screenshot'
                     ? 'Screenshot'
@@ -496,7 +496,7 @@ export function CaptureViewerModal({
                       : 'Replay'}
                 </span>
               </div>
-              <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11.5px] text-muted">
+              <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
                 <span className="truncate max-w-[18rem]">{item.name}</span>
                 {whenText && <span>· {whenText}</span>}
                 {sizeText && <span>· {sizeText}</span>}
@@ -517,7 +517,7 @@ export function CaptureViewerModal({
                 >
                   <ChevronLeft className="size-4" />
                 </button>
-                <span className="orbit-num px-1 text-[11px] font-medium text-muted">
+                <span className="orbit-num px-1 text-xs font-medium text-muted">
                   {viewerIndex + 1} / {items.length}
                 </span>
                 <button

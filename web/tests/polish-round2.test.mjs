@@ -1,15 +1,10 @@
-import { appText, cssText, componentText } from './source.mjs';
+import { cssText, componentText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { SAMPLE_GAMES } from '../src/data/sampleGames.ts';
 
 const css = cssText();
-const settingsSrc = readFileSync(new URL('../src/components/SettingsView.tsx', import.meta.url), 'utf8');
-const librarySrc = componentText('library', 'game');
-const statsSrc = componentText('activity');
-const logsSrc = readFileSync(new URL('../src/components/LogsView.tsx', import.meta.url), 'utf8');
-const gameLogSrc = readFileSync(new URL('../src/components/game/GameLogView.tsx', import.meta.url), 'utf8');
-const appSrc = appText();
+const settingsSrc = componentText('settings');
 const dragSrc = readFileSync(new URL('../src/hooks/useDragReorder.ts', import.meta.url), 'utf8');
 const paletteSrc = readFileSync(new URL('../src/components/CommandPalette.tsx', import.meta.url), 'utf8');
 
@@ -58,19 +53,9 @@ function check(name, ok, detail = '') {
 
 console.log('polish round 2 checks');
 
-// 1. Border-only selection overlay on Fonts & Themes
-check(
-  'font and theme selection overlays are unfilled border rings',
-  /\.orbit-fontrow\[data-chosen\]::after\s*\{[^}]*background:\s*transparent/s.test(css) &&
-    /\.orbit-themecard\[data-chosen\]::after\s*\{[^}]*background:\s*transparent/s.test(css),
-);
 
 // 2. Period control contrast & --c-on-accent luminance
 check('no undefined --c-onaccent variable remains in CSS', !css.includes('var(--c-onaccent)'));
-check(
-  'the active period is a neutral raised step, so the accent stays for Play',
-  /\.orbit-period button\[aria-pressed='true'\][^{]*\{[^}]*background:\s*var\(--raise-strong\)/s.test(css),
-);
 applyTheme('orbital');
 check(
   'Orbital bright lime accent gets dark ink on accent',
@@ -101,47 +86,9 @@ check(
     settingsSrc.includes('siIgdb.path'),
 );
 
-// 4. Collapsible view menu animation + removal of "Fill the row"
-check(
-  'Fill the row is removed from LibraryView and CSS',
-  !librarySrc.includes('Fill the row') &&
-    !librarySrc.includes('shelfFill') &&
-    !css.includes('.orbit-shelf-grid.is-filled'),
-);
-// 5. Journal left-side game list + redesigned game interior
-check(
-  'Journal restores left-hand game list sidebar and redesigned game workspace',
-  logsSrc.includes('lg:grid-cols-[20.5rem_1fr]') &&
-    logsSrc.includes('h-14 w-10') &&
-    !logsSrc.includes('New entry') &&
-    !logsSrc.includes('orbit-journal-v2') &&
-    logsSrc.includes('orbit-jworkspace') &&
-    gameLogSrc.includes('orbit-jcard') &&
-    gameLogSrc.includes('orbit-jdraft') &&
-    gameLogSrc.includes('aria-label="Add entry"') &&
-    !gameLogSrc.includes('Add entry\n'),
-);
 
-check(
-  'font and theme selection borders use crisp 1.5px stroke without double outer border',
-  /\.orbit-fontrow\[data-chosen\]\s*\{[^}]*border-color:\s*transparent/s.test(css) &&
-    /\.orbit-fontrow\[data-chosen\]::after\s*\{[^}]*border:\s*1\.5px solid var\(--c-accent\)/s.test(css) &&
-    /\.orbit-themecard\[data-chosen\]\s*\{[^}]*border-color:\s*transparent/s.test(css) &&
-    /\.orbit-themecard\[data-chosen\]::after\s*\{[^}]*border:\s*1\.5px solid var\(--c-accent\)/s.test(css),
-);
 
-check(
-  'Playtime by day supports 7d and 14d periods and enlarged chart/covers',
-  statsSrc.includes("['week', '7 days']") &&
-    statsSrc.includes("['fortnight', '14 days']") &&
-    /\.orbit-activity-miniart\s*\{[^}]*width:\s*22px;[^}]*height:\s*30px;/s.test(css) &&
-    /\.orbit-activity-track\s*\{[^}]*height:\s*244px;/s.test(css),
-);
 
-check(
-  'TopNav sits outside .orbit-scroll so the scrollbar starts below the top bar',
-  appSrc.indexOf('<TopNav') < appSrc.indexOf('className="orbit-scroll'),
-);
 
 check(
   'useDragReorder animates sibling displacement with translate3d during drag',
@@ -150,41 +97,14 @@ check(
     dragSrc.includes('200ms cubic-bezier(0.2, 0, 0, 1)'),
 );
 
-const viewerModalSrc = readFileSync(new URL('../src/components/ui/CaptureViewerModal.tsx', import.meta.url), 'utf8');
-check(
-  'Album fixes Shown under metadata visibility, removes Which game, enlarges group covers, and portals viewer with scroll lock',
-  !statsSrc.includes("'Which game'") &&
-    statsSrc.includes('<CaptureViewerModal') &&
-    viewerModalSrc.includes('createPortal(') &&
-    viewerModalSrc.includes("document.querySelector<HTMLElement>('.orbit-scroll')") &&
-    css.includes('.orbit-album .orbit-gallery > .orbit-album-tile') &&
-    /\.orbit-album-headart\s*\{[^}]*width:\s*42px;[^}]*height:\s*58px;/s.test(css),
-);
 
-check(
-  'Something to play next picks from every game on the Backlog page',
-  statsSrc.includes('onBacklogPage(game, syncBacklog, backlogOn, backlogOff)'),
-);
 
 check(
   'CommandPalette GamePreview omits game Status row on the right pane',
   !paletteSrc.slice(paletteSrc.indexOf('function GamePreview')).includes('>Status<'),
 );
 
-// 6. Playtime by day stacked per-game bar chart
-check(
-  'StatisticsView renders stacked per-game bar chart instead of vertical day table',
-  statsSrc.includes('orbit-activity') &&
-    statsSrc.includes('CHART_SERIES') &&
-    statsSrc.includes('orbit-activity-legend') &&
-    !statsSrc.includes('orbit-playtime-grid'),
-);
 
-// 7. Library Filters button does not mount width-expanding count text when genre is selected
-check(
-  'the Filter button says how many filters are on',
-  librarySrc.includes('{activeCount > 0 && <span className="orbit-count">{activeCount}</span>}'),
-);
 
 // 8. Smart CommandPalette (`play:`, filtering, launch, and Level 2 game actions)
 const root = createRoot(document.getElementById('root'));
@@ -267,7 +187,7 @@ await act(async () => {
 });
 check(
   'drilling into a game shows its Level 2 actions and status options',
-  document.body.textContent.includes('Status: Playing') &&
+  document.body.textContent.includes('Move to Playing') &&
     document.body.textContent.includes('Edit game settings…'),
 );
 

@@ -6,12 +6,14 @@
  * read from the source and the parts that can be run here - ordering the
  * releases, reading a build's folder out of a path - are run.
  */
+import { openDom } from './dom.mjs';
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { buildName, sortReleases, tagNumbers } from '../src/utils/proton.ts';
 import { WineSettings } from '../src/components/detail/WineSettings.tsx';
 
+const dom = openDom();
 let failures = 0;
 function check(name, ok, detail = '') {
   if (ok) console.log(`  ok   ${name}`);
@@ -258,3 +260,4 @@ for (const command of ['proton_builds', 'proton_ge_releases', 'proton_install', 
 }
 
 globalThis.__orbitFailures = (globalThis.__orbitFailures ?? 0) + failures;
+dom.close();

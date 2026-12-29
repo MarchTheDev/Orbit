@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import type { ActiveSession, Game, Session } from '../../types';
-import { EditSession, LogSession } from '../SessionsView';
+import { SessionForm } from '../sessions/SessionForm';
 import { SessionHistory } from './SessionHistory';
 import { TimeTracker } from './TimeTracker';
 
@@ -33,7 +33,7 @@ export function GameSessions({
         <div className="orbit-section-head">
           <h2>Session history</h2>
           <button type="button" className="orbit-btn-plain" onClick={() => setLogging(true)}>
-            <Plus className="size-4" strokeWidth={1.5} /> Log time by hand
+            <Plus className="size-4" strokeWidth={1.5} /> Add a session
           </button>
         </div>
         <SessionHistory game={game} reloadKey={version} onEdit={setEditing} onChanged={changed} />
@@ -41,17 +41,17 @@ export function GameSessions({
       <aside>
         <TimeTracker game={game} startedAt={session?.startedAtMs ?? null} now={now} onSetTotal={onSetPlaytime} />
       </aside>
-      {editing && (
-        <EditSession
-          row={editing}
-          onClose={() => setEditing(null)}
-          onSaved={() => {
+      {(editing || logging) && (
+        <SessionForm
+          session={editing ?? undefined}
+          games={[game]}
+          onClose={() => {
             setEditing(null);
-            changed();
+            setLogging(false);
           }}
+          onSaved={changed}
         />
       )}
-      {logging && <LogSession games={[game]} initialGameId={game.id} onClose={() => setLogging(false)} onSaved={changed} />}
     </div>
   );
 }

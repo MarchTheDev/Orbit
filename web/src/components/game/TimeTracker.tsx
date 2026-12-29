@@ -1,10 +1,7 @@
-import { useEffect, useState } from 'react';
-import { Check, Pencil, X } from 'lucide-react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
 import type { Game } from '../../types';
 import { fmtClock, parseDuration } from '../../utils/format';
-import { cn } from '../../utils/cn';
-import { inputCls } from '../ui/Modal';
-import { btnAccent } from '../ui/buttons';
 
 interface Props {
   game: Game;
@@ -13,136 +10,78 @@ interface Props {
   now: number;
   /** Writes the total the player wants to see, in seconds. Rejects if refused. */
   onSetTotal: (totalSecs: number) => Promise<void>;
-  /** The message from a refused write, or null. */
-  error?: string | null;
+}
+
+/** A duration the way it is typed in: `12h 30m`. */
+function typed(totalSecs: number): string {
+  const hours = Math.floor(totalSecs / 3600);
+  const minutes = Math.floor((totalSecs % 3600) / 60);
+  if (!hours && !minutes) return `${totalSecs}s`;
+  return [hours && `${hours}h`, minutes && `${minutes}m`].filter(Boolean).join(' ');
 }
 
 /**
- * Where the playtime came from.
+ * The total, and where it came from.
  *
- * The sessions are the record and cannot be edited from here, so the total is
- * changed by writing the number the player wants to see. Rust works out the
- * difference and keeps it as a correction, which means the total is editable
- * whether or not the game has any sessions yet.
+ * Sessions are the record, so a corrected total does not change them. The
+ * difference is kept beside them, which also works for a game with none.
  */
-export function TimeTracker({ game, startedAt, now, onSetTotal, error }: Props) {
-  const [editing, setEditing] = useState(false);
-  const [val, setVal] = useState('');
-  const [bad, setBad] = useState<string | null>(null);
+export function TimeTracker({ game, startedAt, now, onSetTotal }: Props) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const live = startedAt ? Math.floor((now - startedAt) / 1000) : 0;
 
-  // Open the editor showing the number in the same shape it is typed back in.
-  useEffect(() => {
-    if (editing) setVal(fmtDuration(game.playSecs));
-  }, [editing, game.playSecs]);
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    const seconds = parseDuration(draft ?? '');
+    if (seconds === null) {
+      setProblem('That does not look like a playtime. Try 12h 30m, or 450.');
+      return;
+    }
+    setSaving(true);
+    setProblem(null);
+    try {
+      await onSetTotal(seconds);
+      setDraft(null);
+    } catch (reason) {
+      setProblem(reason instanceof Error ? reason.message : String(reason));
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
-    <section className="rounded-xl border border-line bg-panel2 p-4">
-      <div className="mb-2 flex items-center justify-between">
-        <h3 className="text-sm font-semibold">Playtime</h3>
-        {!editing && (
-          <button
-            onClick={() => setEditing(true)}
-            className="flex items-center gap-1.5 text-xs text-fg hover:underline"
-            title="Type the total you want to see"
-          >
-            <Pencil className="size-3.5" />
-            Edit total
-          </button>
-        )}
+    <section>
+      <div className="orbit-section-head">
+        <h2>Playtime</h2>
+        {draft === null && <button type="button" className="orbit-btn-plain" onClick={() => setDraft(typed(game.playSecs))}>Edit total</button>}
       </div>
-
-      {editing ? (
-        <form
-          className="space-y-2"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const secs = parseDuration(val);
-            if (secs === null) {
-              // Silent failure here would look like the button is broken.
-              setBad('That does not look like a playtime. Try 12h 30m, or 450.');
-              return;
-            }
-            setBad(null);
-            setSaving(true);
-            try {
-              await onSetTotal(secs);
-              // Only now is the number actually stored, so this is the only
-              // point where closing is honest.
-              setEditing(false);
-            } catch (err) {
-              setBad(err instanceof Error ? err.message : String(err));
-            } finally {
-              setSaving(false);
-            }
-          }}
-        >
-          <div className="flex gap-2">
-            <input
-              autoFocus
-              value={val}
-              onChange={(e) => {
-                setVal(e.target.value);
-                setBad(null);
-              }}
-              placeholder="e.g. 12h 30m, or 450"
-              className={inputCls}
-              spellCheck={false}
-            />
-            <button
-              disabled={saving}
-              className={cn('flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm', btnAccent)}
-            >
-              <Check className="size-4" />
-              {saving ? 'Saving' : 'Save'}
-            </button>
-            <button
-              type="button"
-              className="flex items-center gap-1.5 rounded-lg px-2 text-sm text-muted hover:text-fg"
-              onClick={() => setEditing(false)}
-            >
-              <X className="size-4" />
-              Cancel
-            </button>
-          </div>
-          <p className="text-[11px] text-muted">
-            Hours, minutes or seconds. Sessions are kept, and the difference is remembered.
-          </p>
-          {(bad ?? error) && <p className="text-[11px] text-rose-400">{bad ?? error}</p>}
-        </form>
+      {draft === null ? (
+        <p className="orbit-title">{fmtClock(game.playSecs + live)}</p>
       ) : (
-        <>
-          <p className="text-3xl font-semibold">{fmtClock(game.playSecs + live)}</p>
-          {game.sessionCount > 0 && (
-            <p className="mt-1 text-xs text-muted">
-              {game.sessionCount} {game.sessionCount === 1 ? 'session' : 'sessions'}
-              {game.longestSecs > 0 && ` · longest ${fmtClock(game.longestSecs)}`}
-            </p>
-          )}
-          {game.manualPlaySecs > 0 && (
-            <p className="mt-1 text-xs text-muted">
-              including {fmtClock(game.manualPlaySecs)} played away from Orbit
-            </p>
-          )}
-        </>
+        <form className="flex flex-wrap gap-2" onSubmit={(event) => void save(event)}>
+          <input
+            autoFocus
+            className="orbit-input min-w-32 flex-1"
+            value={draft}
+            onChange={(event) => { setDraft(event.target.value); setProblem(null); }}
+            placeholder="12h 30m"
+            aria-label="Total playtime"
+            spellCheck={false}
+          />
+          <button type="submit" className="orbit-btn-solid" disabled={saving}>Save</button>
+          <button type="button" className="orbit-btn-plain" onClick={() => { setDraft(null); setProblem(null); }}>Cancel</button>
+          <p className="orbit-setnote">Your sessions stay as they are.</p>
+        </form>
       )}
-
-      {startedAt !== null && (
-        <p className="mt-2 flex items-center gap-2 text-xs text-emerald-400">
-          <span className="orbit-pulse size-2 rounded-full bg-emerald-400" />
-          Session running · {fmtClock(live)}
-        </p>
-      )}
+      {problem && <p role="alert" className="orbit-setproblem">{problem}</p>}
+      <dl className="mt-4">
+        {startedAt !== null && <div className="orbit-factrow"><dt>This session</dt><dd><b>{fmtClock(live)}</b></dd></div>}
+        {game.sessionCount > 0 && <div className="orbit-factrow"><dt>Sessions</dt><dd><b>{game.sessionCount}</b></dd></div>}
+        {game.longestSecs > 0 && <div className="orbit-factrow"><dt>Longest</dt><dd><b>{fmtClock(game.longestSecs)}</b></dd></div>}
+        {game.manualPlaySecs > 0 && <div className="orbit-factrow"><dt>Played away from Orbit</dt><dd><b>{fmtClock(game.manualPlaySecs)}</b></dd></div>}
+      </dl>
     </section>
   );
-}
-
-/** Show a duration the way it would be typed in: `12h 30m`. */
-function fmtDuration(totalSecs: number): string {
-  const h = Math.floor(totalSecs / 3600);
-  const m = Math.floor((totalSecs % 3600) / 60);
-  if (h === 0 && m === 0) return `${totalSecs}s`;
-  if (h === 0) return `${m}m`;
-  return m === 0 ? `${h}h` : `${h}h ${m}m`;
 }

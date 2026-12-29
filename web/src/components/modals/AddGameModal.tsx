@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Download, FolderOpen, HardDrive, LoaderCircle, Plus, Search, TriangleAlert, X } from 'lucide-react';
-import type { Game, GameSuggestion, LaunchTarget, LauncherId, MetaData } from '../../types';
-import { LAUNCHERS, NOT_SCANNABLE_NOTE, canScan, launcherOn } from '../../data/launchers';
+import type { CSSProperties } from 'react';
+import { STATUS_OPTIONS } from '../../data/status';
+import type { Game, GameSuggestion, LaunchTarget, MetaData } from '../../types';
 import { exeInfo, findArtworkChoices, folderPrograms, isNative } from '../../services/native';
 import { fetchMetadata, searchGames } from '../../services/metadata';
 import { fileSrc, pickAnyFile, pickFile } from '../../services/desktop';
@@ -9,11 +9,10 @@ import { fmtBytes, hashHue, uid } from '../../utils/format';
 import { desktopOs, launchForAddedProgram } from '../../utils/platform';
 import { gameFolderFromExecutable, gameTitleFromExecutable, gameTitleFromPath } from '../../utils/gameTitle';
 import type { FolderProgram } from '../../types';
-import { Modal, btnBrowse, btnGhost, btnPrimary, inputCls, labelCls } from '../ui/Modal';
+import { Modal } from '../ui/Modal';
 import { CheckboxInline } from '../ui/Checkbox';
 import { Select } from '../ui/Select';
-import { LauncherIcon } from '../ui/LauncherIcon';
-import { PortraitBrowser, PortraitFrame } from '../ui/PortraitBrowser';
+import { PortraitBrowser } from '../ui/PortraitBrowser';
 
 /** What the player has told us so far. */
 interface Draft {
@@ -75,22 +74,18 @@ function detailsFromMeta(meta: MetaData | null): DetailsDraft {
  * `Hades.exe` inside a folder called `Hades v1.382` becomes Hades, and the
  * player can see that happen rather than find out afterwards.
  *
- * Games already in a launcher live in the same picker at the bottom of this
- * form, with one scan and selection flow for each library.
+ * Whole libraries are brought in from the Launchers page.
  */
 export function AddGameModal({
   onClose,
   onAdd,
-  onImportLauncher,
-  onScanFolder,
+  onOpenLaunchers,
   initialPaths,
 }: {
   onClose: () => void;
   onAdd: (g: Game, fetchMeta: boolean) => void;
-  /** Opens one named launcher library over this Add Game form. */
-  onImportLauncher: (launcher: LauncherId) => void;
-  /** Opens the path-selectable scan and review flow over this form. */
-  onScanFolder: () => void;
+  /** Goes to the page that brings in whole libraries. */
+  onOpenLaunchers: () => void;
   /** Programs dropped on the window before the dialog was opened. */
   initialPaths?: string[] | null;
 }) {
@@ -312,447 +307,171 @@ export function AddGameModal({
     }
   };
 
+  const text = (key: keyof DetailsDraft, label: string, placeholder = '', wide = false) => (
+    <label className={wide ? 'orbit-field is-wide' : 'orbit-field'}>
+      <span>{label}</span>
+      <input className="orbit-input" value={details[key]} onChange={(event) => editDetails(key, event.target.value)} placeholder={placeholder} spellCheck={false} />
+    </label>
+  );
+  const cover = d.coverPath ? fileSrc(d.coverPath) : storeCover;
+
   return (
     <Modal
       title="Add a game"
-      subtitle="Add a local game by title or program. A catalogue lookup can fill in details to review before saving."
       size="lg"
       onClose={onClose}
       footer={
-        <div className="flex items-center justify-between gap-3">
-          <CheckboxInline checked={fetchMeta} onChange={setFetchMeta} label="Fetch artwork and details" />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <CheckboxInline checked={fetchMeta} onChange={setFetchMeta} label="Look up its cover and details" />
           <div className="flex gap-2">
-            <button type="button" className={`${btnGhost} flex items-center gap-2`} onClick={onClose}>
-              <X className="size-4" />
-              Cancel
-            </button>
-            <button className={`${btnPrimary} flex items-center gap-2`} onClick={submit} disabled={!title || busy}>
-              {busy ? <LoaderCircle className="size-4 animate-spin" /> : <Plus className="size-4" />}
-              {busy ? 'Adding…' : 'Add game'}
-            </button>
+            <button type="button" className="orbit-btn-plain" onClick={onClose}>Cancel</button>
+            <button type="button" className="orbit-play is-small" onClick={submit} disabled={!title || busy}>{busy ? 'Adding' : 'Add game'}</button>
           </div>
         </div>
       }
     >
       <form onSubmit={submit} className="orbit-add">
-        {/* The game's own face first: what it will look like on the shelf, its
-            name as type rather than as a form field in a stack of them, and the
-            one action that fills the rest in. A dialog that opens with a blank
-            "Title" box and eight fields under it is a database entry form. */}
-        <header className="orbit-add-face">
-          <PortraitFrame src={d.coverPath ? fileSrc(d.coverPath) : storeCover} className="orbit-add-faceart">
-            <span
-              className="grid size-full place-items-center text-sm font-semibold text-fg/85"
-              style={{
-                background: `radial-gradient(circle at 32% 16%, hsl(${hashHue(title || 'Orbit')} 38% 38% / .42), transparent 64%), linear-gradient(165deg, var(--c-panel2), var(--c-panel))`,
-              }}
-            >
-              {initials(title || 'Orbit')}
-            </span>
-          </PortraitFrame>
-
-          <div className="orbit-add-facecopy">
-            <span className="orbit-add-kicker">
-              {looking ? 'Asking the catalogue' : match ? 'Found in the catalogue' : looked ? 'Your own details' : 'New game'}
-              {looking && <LoaderCircle className="size-3 animate-spin" />}
-            </span>
-            <label className="block">
-              <span className="sr-only">Title</span>
-              <input
-                className="orbit-add-title"
-                value={d.title}
-                onChange={(e) => editTitle(e.target.value)}
-                placeholder="Hollow Knight"
-                aria-label="Game title"
-              />
+        <div className="orbit-add-face">
+          <div className="orbit-add-faceart">
+            {cover
+              ? <img src={cover} alt="" />
+              : title && <div className="orbit-plaincover" style={{ '--hue': hashHue(title) } as CSSProperties} aria-hidden><b>{title}</b></div>}
+          </div>
+          <div className="min-w-0">
+            <label className="orbit-field">
+              <span>Name</span>
+              <span className="orbit-inline">
+                <input
+                  autoFocus
+                  className="orbit-input"
+                  value={d.title}
+                  onChange={(event) => editTitle(event.target.value)}
+                  placeholder="Hollow Knight"
+                  aria-label="Game title"
+                />
+                <button type="button" className="orbit-btn-solid" onClick={() => void lookUp(d.title)} disabled={looking || title.length < 2}>
+                  {looking ? 'Looking' : 'Look it up'}
+                </button>
+              </span>
             </label>
-            <p className="orbit-add-sub">
-              {details.developer || details.releaseYear || details.genres
-                ? [details.developer, details.releaseYear, details.genres].filter(Boolean).join(' · ')
-                : match
-                  ? 'The catalogue found a title. Check what it brought back below.'
-                  : 'Type a name, or point Orbit at the program, and it fills in what it can.'}
-            </p>
-            <div className="orbit-add-faceacts">
-              <button
-                type="button"
-                className="orbit-add-search"
-                onClick={() => void lookUp(d.title)}
-                disabled={looking || d.title.trim().length < 2}
-                title={match ? 'Search for a different match in the catalogue' : 'Search the catalogue for this title'}
-              >
-                {looking ? <LoaderCircle className="size-4 animate-spin" /> : <Search className="size-4" />}
-                {match ? 'Find another match' : 'Search catalogue'}
-              </button>
-              {match && <span className="orbit-add-tagline">{match.name} · app {match.appId}</span>}
-            </div>
-          </div>
-        </header>
-        {dropped.length > 0 && (
-          <div className="space-y-1 rounded-xl border border-fg/25 bg-fg/8 px-3 py-2 text-xs">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-muted">Dropped on Orbit:</span>
-              {dropped.map((p) => (
-                <span key={p} className="max-w-[18rem] truncate font-mono">
-                  {p}
-                </span>
-              ))}
-            </div>
-            {dropped.some((p) => /\.lnk$/i.test(p)) && (
-              <p className="flex items-start gap-1.5 text-amber-300">
-                <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
-                A Windows shortcut does not say where the program lives. Browse for the game's .exe instead.
-              </p>
-            )}
-          </div>
-        )}
-
-        {/* What Orbit made of the drop, before anything is saved. The title is
-            editable right here, and a wrong guess is one click to replace. */}
-        {looked && (
-          <section className="orbit-addfound">
-            <p className="orbit-addfound-lede">
-              {looking
-                ? 'Checking the catalogue…'
-                : match
-                  ? 'What the catalogue said about this game. Every field can be corrected.'
-                  : 'No exact match. Fill in what you know, or search again above.'}
-            </p>
-
+            {looked && !looking && !match && <p className="orbit-setnote mt-2">No store page has that name. You can add it anyway.</p>}
             {matches.length > 1 && (
-              <div className="space-y-1.5 border-t border-line/70 pt-3">
-                <p className="orbit-add-kicker">Choose the right match</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {matches.slice(0, 5).map((m) => (
-                    <button
-                      key={m.appId}
-                      type="button"
-                      onClick={() => void takeMatch(m)}
-                      title={m.name}
-                      className={`flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition ${
-                        m.appId === match?.appId
-                          ? 'border-fg/25 bg-fg/8 text-fg'
-                          : 'border-line bg-panel/60 text-muted hover:border-muted/55 hover:text-fg'
-                      }`}
-                    >
-                      {m.coverUrl && <img src={m.coverUrl} alt="" className="h-4 w-6 shrink-0 rounded-sm object-cover" />}
-                      <span className="truncate">{m.name}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="orbit-addfound-grid">
-              <label className="block">
-                <span className={labelCls}>Developer / author</span>
-                <input
-                  className={inputCls}
-                  value={details.developer}
-                  onChange={(e) => editDetails('developer', e.target.value)}
-                  placeholder="Studio or creator"
-                />
-              </label>
-              <label className="block">
-                <span className={labelCls}>Release year</span>
-                <input
-                  className={inputCls}
-                  value={details.releaseYear}
-                  onChange={(e) => editDetails('releaseYear', e.target.value)}
-                  placeholder="2024"
-                  inputMode="numeric"
-                />
-              </label>
-              <label className="block">
-                <span className={labelCls}>Score out of 100</span>
-                <input
-                  className={inputCls}
-                  value={details.rating}
-                  onChange={(e) => editDetails('rating', e.target.value)}
-                  placeholder="Optional"
-                  inputMode="decimal"
-                />
-              </label>
-              <label className="block">
-                <span className={labelCls}>Genres</span>
-                <input
-                  className={inputCls}
-                  value={details.genres}
-                  onChange={(e) => editDetails('genres', e.target.value)}
-                  placeholder="Action, RPG"
-                />
-              </label>
-              <label className="block sm:col-span-2">
-                <span className={labelCls}>Description</span>
-                <textarea
-                  className={`${inputCls} min-h-20 resize-y`}
-                  value={details.summary}
-                  onChange={(e) => editDetails('summary', e.target.value)}
-                  placeholder="A short description, if you want one."
-                />
-              </label>
-              <label className="block sm:col-span-2">
-                <span className={labelCls}>Store cover image URL</span>
-                <input
-                  className={inputCls}
-                  value={details.coverUrl}
-                  onChange={(e) => editDetails('coverUrl', e.target.value)}
-                  placeholder="Paste a cover URL or choose a local image below"
-                  spellCheck={false}
-                />
-              </label>
-              <label className="block sm:col-span-2">
-                <span className={labelCls}>Background image URL (optional)</span>
-                <input
-                  className={inputCls}
-                  value={details.backgroundUrl}
-                  onChange={(e) => editDetails('backgroundUrl', e.target.value)}
-                  placeholder="Wide art for the game's detail page"
-                  spellCheck={false}
-                />
-              </label>
-            </div>
-          </section>
-        )}
-
-        <section className="orbit-addgroup">
-          <header className="orbit-editsection-head">
-            <h4 className="orbit-editsection-title">Artwork</h4>
-            <p className="orbit-editsection-note">
-              A cover is a portrait poster; a backdrop is the wide picture behind the title. The catalogue&apos;s
-              covers are offered below, and either can be a file on this PC instead.
-            </p>
-          </header>
-        <PortraitBrowser
-          resetKey={title}
-          disabled={title.trim().length < 2}
-          selected={details.coverUrl}
-          load={(page) => findArtworkChoices(title, match?.appId ?? coverAppId, page)}
-          onFound={(found) => {
-            if (found.appId) setCoverAppId(found.appId);
-          }}
-          onChoose={(pick) => {
-            editDetails('coverUrl', pick.url);
-            set('coverPath', null);
-          }}
-        />
-
-        {!d.exePath.trim() && (
-          <p className="orbit-addnote">
-            With no program, this game is only timed: Orbit runs the clock and you start it yourself. You can point it
-            at a program later from the game's own page.
-          </p>
-        )}
-
-        {/* Only the program is asked for. The folder around it, the drive it
-            sits on and its size all come from that one path, so asking for them
-            as well was three questions with only one right answer each. */}
-        <section className="orbit-addgroup">
-          <span className={labelCls}>Where the game lives</span>
-          <div className="flex gap-2">
-            <label className="block flex-1">
-              <span className={labelCls}>Program</span>
-              <input
-                className={inputCls}
-                value={d.exePath}
-                onChange={(e) => set('exePath', e.target.value)}
-                placeholder="D:\Games\Hollow Knight\hollow_knight.exe"
-                spellCheck={false}
-              />
-            </label>
-            <button type="button" className={`${btnBrowse} mt-5 flex items-center gap-2`} onClick={() => void browseExe()}>
-              <FolderOpen className="size-4" />
-              Browse…
-            </button>
-          </div>
-          {d.installDir && (
-            <p className="truncate font-mono text-[11px] text-muted" title={d.installDir}>
-              {d.installDir}
-            </p>
-          )}
-          {/* A folder with several programs in it: the biggest leads, and the
-              rest are there so a helper is never mistaken for the game. */}
-          {programs.length > 1 && (
-            <div className="space-y-1 pt-1">
-              <span className="text-[11px] text-muted">Orbit found more than one program here. Which one starts it?</span>
-              <div className="max-h-40 space-y-1 overflow-y-auto">
-                {programs.map((p) => (
-                  <button
-                    key={p.exePath}
-                    type="button"
-                    onClick={() => void takeExe(p.exePath)}
-                    className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2 py-1 text-left text-[11px] ${
-                      p.exePath === d.exePath ? 'border-fg/25 text-fg' : 'border-line text-muted hover:border-muted/55 hover:text-fg'
-                    }`}
-                  >
-                    <span className="truncate font-mono">{baseName(p.exePath)}</span>
-                    <span className="shrink-0">{fmtBytes(p.sizeBytes)}</span>
-                  </button>
+              <div className="orbit-setchips mt-3" role="group" aria-label="Which game is it?">
+                {matches.slice(0, 5).map((choice) => (
+                  <button key={choice.appId} type="button" aria-pressed={choice.appId === match?.appId} onClick={() => void takeMatch(choice)}>{choice.name}</button>
                 ))}
               </div>
-            </div>
-          )}
-          {/* Where a game with nothing to point at ends up, said before it is
-              added rather than discovered afterwards in the Library. */}
-          {!d.exePath.trim() && !d.installDir.trim() && (
-            <p className="text-[11px] text-muted">
-              With no program and no folder this stays on the Backlog, with the rest of what you have not installed
-              yet. It can be pointed at a program later from its own page.
-            </p>
-          )}
-        </section>
+            )}
+          </div>
+        </div>
 
-        <div className="flex gap-2">
-          <label className="block flex-1">
-            <span className={labelCls}>Cover image (optional)</span>
-            <div className="flex items-center gap-2">
-              {/* A preview of what the tile will look like. The store's cover
-                  wins until a file is chosen, and with neither this is the
-                  initials placeholder the library falls back to. */}
-              {d.coverPath ? (
-                <img src={fileSrc(d.coverPath)} alt="" className="h-12 w-9 shrink-0 rounded bg-black object-cover" />
-              ) : storeCover ? (
-                <img src={storeCover} alt="" className="h-12 w-9 shrink-0 rounded bg-black object-cover" />
-              ) : (
-                <div
-                  className="grid h-12 w-9 shrink-0 place-items-center rounded border border-line text-[11px] font-semibold text-fg/85"
-                  style={{
-                    background: `radial-gradient(circle at 32% 16%, hsl(${hashHue(d.title || 'Orbit')} 38% 38% / .42), transparent 64%), linear-gradient(165deg, var(--c-panel2), var(--c-panel))`,
-                  }}
-                  title="The placeholder used until artwork is found"
-                >
-                  {initials(d.title || 'Orbit')}
-                </div>
-              )}
+        <section>
+          <h3>Where it is</h3>
+          <label className="orbit-field">
+            <span>Program</span>
+            <span className="orbit-inline">
               <input
-                className={inputCls}
-                value={d.coverPath ?? ''}
-                onChange={(e) => set('coverPath', e.target.value || null)}
-                placeholder={storeCover ? 'Using the store cover' : 'Leave empty and Orbit will look for it'}
+                className="orbit-input"
+                value={d.exePath}
+                onChange={(event) => set('exePath', event.target.value)}
+                placeholder={desktopOs() === 'linux' ? '/home/you/Games/Hollow Knight/hollow_knight' : 'D:\\Games\\Hollow Knight\\hollow_knight.exe'}
                 spellCheck={false}
               />
-              <button type="button" className={`${btnBrowse} flex items-center gap-2`} onClick={() => void browseCover()}>
-                <FolderOpen className="size-4" />
-                Browse…
-              </button>
+              <button type="button" className="orbit-btn-solid" disabled={!native} onClick={() => void browseExe()}>Browse</button>
+            </span>
+          </label>
+          {d.installDir && <p className="orbit-setnote mt-2 break-all">{d.installDir}</p>}
+          {!d.exePath.trim() && !d.installDir.trim() && (
+            <p className="orbit-setnote mt-2">Without a program the game goes on the Backlog. You can choose one later.</p>
+          )}
+          {dropped.some((path) => /\.lnk$/i.test(path)) && (
+            <p className="orbit-setproblem">A Windows shortcut does not say where the game is. Choose its .exe instead.</p>
+          )}
+          {programs.length > 1 && (
+            <div className="orbit-add-programs" role="group" aria-label="Which program starts the game?">
+              <p className="orbit-setnote">There are several programs here. Which one starts the game?</p>
+              {programs.map((program) => (
+                <button key={program.exePath} type="button" aria-pressed={program.exePath === d.exePath} onClick={() => void takeExe(program.exePath)}>
+                  <span className="truncate">{baseName(program.exePath)}</span>
+                  <span className="shrink-0">{fmtBytes(program.sizeBytes)}</span>
+                </button>
+              ))}
             </div>
-          </label>
-        </div>
-
+          )}
         </section>
 
-        <section className="orbit-addgroup">
-          <header className="orbit-editsection-head">
-            <h4 className="orbit-editsection-title">Where it sits</h4>
-            <p className="orbit-editsection-note">
-              How the library files it. Only the size is a guess: everything else is your call.
-            </p>
-          </header>
-        <div className="orbit-add-facts">
-          <label className="block">
-            <span className={labelCls}>Size (GB)</span>
+        <section>
+          <h3>Cover</h3>
+          <div className="orbit-inline mb-3">
             <input
-              type="number"
-              min={0}
-              step={0.1}
-              className={inputCls}
-              value={d.sizeGb}
-              onChange={(e) => set('sizeGb', Number(e.target.value))}
+              className="orbit-input"
+              value={d.coverPath ?? ''}
+              onChange={(event) => set('coverPath', event.target.value || null)}
+              placeholder={storeCover ? 'Using the store cover' : 'Orbit looks for one'}
+              aria-label="Cover file"
+              spellCheck={false}
             />
-          </label>
-          <label className="block">
-            <span className={labelCls}>Status</span>
-            <Select
-              value={d.status}
-              onChange={(v) => set('status', v)}
-              ariaLabel="Where this game starts out"
-              options={[
-                { value: 'backlog', label: 'Backlog' },
-                { value: 'playing', label: 'Playing now' },
-                { value: 'completed', label: 'Completed' },
-                { value: 'dropped', label: 'Dropped' },
-              ]}
-            />
-          </label>
-          <div className="flex items-end pb-1.5">
-            <CheckboxInline checked={d.favorite} onChange={(v) => set('favorite', v)} label="Favorite" />
+            <button type="button" className="orbit-btn-solid" disabled={!native} onClick={() => void browseCover()}>Browse</button>
           </div>
-          <label className="block">
-            <span className={labelCls}>Notes</span>
-            <input className={inputCls} value={d.notes} onChange={(e) => set('notes', e.target.value)} placeholder="optional" />
-          </label>
-        </div>
+          <PortraitBrowser
+            resetKey={title}
+            disabled={title.length < 2}
+            selected={details.coverUrl}
+            load={(page) => findArtworkChoices(title, match?.appId ?? coverAppId, page)}
+            onFound={(found) => {
+              if (found.appId) setCoverAppId(found.appId);
+            }}
+            onChoose={(pick) => {
+              editDetails('coverUrl', pick.url);
+              set('coverPath', null);
+            }}
+          />
         </section>
 
-        {!native && (
-          <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-            This is a browser preview, so the Browse buttons do nothing and nothing is launched. Run Orbit with
-            <code className="mx-1">npm run tauri dev</code> for the real thing.
-          </p>
+        <section>
+          <h3>In your library</h3>
+          <div className="orbit-add-grid">
+            <label className="orbit-field">
+              <span>Status</span>
+              <Select value={d.status} onChange={(status) => set('status', status)} ariaLabel="Status" options={STATUS_OPTIONS} />
+            </label>
+            <label className="orbit-field">
+              <span>Size in GB</span>
+              <input type="number" min={0} step={0.1} className="orbit-input" value={d.sizeGb} onChange={(event) => set('sizeGb', Number(event.target.value))} />
+            </label>
+            <label className="orbit-field is-wide">
+              <span>Notes</span>
+              <input className="orbit-input" value={d.notes} onChange={(event) => set('notes', event.target.value)} />
+            </label>
+            <CheckboxInline checked={d.favorite} onChange={(favorite) => set('favorite', favorite)} label="Favorite" />
+          </div>
+        </section>
+
+        {looked && (
+          <details>
+            <summary>Details</summary>
+            <div className="orbit-add-grid">
+              {text('developer', 'Developer')}
+              {text('releaseYear', 'Year', '2017')}
+              {text('rating', 'Score out of 100')}
+              {text('genres', 'Genres', 'Action, Platformer')}
+              <label className="orbit-field is-wide">
+                <span>About</span>
+                <textarea className="orbit-input orbit-textarea" value={details.summary} onChange={(event) => editDetails('summary', event.target.value)} />
+              </label>
+              {text('coverUrl', 'Cover from the web', 'https://', true)}
+              {text('backgroundUrl', 'Wide picture from the web', 'https://', true)}
+            </div>
+          </details>
         )}
 
+        <p className="orbit-setnote">
+          To add many at once, use <button type="button" className="underline underline-offset-4" onClick={onOpenLaunchers}>Launchers</button>.
+        </p>
         <button type="submit" className="hidden" />
-
-        {/* Every local game library, including a reviewable drive scan, lives in one picker. */}
-        <section className="orbit-addgroup">
-          <header className="orbit-editsection-head">
-            <h4 className="orbit-editsection-title">Game libraries</h4>
-            <p className="orbit-editsection-note">
-              Point Orbit at an installed library and review what it finds before anything is added.
-            </p>
-          </header>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <button type="button" onClick={onScanFolder} className="orbit-sourcecard">
-              <span className="orbit-sourcecard-icon is-accent">
-                <HardDrive className="size-5" />
-              </span>
-              <span className="orbit-sourcecard-copy">
-                <b>Drive or folder</b>
-                <em>Scan any folder of games</em>
-              </span>
-              <Download className="orbit-sourcecard-go" />
-            </button>
-            {LAUNCHERS.filter((launcher) => launcherOn(launcher.id, desktopOs())).map((launcher) => (
-              <button
-                key={launcher.id}
-                type="button"
-                onClick={() => onImportLauncher(launcher.id)}
-                disabled={!canScan(launcher)}
-                title={canScan(launcher) ? undefined : NOT_SCANNABLE_NOTE}
-                className="orbit-sourcecard"
-              >
-                <span
-                  className="orbit-sourcecard-icon"
-                  style={{ color: launcher.color, borderColor: `${launcher.color}55` }}
-                >
-                  <LauncherIcon launcher={launcher.id} className="size-[18px]" />
-                </span>
-                <span className="orbit-sourcecard-copy">
-                  <b>{launcher.id}</b>
-                  <em>{canScan(launcher) ? 'Installed games' : 'Streaming, nothing to scan'}</em>
-                </span>
-                {canScan(launcher) ? (
-                  <Download className="orbit-sourcecard-go" />
-                ) : (
-                  <span className="orbit-sourcecard-tag">streaming</span>
-                )}
-              </button>
-            ))}
-          </div>
-        </section>
       </form>
     </Modal>
   );
-}
-
-/** The three letters the library shows for a game with no artwork. */
-function initials(title: string): string {
-  return title
-    .split(/\s+/)
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 3)
-    .toUpperCase();
 }
 
 function blank(): Draft {

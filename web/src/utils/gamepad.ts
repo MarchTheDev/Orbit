@@ -18,7 +18,7 @@ export type PadAction =
   | 'right'
   | 'activate'
   | 'back'
-  | 'play'
+  | 'play' | 'search' | 'details'
   | 'page-left'
   | 'page-right';
 
@@ -48,6 +48,8 @@ export function padEdges(previous: PadSnapshot | null, next: PadSnapshot): PadAc
   const pressed = (index: number) => next.buttons[index] === true && previous?.buttons[index] !== true;
   if (pressed(0)) actions.push('activate');
   if (pressed(1)) actions.push('back');
+  if (pressed(2)) actions.push('search');
+  if (pressed(3)) actions.push('details');
   if (pressed(9)) actions.push('play');
   if (pressed(4)) actions.push('page-left');
   if (pressed(5)) actions.push('page-right');

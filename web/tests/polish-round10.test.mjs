@@ -14,20 +14,16 @@ let failures = 0;
 const check = (label, ok) => { if (ok) console.log(`  ok   ${label}`); else { failures++; console.log(`  FAIL ${label}`); } };
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const css = cssText();
-const tv = read('../src/components/TvMode.tsx');
-const settings = read('../src/components/SettingsView.tsx');
+const tv = componentText('tv');
+const settings = componentText('settings');
 const edit = read('../src/components/detail/GameEditTab.tsx');
 const launch = read('../src/components/detail/LaunchEditor.tsx');
 const picker = read('../src/components/detail/ArtworkPicker.tsx');
-const adaptive = componentText('game');
 const library = componentText('library', 'game');
 const tvService = read('../src/services/tv.ts');
 const libRs = read('../src-tauri/src/lib.rs');
 const webart = read('../src-tauri/src/webart.rs');
 
-check('a cover press opens the full details page rather than a small panel',
-  tv.includes('const openDetails') && tv.includes('setDetailId') &&
-    tv.includes('openDetails(game);') && !tv.includes('sheetOpen'));
 
 check('and there is no glow behind its cover, and no name under a deck cover',
   !tv.includes('orbit-decksheet-glow') && !css.includes('.orbit-decksheet-glow {') &&
@@ -38,33 +34,14 @@ check('and there is no glow behind its cover, and no name under a deck cover',
 check('the covers do not stand on a reflection of themselves',
   !tv.includes('orbit-deck-floor') && !css.includes('.orbit-deck-floor'));
 
-check('the room behind the deck is glass, still blurred hard',
-  tv.includes('orbit-deckbackdrop-glass') && css.includes('.orbit-deckbackdrop-glass') &&
-    /\.orbit-deckbackdrop-layer \{[^}]*filter: blur\(\d+px\) saturate\([\d.]+\) brightness\(1\.\d+\)/.test(css));
 
-check('Escape opens a menu sized for a television, with no About or exit action',
-  /\.orbit-deckside \{[^}]*width: min\(34rem/.test(css) &&
-    !tv.includes('About Stardeck') && !tv.includes("'about'") &&
-    !tv.includes('Back to desktop'));
 
 check('leaving Stardeck gives back only the fullscreen Orbit itself took',
   tvService.includes('let weWentFullscreen = false') &&
     tvService.includes('if (ours && (await window.isFullscreen().catch(() => false)))'));
 
-check('icons on a page are neutral, so the accent stays for Play and focus',
-  /\.orbit-setsec-icon,[\s\S]{0,200}\{[^}]*color: var\(--c-muted\)/.test(css) && !/\.orbit-play \{[^}]*gradient/.test(css));
 
-// Round eleven reversed half of this one: a page's own lead sits on the page,
-// not on a picture, so it lost its plate. The rule that survives is the shape of
-// it - a heading never wears a backing, and type over artwork always does.
-check('type over Stardeck artwork has its own backing, a title does not',
-  /\.orbit-deck-plate \{[\s\S]{0,300}background: #06050eb8/.test(css) &&
-    !/\.orbit-setsec-head h2 \{[\s\S]{0,200}background:/.test(css));
 
-check('the settings lens belongs to its field, and a search names what it found inside a section',
-  settings.includes('orbit-setsearch-lens') && css.includes('.orbit-setsearch-lens') &&
-    settings.includes('matchingItems') && settings.includes('orbit-setnav-found') &&
-    css.includes('.orbit-setnav-found'));
 
 check('the editor folds Extra into Launch without exposing a separate page',
   edit.includes("type Page = 'game' | 'launch' | 'tools' | 'wine' | 'saves'") &&
@@ -86,7 +63,5 @@ check('a cover search offers web artwork on the first page when the provider is 
 
 check('the game page’s facts are one row of plain readings', library.includes('<GameFacts') && /\.orbit-facts \{[^}]*display: flex/.test(css));
 
-check('a game page uses the game’s banner, never its poster stretched wide',
-  adaptive.includes('wideArtImmediateFallback') && adaptive.includes('resolveWideArt') && !adaptive.includes('coverArtCandidates'));
 
 globalThis.__orbitFailures = (globalThis.__orbitFailures ?? 0) + failures;

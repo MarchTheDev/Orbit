@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Check, MoreHorizontal, Square, Star } from 'lucide-react';
+import { GameJournal } from '../journal/GameJournal';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { Check, MoreHorizontal, Pencil, Square, Star } from 'lucide-react';
 import type { ActiveSession, Game } from '../../types';
 import { markPadFocus, padJustActivated } from '../../hooks/useGamepad';
 import type { MenuItem } from '../ui/ContextMenu';
@@ -7,24 +8,32 @@ import { Popover } from '../ui/Popover';
 import { cn } from '../../utils/cn';
 import { AchievementsTab } from './AchievementsTab';
 import { GameCaptures } from './GameCaptures';
-import { GameFacts } from './GameFacts';
-import { GameHero } from './GameHero';
-import { GameLogView } from './GameLogView';
-import { GameOverview } from './GameOverview';
+import { GameFiles } from './GameFiles';
+import { GamePoster } from './GamePoster';
 import { GameSessions } from './GameSessions';
+import { GameStory } from './GameStory';
+import { LazySection } from './LazySection';
 import { PlayButton } from './PlayButton';
 
-const TABS = [
-  { id: 'overview', label: 'Overview' },
+const SECTIONS = [
+  { id: 'story', label: 'Story' },
   { id: 'journal', label: 'Journal' },
+  { id: 'time', label: 'Time' },
   { id: 'achievements', label: 'Achievements' },
-  { id: 'sessions', label: 'Sessions' },
   { id: 'captures', label: 'Captures' },
+  { id: 'files', label: 'Files and launch' },
 ] as const;
-type GameTab = (typeof TABS)[number]['id'];
+const anchor = (id: (typeof SECTIONS)[number]['id']) => `orbit-game-${id}`;
+
+/** The section at the top of the window, or the last one that has gone past it. */
+function sectionInView(page: HTMLElement): number {
+  const top = (page.closest('.orbit-scroll')?.getBoundingClientRect().top ?? 0) + 120;
+  const reached = SECTIONS.filter((section) => (page.querySelector(`#${anchor(section.id)}`)?.getBoundingClientRect().top ?? Infinity) <= top);
+  return reached.length - 1;
+}
 
 /**
- * One game, on a page of its own.
+ * One game: its box on the left, and everything about it on one page.
  *
  * Opened from the Backlog it is about a game somebody is deciding on, so it
  * has nothing in it that starts anything.
@@ -36,6 +45,7 @@ export function GamePage({
   now,
   menu,
   showArtwork,
+  onEdit,
   onUpdate,
   onSetPlaytime,
   onPlay,
@@ -53,8 +63,9 @@ export function GamePage({
   now: number;
   /** The same actions a right click on the game offers. */
   menu: MenuItem[];
-  /** Whether the game's own picture fills the top of the page. */
+  /** Whether the game's own picture fills the poster. */
   showArtwork: boolean;
+  onEdit: () => void;
   onUpdate: (patch: Partial<Game>) => void;
   onSetPlaytime: (totalSecs: number) => Promise<void>;
   onPlay: () => void;
@@ -65,11 +76,9 @@ export function GamePage({
   onChanged: () => void;
   onBack: () => void;
 }) {
-  const [tab, setTab] = useState<GameTab>('overview');
   const page = useRef<HTMLDivElement>(null);
   const own = session?.gameId === game.id ? session : null;
   const liveSecs = own ? Math.max(0, Math.floor((now - own.startedAtMs) / 1000)) : 0;
-  const unlocked = game.achievements?.filter((item) => item.unlocked).length ?? 0;
 
   useCloseOnEscape(onBack);
 
@@ -85,16 +94,18 @@ export function GamePage({
     return () => window.cancelAnimationFrame(frame);
   }, [game.id]);
 
-  // The shoulder buttons walk this page's tabs while it is open. Stopping the
-  // event at once is what keeps the app from changing place as well.
+  const jump = (index: number) => {
+    page.current?.querySelector(`#${anchor(SECTIONS[index].id)}`)?.scrollIntoView({ block: 'start' });
+  };
+
+  // The shoulder buttons walk this page's sections while it is open. Stopping
+  // the event at once is what keeps the app from changing page as well.
   useEffect(() => {
     const onPage = (event: Event) => {
       event.stopImmediatePropagation();
+      if (!page.current) return;
       const step = (event as CustomEvent<string>).detail === 'left' ? -1 : 1;
-      setTab((current) => {
-        const index = TABS.findIndex((item) => item.id === current);
-        return TABS[(index + step + TABS.length) % TABS.length].id;
-      });
+      jump(Math.max(0, Math.min(SECTIONS.length - 1, sectionInView(page.current) + step)));
     };
     window.addEventListener('orbit-pad-page', onPage, true);
     return () => window.removeEventListener('orbit-pad-page', onPage, true);
@@ -102,43 +113,51 @@ export function GamePage({
 
   return (
     <div ref={page} className="orbit-game" data-orbit-game-page={game.id}>
-      <GameHero game={game} showArtwork={showArtwork} onBack={onBack}>
-        <PrimaryAction context={context} game={game} running={own !== null} onUpdate={onUpdate} onPlay={onPlay} onStop={onStop}>
-          <PlayButton game={game} running={own !== null} onPlay={onPlay} onStop={onStop} onRunLaunch={onRunLaunch} onRunCompanion={onRunCompanion} />
-        </PrimaryAction>
-        <button
-          type="button"
-          className={cn('orbit-iconbtn is-large', game.favorite && 'is-favorite')}
-          aria-pressed={game.favorite}
-          aria-label={game.favorite ? 'Remove from favorites' : 'Add to favorites'}
-          title={game.favorite ? 'Remove from favorites' : 'Add to favorites'}
-          onClick={() => onUpdate({ favorite: !game.favorite })}
-        >
-          <Star className="size-5" strokeWidth={1.5} fill={game.favorite ? 'currentColor' : 'none'} />
-        </button>
-        <Popover label="More actions" role="menu" align="start" buttonClassName="orbit-iconbtn is-large" button={<MoreHorizontal className="size-5" strokeWidth={1.5} />}>
-          {(close) => <MenuRows items={menu} onDone={close} />}
-        </Popover>
-        {session && !own && <span className="orbit-hero-note">{session.gameTitle} is still running</span>}
-      </GameHero>
+      <GamePoster game={game} showArtwork={showArtwork} onBack={onBack}>
+        <div className="orbit-poster-play">
+          <PrimaryAction context={context} game={game} running={own !== null} onUpdate={onUpdate} onPlay={onPlay} onStop={onStop}>
+            <PlayButton game={game} running={own !== null} onPlay={onPlay} onStop={onStop} onRunLaunch={onRunLaunch} onRunCompanion={onRunCompanion} />
+          </PrimaryAction>
+        </div>
+        <div className="orbit-poster-actions">
+          <button type="button" className="orbit-poster-btn" onClick={onEdit}>
+            <Pencil className="size-4" strokeWidth={1.5} /> Edit
+          </button>
+          <button
+            type="button"
+            className="orbit-poster-btn"
+            aria-pressed={game.favorite}
+            onClick={() => onUpdate({ favorite: !game.favorite })}
+          >
+            <Star className="size-4" strokeWidth={1.5} fill={game.favorite ? 'currentColor' : 'none'} /> Favorite
+          </button>
+          <Popover label="More actions" role="menu" align="end" className="is-above" buttonClassName="orbit-poster-btn" button={<MoreHorizontal className="size-4" strokeWidth={1.5} />}>
+            {(close) => <MenuRows items={menu} onDone={close} />}
+          </Popover>
+        </div>
+        {session && !own && <p className="orbit-poster-note">{session.gameTitle} is still running</p>}
+      </GamePoster>
 
-      <div className="orbit-game-body">
-        <GameFacts game={game} liveSecs={liveSecs} onStatus={(status) => onUpdate({ status })} />
-        <div className="orbit-tabs" role="tablist" aria-label={game.title}>
-          {TABS.map((item) => (
-            <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)}>
-              {item.label}
-              {item.id === 'achievements' && !!game.achievements?.length && <span>{unlocked}/{game.achievements.length}</span>}
-            </button>
+      <div className="orbit-gamedoc">
+        <nav className="orbit-jump" aria-label={`Sections of ${game.title}`}>
+          {SECTIONS.map((section, index) => (
+            <button key={section.id} type="button" onClick={() => jump(index)}>{section.label}</button>
           ))}
-        </div>
-        <div role="tabpanel" className="orbit-game-panel">
-          {tab === 'overview' && <GameOverview game={game} onUpdate={onUpdate} onFindOnSteam={onFindOnSteam} />}
-          {tab === 'journal' && <GameLogView game={game} onNotes={(notes) => onUpdate({ notes })} />}
-          {tab === 'achievements' && <AchievementsTab game={game} onUpdate={onUpdate} />}
-          {tab === 'sessions' && <GameSessions game={game} session={own} now={now} onSetPlaytime={onSetPlaytime} onChanged={onChanged} />}
-          {tab === 'captures' && <GameCaptures game={game} />}
-        </div>
+        </nav>
+        <section id={anchor('story')}><GameStory game={game} liveSecs={liveSecs} onUpdate={onUpdate} /></section>
+        <section id={anchor('journal')}>
+          <div className="orbit-section-head"><h2>Journal</h2></div>
+          <GameJournal game={game} onNotes={(notes) => onUpdate({ notes })} />
+        </section>
+        <LazySection id={anchor('time')}>
+          <GameSessions game={game} session={own} now={now} onSetPlaytime={onSetPlaytime} onChanged={onChanged} />
+        </LazySection>
+        <LazySection id={anchor('achievements')}><AchievementsTab game={game} onUpdate={onUpdate} /></LazySection>
+        <LazySection id={anchor('captures')}>
+          <div className="orbit-section-head"><h2>Captures</h2></div>
+          <GameCaptures game={game} />
+        </LazySection>
+        <section id={anchor('files')}><GameFiles game={game} onEdit={onEdit} onFindOnSteam={onFindOnSteam} /></section>
       </div>
     </div>
   );

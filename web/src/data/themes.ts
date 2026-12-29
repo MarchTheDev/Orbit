@@ -2,9 +2,8 @@ import type { Theme } from '../types';
 import { ORBIT_BRAND } from './brand';
 export type { Theme } from '../types';
 
-// Orbit themes - named after celestial bodies. `nebula` is the default and
-// keeps its id so a saved choice survives upgrades; only its palette moved, to
-// the graphite room and the lime signal the rest of the interface is drawn in.
+// `nebula` is the default and keeps its id so a saved choice survives upgrades.
+// Its palette is Orbit's current look; the lime one it had before is `orbital`.
 export const THEMES: Theme[] = [
   {
     id: ORBIT_BRAND.themeId,
@@ -19,6 +18,8 @@ export const THEMES: Theme[] = [
     accent2: ORBIT_BRAND.accent2,
     onAccent: ORBIT_BRAND.onAccent,
   },
+  { id: 'daylight', name: 'Daylight', bg: '#ffffff', panel: '#f3f2ef', panel2: '#ecebe8', border: '#dcdad5', text: '#1b1a1d', muted: '#65626a', accent: '#d63d14', accent2: '#a3541f', onAccent: '#ffffff' },
+  { id: 'orbital', name: 'Orbital', bg: '#0a0b0d', panel: '#111214', panel2: '#181a1d', border: '#26282d', text: '#f2f3f5', muted: '#8d9097', accent: '#d3f36b', accent2: '#63c9d6', onAccent: '#141a06' },
   { id: 'eclipse', name: 'Eclipse', bg: '#09090b', panel: '#131316', panel2: '#1c1c21', border: '#2a2a31', text: '#f4f4f5', muted: '#a1a1aa', accent: '#f59e0b', accent2: '#ef4444', onAccent: '#1c1206' },
   // Rubellite follows Eclipse's dark, restrained surfaces with a ruby-pink accent.
   { id: 'rubellite', name: 'Rubellite', bg: '#100a11', panel: '#191019', panel2: '#241722', border: '#3c2938', text: '#f8edf5', muted: '#ad93a7', accent: '#d85b83', accent2: '#9f5baf' },
@@ -30,9 +31,9 @@ export const THEMES: Theme[] = [
   { id: 'solar-flare', name: 'Solar Flare', bg: '#171208', panel: '#241b0c', panel2: '#35270f', border: '#58431c', text: '#fff4d7', muted: '#c7b58b', accent: '#facc15', accent2: '#fb923c', onAccent: '#2b1b05' },
 ];
 
-/** Fonts are local system stacks: no downloads, network requests, or setup. */
+/** Orbit Sans ships with the app and the rest are on the system, so nothing is downloaded. */
 export const FONTS = [
-  { id: 'system', name: 'Orbit Sans', stack: 'Inter, ui-sans-serif, system-ui, sans-serif', sample: 'Clean and familiar' },
+  { id: 'system', name: 'Orbit Sans', stack: '"Sofia Sans Variable", ui-sans-serif, system-ui, sans-serif', sample: 'Narrow titles, open text' },
   { id: 'rounded', name: 'Rounded', stack: '"Trebuchet MS", "Segoe UI", sans-serif', sample: 'Soft and friendly' },
   { id: 'serif', name: 'Editorial', stack: 'Georgia, Cambria, "Times New Roman", serif', sample: 'A book-like feel' },
   { id: 'mono', name: 'Terminal', stack: '"SFMono-Regular", Consolas, "Liberation Mono", monospace', sample: 'Compact and technical' },
@@ -102,4 +103,7 @@ export function applyGlass(on: boolean) {
 export function applyFont(id: string) {
   const font = FONTS.find((candidate) => candidate.id === id) ?? FONTS[0];
   document.documentElement.style.setProperty('--font-sans', font.stack);
+  // The narrow title face belongs to Orbit Sans. Any other choice is used throughout.
+  if (font.id === 'system') document.documentElement.style.removeProperty('--font-title');
+  else document.documentElement.style.setProperty('--font-title', font.stack);
 }

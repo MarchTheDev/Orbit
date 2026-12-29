@@ -9,7 +9,7 @@ import { cn } from '../../utils/cn';
 import { Cover } from '../ui/Cover';
 import { OrbitRing } from '../ui/OrbitRing';
 
-const CORNER_PX = { square: 0, soft: 8, round: 18 } as const;
+const CORNER_PX = { square: 0, soft: 6, round: 18 } as const;
 
 export interface ShelfActions {
   onOpen: (id: string) => void;
@@ -21,7 +21,7 @@ export interface ShelfActions {
   onSelect: (id: string, range: boolean) => void;
 }
 
-interface ShelfProps {
+export interface ShelfProps {
   games: Game[];
   runningId: string | null;
   selecting: boolean;

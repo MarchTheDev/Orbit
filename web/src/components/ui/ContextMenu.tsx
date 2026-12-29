@@ -100,7 +100,7 @@ export function ContextMenu({
         if (item.kind === 'sep') return <div key={i} className="my-1 h-px bg-line" />;
         if (item.kind === 'label') {
           return (
-            <p key={i} className="px-2.5 pb-1 pt-2 text-[11px] text-muted">
+            <p key={i} className="px-2.5 pb-1 pt-2 text-xs text-muted">
               {item.label}
             </p>
           );
@@ -117,7 +117,7 @@ export function ContextMenu({
               item.onSelect?.();
             }}
             className={cn(
-              'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-[13px] transition',
+              'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm transition',
               item.danger ? 'text-rose-400' : 'text-fg',
               item.disabled
                 ? 'cursor-not-allowed opacity-40'

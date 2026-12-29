@@ -184,7 +184,7 @@ export function MoveDriveModal({ game, folders, onClose, job, onStartMove, onMin
                     ? 'Checking the copy…'
                     : `Copying files… ${Math.round(progress * 100)}%`}
               </p>
-              <p className="mt-0.5 text-[11px] text-muted">
+              <p className="mt-0.5 text-xs text-muted">
                 Do not close Orbit until this finishes. You can close this window: the move carries on.
               </p>
             </div>

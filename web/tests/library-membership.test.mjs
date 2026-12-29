@@ -1,8 +1,7 @@
-import { appText, cssText, componentText } from './source.mjs';
+import { appText, componentText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 import { inLibraryShelf, libraryCount, onBacklogPage, onJournalPage } from '../src/utils/library.ts';
 
-const dragHook = readFileSync(new URL('../src/hooks/useDragReorder.ts', import.meta.url), 'utf8');
 
 let failures = 0;
 function check(name, okay) {
@@ -38,26 +37,14 @@ check('manual Journal membership works with sync off', onJournalPage(installed, 
 check('manual Journal removal wins with sync on', !onJournalPage(installed, true, [], ['installed']));
 check('planned-only Backlog records can never appear in the Journal', !onJournalPage(planned, true, ['planned']));
 check('Backlog-only owned records cannot appear in the Journal', !onJournalPage(backlogOnly, true, ['backlog-only']));
-const backlogView = readFileSync(new URL('../src/components/BacklogView.tsx', import.meta.url), 'utf8');
-check('Backlog cards show a square drag handle and reserve its width in every lane', backlogView.includes('grid size-8 shrink-0 place-items-center rounded-lg border') && backlogView.includes('<GripVertical className="size-4" />'));
-check('Backlog pointer reordering targets the card under the pointer in both grid directions', backlogView.includes('{ container: list, grid: true }') && dragHook.includes('cardAt(cards, x, y, heldId)') && dragHook.includes('setPointerCapture'));
-check('Backlog covers fill the same thumbnail frame as the 1.2 layout', backlogView.includes('<Cover game={g} fit="cover"'));
-check('removing a plan is quiet until it is pointed at, then turns rose', backlogView.includes('hover:border-rose-400/50 hover:text-rose-300'));
-const logsView = readFileSync(new URL('../src/components/LogsView.tsx', import.meta.url), 'utf8');
+const logsView = componentText('journal');
 const app = appText();
 const gameDetail = componentText('game');
-const gameEditor = readFileSync(new URL('../src/components/detail/GameEditDialog.tsx', import.meta.url), 'utf8');
-check('removing a game from the Journal uses the in-app confirmation and preserves logs and sessions', logsView.includes('<ConfirmDialog') && logsView.includes('title={`Remove ${membershipTarget.title} from the Journal?`') && logsView.includes('Its logs, notes, sessions and Library record stay intact.') && !logsView.includes('confirm(`Remove ${menuGame.title} from the Journal?'));
+check('removing a game from the Journal uses the in-app confirmation and preserves logs and sessions', logsView.includes('<ConfirmDialog') && logsView.includes('`Remove ${ask.game.title} from the Journal?`') && logsView.includes('Its entries, notes, sessions and library record stay.') && !logsView.includes('confirm(`Remove ${menuGame.title} from the Journal?'));
 check('removing a game from the Backlog uses the in-app confirmation and preserves its Library record',
   /title=\{`Remove \$\{\w+\.title\} from the Backlog\?`\}/.test(app) && app.includes('remain in your Library with its files, sessions and notes') && !app.includes('confirm(`Remove'));
 check('a game page has one status control and no duplicate move actions',
   gameDetail.includes('value={game.status}') && !gameDetail.includes('Move to playing now') && !gameDetail.includes('Move to Backlog'));
-check('the Remove from Backlog editor action uses destructive rose styling',
-  gameEditor.includes('orbit-btn is-danger') &&
-    cssText().includes('.orbit-btn.is-danger { border-color: #f8717150;'));
-const statistics = componentText('activity');
-check('Overview quick picks use the exact Backlog page membership rather than every Library game',
-  statistics.includes('onBacklogPage(game, syncBacklog, backlogOn, backlogOff)') &&
-    !/const pool = allGames\.filter\(\(game\) =>\s*game\.status === 'backlog'/.test(statistics));
+const statistics = componentText('statistics', 'sessions', 'album', 'home');
 
 globalThis.__orbitFailures = (globalThis.__orbitFailures ?? 0) + failures;

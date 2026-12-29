@@ -1,210 +1,63 @@
-/* The menu the burger opens. It takes the page's panel colour rather than a
-   blur: the bar behind it is already translucent, and two blurs stack badly. */
-
 /* ------------------------------------------------- the shared page shape */
 
-/* Readings on one rule, as the game page draws its telemetry. */
-.orbit-telemetry {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  border-top: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
-}
-.orbit-telemetry-cell {
-  min-width: 0;
-  padding: 12px 18px;
-  border-right: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
-}
-.orbit-telemetry-cell:last-child { border-right: 0; }
-.orbit-telemetry-cell > p {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--c-muted);
-}
-.orbit-telemetry-cell > b {
-  display: block;
-  margin-top: 5px;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -.02em;
-  font-variant-numeric: tabular-nums;
-}
-.orbit-telemetry-cell > span {
-  display: block;
-  margin-top: 2px;
-  overflow: hidden;
-  font-size: 12px;
-  color: var(--c-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+/* Readings in a line: a small label and a large number. */
+.orbit-telemetry { display: flex; flex-wrap: wrap; gap: 20px 48px; }
+.orbit-telemetry-cell { min-width: 0; }
+.orbit-telemetry-cell > p, .orbit-telemetry-cell > span { color: var(--c-muted); font-size: 13px; line-height: 20px; }
+.orbit-telemetry-cell > span { display: block; }
+.orbit-telemetry-cell > b { display: block; font: 700 40px/44px var(--font-title); font-variant-numeric: tabular-nums; }
 
-/* A named section of a page: a held label on a hairline, then its contents.
-   This is what replaced the floating cards on Sessions, Journal, Backlog and
-   Storage, which each had their own radius, padding and border colour. */
-.orbit-panelblock { min-width: 0; margin-top: 32px; }
-.orbit-panelblock-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 40px;
-  padding: 0 0 8px;
-  border-bottom: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
-}
-.orbit-panelblock-head > h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--c-text);
-}
-.orbit-panelblock-head > h2 svg { color: var(--c-muted); }
+/* A named part of a page. */
+.orbit-panelblock { min-width: 0; margin-top: 44px; }
+.orbit-panelblock-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 36px; margin-bottom: 12px; }
+.orbit-panelblock-head > h2 { display: flex; align-items: center; gap: 8px; }
+.orbit-panelblock-head > h2 svg { display: none; }
 .orbit-panelblock-head > :not(h2) { margin-left: auto; }
-.orbit-panelblock-body { padding-top: 12px; }
 
-/* A row inside a page: one thing, on its own line, with its readings on the
-   right. The rule is the row's own bottom edge, so a list of them reads as a
-   table rather than as a stack of cards. */
+/* One thing on its own line, with its readings on the right. */
 .orbit-row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding: 10px 12px 10px 10px;
+  gap: 16px;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 10px 8px;
   border: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--c-text) 6%, transparent);
-  border-radius: 10px;
+  border-bottom: 1px solid var(--hairline);
   background: none;
   color: inherit;
   text-align: left;
-  transition: background-color .12s var(--ease-snap);
 }
 .orbit-row:last-child { border-bottom-color: transparent; }
-.orbit-row:hover { background: color-mix(in srgb, var(--c-text) 4.5%, transparent); }
-.orbit-row:focus-visible {
-  outline: 2px solid var(--c-accent);
-  outline-offset: -2px;
-}
+.orbit-row:hover { background: var(--raise); }
+.orbit-row:focus-visible { outline-offset: -2px; }
 
-/* An empty page or section: a rule, a quiet word, and a way to fix it. */
-.orbit-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 48px 24px;
-  border: 1px dashed color-mix(in srgb, var(--c-text) 12%, transparent);
-  border-radius: 14px;
-  text-align: center;
-  color: var(--c-muted);
-}
-.orbit-empty > svg { opacity: .55; }
-.orbit-empty > p:first-of-type {
-  font-size: 13px;
-  font-weight: 600;
-  color: color-mix(in srgb, var(--c-text) 85%, transparent);
-}
-.orbit-empty > p + p { font-size: 12px; }
+/* An empty page or section: a plain word, and a way to fix it. */
+.orbit-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px 0 24px; color: var(--c-muted); }
+.orbit-empty > svg { display: none; }
+.orbit-empty > p:first-of-type { color: var(--c-text); font-weight: 600; }
 
-/* The column a page's contents sit in, once its heading is above them. */
-/* The Backlog's times, on one quiet rule: four readings, not a card. */
-.orbit-backlogtimes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 24px;
-  padding: 11px 2px;
-  border-top: 1px solid color-mix(in srgb, var(--c-text) 8%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--c-text) 8%, transparent);
-  font-size: 12px;
-  color: var(--c-muted);
-}
-.orbit-backlogtimes b { color: var(--c-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.orbit-panelhint { margin-bottom: 8px; color: var(--c-muted); font-size: 14px; }
 
-.orbit-panelhint { margin-bottom: 6px; font-size: 12px; line-height: 1.5; color: var(--c-muted); }
-.orbit-panelcount { font-size: 12px; color: var(--c-muted); font-variant-numeric: tabular-nums; }
-
-/* A quiet action, for the second button in a row of them. */
+/* The second button in a row of them. */
 .orbit-btnquiet {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 11px;
-  border-radius: 9px;
-  border: 1px solid color-mix(in srgb, var(--c-text) 12%, transparent);
-  background: none;
-  color: var(--c-muted);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color .12s var(--ease-snap), border-color .12s var(--ease-snap), background-color .12s var(--ease-snap);
-}
-.orbit-btnquiet:hover {
-  border-color: color-mix(in srgb, var(--c-text) 24%, transparent);
-  color: var(--c-text);
-}
-.orbit-btnquiet:disabled { opacity: .4; cursor: default; }
-/* The same button when what it does takes something away. */
-.orbit-btnquiet-danger:hover {
-  border-color: color-mix(in srgb, #f87171 55%, transparent);
-  color: #fca5a5;
-}
-
-/* -------------------------------------------------------------- a game's log
-
-   The log is a list of things that happened, so it is drawn as one: a hairline
-   down the left with a mark on it per entry, the day beside the mark, and what
-   was written where the reading happens. It used to be a table of monospace
-   timestamps with a grip and two buttons on every row, which is a database view
-   of somebody's diary. */
-.orbit-logview { display: flex; flex-direction: column; min-width: 0; }
-.orbit-logfield {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--c-muted);
-}
-/* The rule the entries hang from. */
-.orbit-logquick {
-  padding: 3px 9px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--c-text) 12%, transparent);
-  background: none;
-  color: var(--c-muted);
-  font-size: 12px;
-  cursor: pointer;
-  transition: color .12s var(--ease-snap), border-color .12s var(--ease-snap), background-color .12s var(--ease-snap);
-}
-.orbit-logquick:hover {
-  color: var(--c-text);
-  border-color: color-mix(in srgb, var(--c-text) 18%, transparent);
-  background: color-mix(in srgb, var(--c-text) 6%, transparent);
-}
-.orbit-logadd {
-  display: flex;
-  align-items: center;
   justify-content: center;
   gap: 8px;
-  width: 100%;
-  margin: 12px 0;
-  padding: 11px;
-  border-radius: 11px;
-  border: 1px dashed color-mix(in srgb, var(--c-text) 16%, transparent);
-  background: color-mix(in srgb, var(--c-text) 2%, transparent);
-  color: var(--c-muted);
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: color .12s var(--ease-snap), border-color .12s var(--ease-snap), background-color .12s var(--ease-snap);
-}
-.orbit-logadd:hover {
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--raise);
   color: var(--c-text);
-  border-color: color-mix(in srgb, var(--c-text) 18%, transparent);
-  background: color-mix(in srgb, var(--c-text) 4%, transparent);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s var(--ease-out);
 }
+.orbit-btnquiet:hover { background: var(--raise-strong); }
+.orbit-btnquiet:disabled { opacity: .45; cursor: default; }
+/* The same button when what it does takes something away. */
+

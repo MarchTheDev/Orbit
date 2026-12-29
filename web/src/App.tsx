@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Download, FolderOpen, Palette, ScrollText, X } from 'lucide-react';
+import { Download, FolderOpen, Palette, ScrollText } from 'lucide-react';
 import type { Game, LibraryView, OtherLauncher, Page, Settings } from './types';
 import { APP_VERSION } from './version';
 import { coverWidthFromSetting } from './data/coverSize';
@@ -25,44 +25,52 @@ import {
 } from './services/native';
 import { openExternal } from './services/desktop';
 import { checkForUpdate, type ReleaseInfo } from './services/updates';
-import { closeApp } from './services/windowChrome';
+import { closeApp, customTitleBar } from './services/windowChrome';
 import { backlogMenu, libraryMenu, type GameActions } from './utils/gameMenu';
-import { inLibraryShelf, onDisk, onJournalPage } from './utils/library';
+import { inLibraryShelf, libraryCount, onBacklogPage, onDisk, onJournalPage } from './utils/library';
 import { BUILT_IN_VIEWS, queryLibrary } from './utils/libraryQuery';
 import { desktopOs } from './utils/platform';
+import { useReleaseDay } from './hooks/useReleaseDay';
+import { getUnreleasedBacklogGames } from './utils/releaseCalendar';
 import { moveInOrder } from './utils/reorder';
-import { scrollSettingsSectionToTop } from './utils/settingsNavigation';
 import { announce } from './utils/toast';
 import { listen } from '@tauri-apps/api/event';
-import { BacklogView } from './components/BacklogView';
 import { CloudTransferOrb } from './components/CloudTransferOrb';
 import { CommandPalette } from './components/CommandPalette';
-import { ImportModal } from './components/ImportModal';
-import { LogsView } from './components/LogsView';
+import { FolderImport } from './components/imports/FolderImport';
 import { MoveProgressOrb } from './components/MoveProgressOrb';
-import { OtherLauncherImportModal } from './components/OtherLauncherImportModal';
-import { SavesView } from './components/SavesView';
-import { SessionsView } from './components/SessionsView';
-import { SettingsView } from './components/SettingsView';
+import { LauncherImport } from './components/imports/LauncherImport';
 import { Startup } from './components/Startup';
-import { SteamImportModal } from './components/SteamImportModal';
-import { StorageView } from './components/StorageView';
+import { SteamImport } from './components/imports/SteamImport';
 import { ThemeManagerPage } from './components/ThemeManagerPage';
-import { TvMode } from './components/TvMode';
-import { ActivityOverview } from './components/activity/ActivityOverview';
-import { AlbumView } from './components/activity/AlbumView';
+import { TvMode } from './components/tv/TvMode';
+import { Album } from './components/album/Album';
+import { Backlog } from './components/backlog/Backlog';
 import { GameEditDialog } from './components/detail/GameEditDialog';
 import { GamePage } from './components/game/GamePage';
+import { Home } from './components/home/Home';
+import { Launchers } from './components/launchers/Launchers';
 import { Library } from './components/library/Library';
+import { Journal } from './components/journal/Journal';
 import { AddGameModal } from './components/modals/AddGameModal';
 import { MoveDriveModal } from './components/modals/MoveDriveModal';
-import { PlaceProvider } from './components/shell/PlaceContext';
+import { ReleaseDateDialog } from './components/releases/ReleaseDateDialog';
+import { Releases } from './components/releases/Releases';
+import { Saves } from './components/saves/Saves';
+import { Sessions } from './components/sessions/Sessions';
+import { Settings as SettingsPage } from './components/settings/Settings';
+import { Sidebar } from './components/shell/Sidebar';
 import { StartupError } from './components/shell/StartupError';
 import { SessionBar, StatusLine } from './components/shell/StatusLine';
 import { Toasts } from './components/shell/Toasts';
-import { TopBar } from './components/shell/TopBar';
+import { WindowControls } from './components/WindowControls';
+import { Statistics } from './components/statistics/Statistics';
+import { Storage } from './components/storage/Storage';
 import { ConfirmDialog } from './components/ui/ConfirmDialog';
 import { ContextMenu } from './components/ui/ContextMenu';
+
+/** TV mode opens Settings here, since sound is what it is asked for most. */
+const SOUND_SECTION = { id: 'orbit-sound' };
 
 const errorText = (error: unknown) => String(error).replace(/^Error:\s*/, '');
 
@@ -82,7 +90,7 @@ export default function App() {
   const overlayAvailable = !isNative() || desktopOs() !== 'linux';
 
   // Where the window is.
-  const [page, setPage] = useState<Page>('library');
+  const [page, setPage] = useState<Page>('home');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [settingsJump, setSettingsJump] = useState<{ id: string } | null>(null);
@@ -103,6 +111,8 @@ export default function App() {
   const [moveId, setMoveId] = useState<string | null>(null);
   const [removeId, setRemoveId] = useState<string | null>(null);
   const [removeSteam, setRemoveSteam] = useState(false);
+  /** The game whose release date is being set. */
+  const [datingId, setDatingId] = useState<string | null>(null);
   const [leavingBacklog, setLeavingBacklog] = useState<Game | null>(null);
   /** The newer release, if one has been found. Settings shows and installs it. */
   const [update, setUpdate] = useState<ReleaseInfo | null>(null);
@@ -134,6 +144,8 @@ export default function App() {
     setSettingsJump(section ? { id: section } : null);
   }, [goPage]);
 
+  useReleaseDay(games, ready, () => goPage('backlog'));
+
   const openGame = useCallback((id: string) => {
     setThemeManager(false);
     setSelectedId(id);
@@ -151,11 +163,6 @@ export default function App() {
   const scroller = useRef<HTMLDivElement>(null);
   useScrollMemory(scroller, page, selected !== null);
 
-  const search = (next: string) => {
-    setText(next);
-    if (next && (page !== 'library' || selectedId)) goPage('library');
-  };
-
   // Dialogs belong to the page they were opened from.
   useEffect(() => {
     setAdding(null);
@@ -166,28 +173,6 @@ export default function App() {
     setRemoveSteam(false);
     setMoveId(null);
   }, [page]);
-
-  // Two frames: the first renders Settings, the next lets its layout settle
-  // before the card is measured.
-  useEffect(() => {
-    if (page !== 'settings' || !settingsJump) return;
-    let secondFrame = 0;
-    const firstFrame = window.requestAnimationFrame(() => {
-      secondFrame = window.requestAnimationFrame(() => {
-        const card = document.getElementById(settingsJump.id);
-        if (card) {
-          scrollSettingsSectionToTop(card);
-          card.classList.add('settings-spot');
-          window.setTimeout(() => card.classList.remove('settings-spot'), 2400);
-        }
-        setSettingsJump(null);
-      });
-    });
-    return () => {
-      window.cancelAnimationFrame(firstFrame);
-      window.cancelAnimationFrame(secondFrame);
-    };
-  }, [page, settingsJump]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -416,17 +401,20 @@ export default function App() {
     };
     const onBack = () => {
       if (selectedId) setSelectedId(null);
-      else if (page !== 'library') goPage('library');
+      else if (page !== 'home') goPage('home');
     };
     const onPage = (event: Event) => {
       // An open game keeps the shoulder buttons for its own tabs.
       if (selectedId) return;
       goPage(neighbourPage(page, (event as CustomEvent<string>).detail === 'left' ? 'left' : 'right'));
     };
+    const onSearch = () => setPalette(true);
+    window.addEventListener('orbit-pad-search', onSearch);
     window.addEventListener('orbit-pad-play', onPlay);
     window.addEventListener('orbit-pad-back', onBack);
     window.addEventListener('orbit-pad-page', onPage);
     return () => {
+      window.removeEventListener('orbit-pad-search', onSearch);
       window.removeEventListener('orbit-pad-play', onPlay);
       window.removeEventListener('orbit-pad-back', onBack);
       window.removeEventListener('orbit-pad-page', onPage);
@@ -458,9 +446,10 @@ export default function App() {
     reveal: (folder) => void revealInExplorer(folder),
     remove: setRemoveId,
     leaveBacklog: setLeavingBacklog,
+    setDate: setDatingId,
   };
   const menuFor = (game: Game, options: { opened?: boolean; readOnly?: boolean } = {}) => (
-    page === 'backlog'
+    page === 'backlog' || page === 'releases'
       ? backlogMenu(game, gameActions, options)
       : libraryMenu(game, gameActions, { ...options, running: session?.gameId === game.id })
   );
@@ -470,16 +459,16 @@ export default function App() {
   const editingGame = byId(editing?.id);
   const movingGame = byId(moveId);
   const removing = byId(removeId);
+  const dating = byId(datingId);
   const steamIds = games.filter((game) => game.launch.kind === 'steam').map((game) => game.id);
   const journalGames = () => games.filter((game) => onJournalPage(game, settings.syncJournal !== false, settings.journalOn ?? [], settings.journalOff ?? []));
 
-  const settingsView = (section: string | undefined, openAlbum: () => void) => (
-    <SettingsView
+  const settingsView = (section: { id: string } | null, navigate: (page: Page) => void) => (
+    <SettingsPage
       settings={settings}
       setSettings={setSettings}
       replaceSettings={replaceSettings}
-      onImportLauncher={openLauncherImport}
-      onScanDrive={() => openFolderImport()}
+      onNavigate={navigate}
       onOpenThemeManager={() => {
         setTvSettings(false);
         setThemeManager(true);
@@ -490,7 +479,6 @@ export default function App() {
       onLibraryChanged={() => void reload()}
       update={update}
       onFoundUpdate={setUpdate}
-      onOpenAlbum={openAlbum}
       section={section}
     />
   );
@@ -508,18 +496,29 @@ export default function App() {
           onClose={() => setEditing(null)}
         />
       )}
+      {dating && (
+        <ReleaseDateDialog
+          game={dating}
+          onClose={() => setDatingId(null)}
+          onSave={(meta) => {
+            updateGame(dating.id, { meta });
+            setDatingId(null);
+          }}
+        />
+      )}
       {adding && (
         <AddGameModal
           initialPaths={adding.paths}
-          // The importer opens over this form; closing it returns here.
-          onImportLauncher={openLauncherImport}
-          onScanFolder={() => openFolderImport()}
+          onOpenLaunchers={() => {
+            setAdding(null);
+            goPage('launchers');
+          }}
           onClose={() => setAdding(null)}
           onAdd={addOne}
         />
       )}
       {importing === 'folder' ? (
-        <ImportModal
+        <FolderImport
           existing={games}
           initialFolder={importFolder}
           fetchMetadata={settings.fetchMetadata}
@@ -528,7 +527,7 @@ export default function App() {
           onClose={() => setImporting(null)}
         />
       ) : importing === 'steam' ? (
-        <SteamImportModal
+        <SteamImport
           existing={games}
           fetchMeta={settings.fetchMetadata}
           from={page === 'backlog' ? 'backlog' : 'library'}
@@ -540,7 +539,7 @@ export default function App() {
           onSteamPath={(steamPath) => setSettings({ steamPath })}
         />
       ) : importing && (
-        <OtherLauncherImportModal
+        <LauncherImport
           existing={games}
           launcher={importing}
           path={settings.launcherPaths?.[importing]}
@@ -597,7 +596,6 @@ export default function App() {
             : 'Orbit is sending a backup to the cloud. Closing now can leave that copy unfinished.'}
           confirmLabel="Close anyway"
           cancelLabel="Keep Orbit open"
-          confirmIcon={X}
           onCancel={cloud.keepOpen}
           onConfirm={() => {
             cloud.keepOpen();
@@ -618,12 +616,9 @@ export default function App() {
           runningId={session?.gameId ?? null}
           sound={settings.sound}
           setSound={(sound) => setSettings({ sound })}
-          showMusic={settings.topbarMusic !== false}
-          showBars={settings.musicBars !== false}
           onPlay={(game) => void startGame(game)}
           onStop={() => void stop()}
-          onDetails={() => undefined}
-          onExit={leaveTv}
+          onExit={() => void leaveTv()}
           onOpenSettings={() => setTvSettings(true)}
           onAddGame={openAdd}
           onEditGame={(game) => gameActions.edit(game.id)}
@@ -645,7 +640,7 @@ export default function App() {
           >
             <div className="mx-auto max-w-7xl">
               <button type="button" autoFocus className="orbit-btn-plain float-right" onClick={() => setTvSettings(false)}>Close</button>
-              {settingsView('orbit-sound', () => setTvSettings(false))}
+              {settingsView(SOUND_SECTION, () => setTvSettings(false))}
             </div>
           </div>
         )}
@@ -653,6 +648,15 @@ export default function App() {
       </>
     );
   }
+
+  const backlogOn = settings.backlogOn ?? [];
+  const backlogOff = settings.backlogOff ?? [];
+  const upcoming = getUnreleasedBacklogGames(games, settings.syncBacklog === true, backlogOn, backlogOff);
+  const counts: Partial<Record<Page, number>> = {
+    library: libraryCount(games),
+    backlog: games.filter((game) => game.planned || onBacklogPage(game, settings.syncBacklog === true, backlogOn, backlogOff)).length,
+    releases: upcoming.length,
+  };
 
   const openGenre = (genre: string) => {
     goPage('library');
@@ -662,60 +666,93 @@ export default function App() {
 
   const drawPage = () => {
     switch (page) {
-      case 'settings': return settingsView(settingsJump?.id, () => goPage('album'));
-      case 'backlog': return (
-        <BacklogView
+      case 'home': return (
+        <Home
           games={played}
-          onSelect={openGame}
-          onEdit={(id) => gameActions.edit(id, true)}
+          upcoming={settings.showBacklogCalendar === false ? [] : upcoming}
+          runningId={session?.gameId ?? null}
+          showArtwork={settings.adaptiveBackground !== false}
+          onPlay={(game) => void startGame(game)}
+          onStop={() => void stop()}
+          onOpen={openGame}
+          onNavigate={goPage}
+          onAdd={openAdd}
+        />
+      );
+      case 'settings': return settingsView(settingsJump, goPage);
+      case 'backlog': return (
+        <Backlog
+          games={played}
+          onOpen={openGame}
           onStatus={(id, status) => updateGame(id, { status })}
           onAdd={(game) => addGames([game])}
           onUpdate={updateGame}
           onRemove={removeGame}
-          fetchMetadata={settings.fetchMetadata}
+          lookUp={settings.fetchMetadata}
           // Off by default: a game added to the library by hand stays there,
           // and only crosses over to this page when asked for.
           syncLibrary={settings.syncBacklog === true}
-          backlogOn={settings.backlogOn ?? []}
-          backlogOff={settings.backlogOff ?? []}
-          onBacklogMembership={setBacklogMembership}
+          backlogOn={backlogOn}
+          backlogOff={backlogOff}
+          onMembership={setBacklogMembership}
           myOrder={settings.backlogOrder}
           setMyOrder={(backlogOrder) => setSettings({ backlogOrder })}
-          showReleaseCalendar={settings.showBacklogCalendar !== false}
         />
       );
-      case 'statistics': return <ActivityOverview games={played} allGames={games} settings={settings} onOpenGame={openGame} />;
-      case 'sessions': return <SessionsView games={games} onChanged={() => void reload()} onOpenGame={openGame} />;
+      case 'releases': return (
+        <Releases
+          games={played}
+          upcoming={upcoming}
+          lookUp={settings.fetchMetadata}
+          onAdd={(game) => addGames([game])}
+          onUpdate={updateGame}
+          onSetDate={setDatingId}
+        />
+      );
+      case 'statistics': return <Statistics games={played} onOpenGame={openGame} />;
+      case 'sessions': return <Sessions games={games} onChanged={() => void reload()} onOpenGame={openGame} />;
       case 'logs': return (
-        <LogsView
+        <Journal
           games={journalGames()}
           allGames={games}
-          onJournalMembership={setJournalMembership}
+          onMembership={setJournalMembership}
           onUpdate={updateGame}
           onEditGame={(id) => gameActions.edit(id)}
+          onOpenGame={openGame}
           focusRequest={journalFocus}
           order={settings.logOrder ?? []}
           onOrder={(logOrder) => setSettings({ logOrder })}
         />
       );
-      case 'album': return <AlbumView games={games} />;
+      case 'album': return <Album games={games} />;
       case 'storage': return (
-        <StorageView
+        <Storage
           // Storage is about files, so it counts only the games that have some.
           games={games.filter(onDisk)}
           folders={settings.libraryFolders}
           setFolders={(libraryFolders) => setSettings({ libraryFolders })}
+          onOpen={openGame}
           onMove={setMoveId}
           onImport={openFolderImport}
         />
       );
-      case 'saves': return <SavesView games={games} settings={settings} setSettings={setSettings} />;
+      case 'launchers': return (
+        <Launchers
+          games={games}
+          settings={settings}
+          setSettings={setSettings}
+          onImport={openLauncherImport}
+          onScanFolder={() => openFolderImport()}
+          onAdd={openAdd}
+        />
+      );
+      case 'saves': return <Saves games={games} settings={settings} setSettings={setSettings} />;
       default: return (
         <Library
           games={visible}
           allGames={games}
           text={text}
-          onClearText={() => setText('')}
+          onText={setText}
           query={library.query}
           onQuery={library.change}
           views={library.views}
@@ -761,25 +798,28 @@ export default function App() {
           fixed element is measured against. `orbit-idle` stops the decorative
           loops while a game has the window. */}
       <div
-        className={`${opening ? 'orbit-enter ' : ''}orbit-app flex h-full flex-col overflow-hidden text-fg${focused ? '' : ' orbit-idle'}`}
+        className={`${opening ? 'orbit-enter ' : ''}orbit-app${focused ? '' : ' orbit-idle'}`}
         data-session={session ? '' : undefined}
       >
-        <TopBar
+        <Sidebar
           page={page}
+          counts={counts}
           onNavigate={goPage}
-          query={text}
-          onQuery={search}
+          showMusic={settings.topbarMusic !== false}
+          showBars={settings.musicBars !== false}
           onOpenPalette={() => setPalette(true)}
           sound={settings.sound}
           setSound={setSound}
-          showMusic={settings.topbarMusic !== false}
-          showBars={settings.musicBars !== false}
           onOpenSoundSettings={() => openSettings('orbit-sound')}
           onTv={enterTv}
         />
+        {customTitleBar && (
+          <div className="orbit-titlebar" data-tauri-drag-region>
+            <WindowControls />
+          </div>
+        )}
 
-        <div ref={scroller} className="orbit-scroll relative min-h-0 flex-1 overflow-y-auto">
-          <PlaceProvider page={page} onNavigate={goPage}>
+        <div ref={scroller} className="orbit-scroll">
             {themeManager ? (
               <main className="orbit-main">
                 <ThemeManagerPage settings={settings} setSettings={setSettings} onBack={() => setThemeManager(false)} />
@@ -798,6 +838,7 @@ export default function App() {
                     now={now}
                     showArtwork={settings.adaptiveBackground !== false}
                     menu={menuFor(selected, { opened: true })}
+                    onEdit={() => gameActions.edit(selected.id, page === 'backlog')}
                     onUpdate={(patch) => updateGame(selected.id, patch)}
                     onSetPlaytime={async (totalSecs) => {
                       await setPlaytime(selected.id, totalSecs);
@@ -814,7 +855,6 @@ export default function App() {
                 )}
               </>
             )}
-          </PlaceProvider>
         </div>
 
         {dragOver && !adding && (

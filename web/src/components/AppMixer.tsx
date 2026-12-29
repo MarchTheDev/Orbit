@@ -111,17 +111,17 @@ export function AppMixer({ pad = false, game = '', compact = false, onMore }: { 
   }, [arranged.rest.length, more, onMore]);
 
   if (error && apps.length === 0) {
-    return <p className="text-xs leading-relaxed text-muted">{error}</p>;
+    return <p className="text-[12px] leading-relaxed text-muted">{error}</p>;
   }
 
   return (
     <div className="space-y-2">
       <DevicePick pad={pad} />
-      {apps.length === 0 && <p className="text-xs text-muted">No apps are playing sound.</p>}
+      {apps.length === 0 && <p className="text-[12px] text-muted">No apps are playing sound.</p>}
       {shown.map((app) => (
         <div key={app.id} className="rounded-xl border border-line bg-panel2 px-3 py-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="min-w-0 truncate text-sm">{app.name}</span>
+            <span className="min-w-0 truncate text-[14px]">{app.name}</span>
             <button
               type="button"
               data-overlay={pad ? '' : undefined}
@@ -177,12 +177,12 @@ export function AppMixer({ pad = false, game = '', compact = false, onMore }: { 
             setMore(open);
             onMore?.(open);
           }}
-          className="w-full rounded-xl border border-line px-3 py-1.5 text-xs text-muted hover:border-muted/55 hover:text-fg"
+          className="w-full rounded-xl border border-line px-3 py-1.5 text-[12px] text-muted hover:border-muted/55 hover:text-fg"
         >
           {more ? 'Less' : `More · ${arranged.rest.length}`}
         </button>
       )}
-      {error && <p className="text-xs text-muted">{error}</p>}
+      {error && <p className="text-[12px] text-muted">{error}</p>}
     </div>
   );
 }
@@ -248,7 +248,7 @@ function DeviceSelect({
         aria-label={label}
         data-overlay={pad ? '' : undefined}
         onChange={(event) => onChoose(event.target.value)}
-        className="w-full rounded-xl border border-line bg-panel2 px-2 py-1.5 text-xs text-fg"
+        className="w-full rounded-xl border border-line bg-panel2 px-2 py-1.5 text-[12px] text-fg"
       >
         {devices.map((item) => (
           <option key={item.id} value={item.id}>{item.name}</option>

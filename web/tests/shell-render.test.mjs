@@ -107,7 +107,7 @@ for (const raf of ['requestAnimationFrame', 'cancelAnimationFrame']) {
 globalThis.requestAnimationFrame = dom.window.requestAnimationFrame;
 globalThis.cancelAnimationFrame = dom.window.cancelAnimationFrame;
 
-const out = path.join('.test-build', 'shell.mjs');
+const out = path.join(`.test-build-${process.pid}`, 'shell.mjs');
 await build({
   entryPoints: ['src/main.tsx'],
   bundle: true,
@@ -155,8 +155,8 @@ try {
 const html = dom.window.document.body.innerHTML;
 check('mounting the app does not throw', thrown === null, thrown ? String(thrown) : '');
 check(
-  'the library draws a page of its own',
-  html.includes('orbit-library') && html.includes('orbit-topbar'),
+  'the first page draws inside the frame',
+  html.includes('orbit-sidebar') && html.includes('orbit-page'),
   `${html.length} bytes drawn`,
 );
 check(

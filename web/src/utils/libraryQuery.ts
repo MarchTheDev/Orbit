@@ -1,4 +1,5 @@
 import type { Game, LibraryQuery, LibraryView, SortKey } from '../types';
+import { STATUS_OPTIONS, statusLabel } from '../data/status';
 import { inLibraryShelf } from './library';
 import { isSteamGame } from './steam';
 
@@ -9,6 +10,7 @@ export const EVERYTHING: LibraryQuery = {
   genre: null,
   played: null,
   start: 'any',
+  length: 'any',
   sort: 'title',
 };
 
@@ -21,7 +23,18 @@ export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: 'manual', label: 'My order' },
 ];
 
-const STARTS: LibraryQuery['start'][] = ['any', 'steam', 'local', 'tracked'];
+export const START_LABELS: Record<Exclude<LibraryQuery['start'], 'any'>, string> = {
+  steam: 'Steam',
+  lutris: 'Lutris',
+  local: 'This PC',
+  tracked: 'Timed by hand',
+};
+export const LENGTH_LABELS: Record<Exclude<LibraryQuery['length'], 'any'>, string> = {
+  short: 'Under 10 h',
+  medium: '10 to 30 h',
+  long: 'Over 30 h',
+  unknown: 'Not known',
+};
 const STATUSES = ['playing', 'backlog', 'completed', 'dropped'];
 
 /** Fill the gaps in a stored query, so an older or damaged one still opens. */
@@ -32,7 +45,8 @@ export function normalizeQuery(stored: Partial<LibraryQuery> | null | undefined)
     status: value.status && STATUSES.includes(value.status) ? value.status : null,
     genre: typeof value.genre === 'string' && value.genre.trim() ? value.genre : null,
     played: typeof value.played === 'boolean' ? value.played : null,
-    start: value.start && STARTS.includes(value.start) ? value.start : 'any',
+    start: value.start && value.start in START_LABELS ? value.start : 'any',
+    length: value.length && value.length in LENGTH_LABELS ? value.length : 'any',
     sort: SORT_OPTIONS.some((option) => option.value === value.sort) ? value.sort as SortKey : 'title',
   };
 }
@@ -46,12 +60,21 @@ function hasGenre(game: Game, genre: string): boolean {
   return (game.meta?.genres ?? []).some((name) => name.trim().toLowerCase() === wanted);
 }
 
-function startsBy(game: Game, start: LibraryQuery['start']): boolean {
-  if (start === 'steam') return isSteamGame(game);
-  if (start === 'local') return game.launch.kind === 'executable' || game.launch.kind === 'wine';
-  if (start === 'tracked') return game.launch.kind === 'none';
-  return true;
+/** What starts this game. */
+export function startOf(game: Game): Exclude<LibraryQuery['start'], 'any'> {
+  if (isSteamGame(game)) return 'steam';
+  if (game.launch.kind === 'lutris') return 'lutris';
+  return game.launch.kind === 'none' ? 'tracked' : 'local';
 }
+
+export function lengthOf(game: Game): Exclude<LibraryQuery['length'], 'any'> {
+  const main = game.hltb?.main ?? 0;
+  if (main <= 0) return 'unknown';
+  if (main < 10) return 'short';
+  return main <= 30 ? 'medium' : 'long';
+}
+
+const wasPlayed = (game: Game) => game.playSecs > 0 || game.sessionCount > 0;
 
 export function matchesQuery(game: Game, query: LibraryQuery, text = ''): boolean {
   if (!inLibraryShelf(game)) return false;
@@ -60,8 +83,9 @@ export function matchesQuery(game: Game, query: LibraryQuery, text = ''): boolea
   if (query.filter === 'favorites' && !game.favorite) return false;
   if (query.status && game.status !== query.status) return false;
   if (query.genre && !hasGenre(game, query.genre)) return false;
-  if (query.played !== null && query.played !== (game.playSecs > 0 || game.sessionCount > 0)) return false;
-  if (!startsBy(game, query.start)) return false;
+  if (query.played !== null && query.played !== wasPlayed(game)) return false;
+  if (query.start !== 'any' && startOf(game) !== query.start) return false;
+  if (query.length !== 'any' && lengthOf(game) !== query.length) return false;
   return !text || game.title.toLowerCase().includes(text.trim().toLowerCase());
 }
 
@@ -86,19 +110,62 @@ export function queryLibrary(games: readonly Game[], query: LibraryQuery, text =
   return games.filter((game) => matchesQuery(game, query, text)).sort(comparator(query.sort, order));
 }
 
-/** The genres somebody owns, commonest first. */
-export function genresOf(games: readonly Game[]): { name: string; count: number }[] {
-  const counts = new Map<string, number>();
-  for (const game of games) {
-    if (!inLibraryShelf(game)) continue;
-    for (const raw of game.meta?.genres ?? []) {
-      const name = raw.trim();
-      if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
+/** Something a game can be narrowed by, with how many games each answer leaves. */
+export type Facet = 'status' | 'start' | 'genre' | 'length' | 'played';
+
+const ANSWERS: Record<Facet, (game: Game) => string[]> = {
+  status: (game) => [game.status],
+  start: (game) => [startOf(game)],
+  genre: (game) => [...new Set((game.meta?.genres ?? []).map((name) => name.trim()).filter(Boolean))],
+  length: (game) => [lengthOf(game)],
+  played: (game) => [wasPlayed(game) ? 'yes' : 'no'],
+};
+
+/**
+ * How many games each answer would leave.
+ *
+ * A facet is counted as if it were open while the others stay as they are, so
+ * the number beside an answer is what pressing it shows.
+ */
+export function facetCounts(games: readonly Game[], query: LibraryQuery, text = ''): Record<Facet, Map<string, number>> {
+  const count = (facet: Facet) => {
+    const counts = new Map<string, number>();
+    const open = { ...query, [facet]: EVERYTHING[facet] };
+    for (const game of games) {
+      if (!matchesQuery(game, open, text)) continue;
+      for (const answer of ANSWERS[facet](game)) counts.set(answer, (counts.get(answer) ?? 0) + 1);
     }
+    return counts;
+  };
+  return { status: count('status'), start: count('start'), genre: count('genre'), length: count('length'), played: count('played') };
+}
+
+export type LibraryGroup = 'none' | 'status' | 'genre' | 'start' | 'length';
+
+/** The shelf in named parts. A game stands in one part only, its first genre's. */
+export function groupLibrary(games: readonly Game[], group: LibraryGroup): { name: string; games: Game[] }[] {
+  if (group === 'none') return [{ name: '', games: [...games] }];
+  const nameOf = (game: Game): string => {
+    if (group === 'status') return statusLabel(game.status);
+    if (group === 'start') return START_LABELS[startOf(game)];
+    if (group === 'length') return LENGTH_LABELS[lengthOf(game)];
+    return ANSWERS.genre(game)[0] ?? 'No genre';
+  };
+  const fixed = {
+    status: STATUS_OPTIONS.map((option) => option.label),
+    start: Object.values(START_LABELS),
+    length: Object.values(LENGTH_LABELS),
+    genre: [] as string[],
+  }[group];
+  const parts = new Map<string, Game[]>(fixed.map((name) => [name, []]));
+  for (const game of games) {
+    const name = nameOf(game);
+    const part = parts.get(name);
+    if (part) part.push(game);
+    else parts.set(name, [game]);
   }
-  return [...counts]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .map(([name, count]) => ({ name, count }));
+  const named = [...parts].filter(([, part]) => part.length > 0).map(([name, part]) => ({ name, games: part }));
+  return group === 'genre' ? named.sort((a, b) => b.games.length - a.games.length || a.name.localeCompare(b.name)) : named;
 }
 
 /** The views every library has. Saved ones are added after them. */

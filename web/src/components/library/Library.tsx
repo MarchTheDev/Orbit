@@ -1,39 +1,41 @@
 import { useMemo, useState } from 'react';
-import { CheckSquare, Plus, X } from 'lucide-react';
+import { CheckSquare, Filter, Plus, X } from 'lucide-react';
 import type { Game, LibraryQuery, LibraryView } from '../../types';
-import { statusLabel } from '../../data/status';
 import { useLibraryDisplay } from '../../hooks/useLibraryDisplay';
 import { useSelection } from '../../hooks/useSelection';
 import { planBulkEdit, type BulkPatch, type GameChange } from '../../utils/bulkEdit';
-import { EVERYTHING, genresOf } from '../../utils/libraryQuery';
+import { EVERYTHING, SORT_OPTIONS, groupLibrary, sameQuery, type LibraryGroup } from '../../utils/libraryQuery';
 import { announce } from '../../utils/toast';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { PageHead } from '../ui/Page';
+import { Popover } from '../ui/Popover';
+import { SearchField } from '../ui/SearchField';
+import { Select } from '../ui/Select';
 import { CoverShelf, type ShelfActions } from './CoverShelf';
 import { DisplayPanel } from './DisplayPanel';
-import { FilterPanel } from './FilterPanel';
+import { Facets } from './Facets';
 import { GameList } from './GameList';
+import { SaveView } from './SaveView';
 import { SelectionBar } from './SelectionBar';
-import { ViewTabs } from './ViewTabs';
+import { SpineShelf } from './SpineShelf';
 
 const plural = (count: number) => `${count} ${count === 1 ? 'game' : 'games'}`;
 
-/** What has been narrowed, beyond the view that is open. */
-function describeQuery(query: LibraryQuery, base: LibraryQuery): { key: keyof LibraryQuery; label: string }[] {
-  const parts: { key: keyof LibraryQuery; label: string }[] = [];
-  if (query.status && query.status !== base.status) parts.push({ key: 'status', label: statusLabel(query.status) });
-  if (query.genre && query.genre !== base.genre) parts.push({ key: 'genre', label: query.genre });
-  if (query.played !== null && query.played !== base.played) parts.push({ key: 'played', label: query.played ? 'Played' : 'Unplayed' });
-  if (query.start !== 'any' && query.start !== base.start) {
-    parts.push({ key: 'start', label: { steam: 'Starts through Steam', local: 'Starts from this PC', tracked: 'Timed by hand' }[query.start] });
-  }
-  return parts;
-}
+const LAYOUTS = [{ value: 'covers', label: 'Covers' }, { value: 'spines', label: 'Spines' }, { value: 'list', label: 'List' }] as const;
+const GROUPS: { value: LibraryGroup; label: string }[] = [
+  { value: 'none', label: 'Not grouped' },
+  { value: 'status', label: 'By status' },
+  { value: 'genre', label: 'By genre' },
+  { value: 'start', label: 'By launcher' },
+  { value: 'length', label: 'By length' },
+];
 
+/** The games, with every way of narrowing them open beside them. */
 export function Library({
   games,
   allGames,
   text,
-  onClearText,
+  onText,
   query,
   onQuery,
   views,
@@ -57,7 +59,7 @@ export function Library({
   games: Game[];
   allGames: Game[];
   text: string;
-  onClearText: () => void;
+  onText: (text: string) => void;
   query: LibraryQuery;
   onQuery: (patch: Partial<LibraryQuery>) => void;
   views: LibraryView[];
@@ -79,11 +81,11 @@ export function Library({
 }) {
   const [display, setDisplay] = useLibraryDisplay();
   const [confirmRemove, setConfirmRemove] = useState(false);
-  const ids = useMemo(() => games.map((game) => game.id), [games]);
+  const groups = useMemo(() => groupLibrary(games, display.group), [games, display.group]);
+  const ids = useMemo(() => groups.flatMap((group) => group.games.map((game) => game.id)), [groups]);
   const selection = useSelection(ids);
   const picked = games.filter((game) => selection.active && selection.has(game.id));
-  const genres = useMemo(() => genresOf(allGames), [allGames]);
-  const narrowed = describeQuery(query, activeView.query);
+  const narrowed = !sameQuery({ ...query, sort: 'title' }, { ...activeView.query, sort: 'title' });
   const owned = allGames.some((game) => !game.planned);
 
   const shelfActions: ShelfActions = {
@@ -106,87 +108,107 @@ export function Library({
   };
 
   const shelf = {
-    games,
     runningId,
     selecting: selection.active,
     isSelected: selection.has,
     actions: shelfActions,
-    onReorder,
   };
+  // Dragging arranges the whole library, which a grouped one is not showing.
+  const reorder = display.group === 'none' ? onReorder : undefined;
+
+  const facets = (
+    <Facets
+      games={allGames}
+      text={text}
+      query={query}
+      views={views}
+      saved={savedViews}
+      activeView={activeView}
+      onQuery={onQuery}
+      onOpenView={onOpenView}
+      onUpdateView={onUpdateView}
+      onDeleteView={onDeleteView}
+    />
+  );
 
   return (
-    <div className="orbit-library">
-      <header className="orbit-library-head">
-        <ViewTabs
-          views={views}
-          saved={savedViews}
-          activeId={activeView.id}
-          query={query}
-          count={games.length}
-          onOpen={onOpenView}
-          onUpdate={onUpdateView}
-          onDelete={onDeleteView}
-        />
-        <div className="orbit-library-tools">
-          <FilterPanel query={query} genres={genres} activeCount={narrowed.length} onChange={onQuery} onSave={onSaveView} />
-          <DisplayPanel display={display} coverWidth={coverWidth} onChange={setDisplay} onCoverWidth={onCoverWidth} />
-          <button
-            type="button"
-            className="orbit-btn-plain"
-            aria-pressed={selection.active}
-            onClick={() => (selection.active ? selection.stop() : selection.start())}
-          >
-            <CheckSquare className="size-4" strokeWidth={1.5} /> Select
-          </button>
-          <button type="button" className="orbit-btn-solid" onClick={onAdd}>
-            <Plus className="size-4" strokeWidth={1.5} /> Add game
-          </button>
-        </div>
-      </header>
+    <div className="orbit-page">
+      <PageHead title={activeView.id === 'all' ? 'Library' : activeView.name} meta={plural(games.length)}>
+        <button type="button" className="orbit-btn-plain" onClick={onImportSteam}>Import from Steam</button>
+        <button type="button" className="orbit-btn-solid" onClick={onAdd}>
+          <Plus className="size-4" strokeWidth={1.5} /> Add game
+        </button>
+      </PageHead>
 
-      {(narrowed.length > 0 || text) && (
-        <div className="orbit-narrowed">
-          {text && (
-            <button type="button" onClick={onClearText} aria-label={`Clear search for ${text}`}>
-              Title has “{text}” <X className="size-3" />
-            </button>
-          )}
-          {narrowed.map((part) => (
-            <button key={part.key} type="button" onClick={() => onQuery({ [part.key]: activeView.query[part.key] })} aria-label={`Clear ${part.label}`}>
-              {part.label} <X className="size-3" />
-            </button>
-          ))}
-        </div>
-      )}
-
-      {games.length > 0 ? (
-        display.layout === 'list'
-          ? <GameList {...shelf} />
-          : <CoverShelf {...shelf} display={display} width={coverWidth} />
-      ) : !owned ? (
-        <Empty title="Your shelf is empty" body="Add a game by its program, or bring in the ones Steam has installed.">
-          <button type="button" className="orbit-btn-solid" onClick={onAdd}>Add game</button>
-          <button type="button" className="orbit-btn-plain" onClick={onImportSteam}>Import from Steam</button>
-        </Empty>
-      ) : (
-        <Empty
-          title={text ? `No title has “${text}”` : `Nothing in ${activeView.name}`}
-          body={narrowed.length > 0 ? 'The filters above may be hiding it.' : EMPTY_VIEW[activeView.id] ?? 'No game matches this view right now.'}
-        >
-          {(text || narrowed.length > 0) && (
+      <div className="orbit-library">
+        <aside className="orbit-facets" aria-label="Filters">{facets}</aside>
+        <div className="min-w-0">
+          <div className="orbit-library-tools">
+            <SearchField value={text} onChange={onText} placeholder="Search the library" className="orbit-library-search" inputWrapperClassName="flex-1" inputClassName="!w-full" />
+            <div className="orbit-segmented" role="group" aria-label="Layout">
+              {LAYOUTS.map((layout) => (
+                <button key={layout.value} type="button" aria-pressed={display.layout === layout.value} onClick={() => setDisplay({ layout: layout.value })}>{layout.label}</button>
+              ))}
+            </div>
+            <Select value={query.sort} onChange={(sort) => onQuery({ sort })} options={SORT_OPTIONS} className="orbit-toolselect" menuClassName="w-48" ariaLabel="Sort by" />
+            <Select value={display.group} onChange={(group) => setDisplay({ group })} options={GROUPS} className="orbit-toolselect" menuClassName="w-48" ariaLabel="Group" />
+            {display.layout === 'covers' && <DisplayPanel display={display} coverWidth={coverWidth} onChange={setDisplay} onCoverWidth={onCoverWidth} />}
+            <div className="orbit-library-filter">
+              <Popover label="Filters" align="start" className="orbit-facets-panel" button={<><Filter className="size-4" strokeWidth={1.5} /> Filters</>}>{facets}</Popover>
+            </div>
             <button
               type="button"
               className="orbit-btn-plain"
-              onClick={() => {
-                onClearText();
-                onQuery(activeView.query ?? EVERYTHING);
-              }}
+              aria-pressed={selection.active}
+              onClick={() => (selection.active ? selection.stop() : selection.start())}
             >
-              Clear filters
+              <CheckSquare className="size-4" strokeWidth={1.5} /> Select
             </button>
+            {narrowed && (
+              <>
+                <SaveView onSave={onSaveView} />
+                <button type="button" className="orbit-btn-plain" onClick={() => onQuery({ ...activeView.query, sort: query.sort })}>
+                  <X className="size-4" strokeWidth={1.5} /> Clear filters
+                </button>
+              </>
+            )}
+          </div>
+
+          {games.length > 0 ? (
+            groups.map((group) => (
+              <section key={group.name} className="orbit-librarygroup">
+                {group.name && <h2 className="orbit-title-2">{group.name} <small>{group.games.length}</small></h2>}
+                {display.layout === 'list' && <GameList {...shelf} games={group.games} onReorder={reorder} />}
+                {display.layout === 'spines' && <SpineShelf {...shelf} games={group.games} />}
+                {display.layout === 'covers' && <CoverShelf {...shelf} games={group.games} onReorder={reorder} display={display} width={coverWidth} />}
+              </section>
+            ))
+          ) : !owned ? (
+            <Empty title="Your shelf is empty" body="Add a game by its program, or bring in the ones Steam has installed.">
+              <button type="button" className="orbit-btn-solid" onClick={onAdd}>Add game</button>
+              <button type="button" className="orbit-btn-plain" onClick={onImportSteam}>Import from Steam</button>
+            </Empty>
+          ) : (
+            <Empty
+              title={text ? `No title has “${text}”` : `Nothing in ${activeView.name}`}
+              body={narrowed ? 'The filters may be hiding it.' : EMPTY_VIEW[activeView.id] ?? 'No game matches this view right now.'}
+            >
+              {(text || narrowed) && (
+                <button
+                  type="button"
+                  className="orbit-btn-plain"
+                  onClick={() => {
+                    onText('');
+                    onQuery(activeView.query ?? EVERYTHING);
+                  }}
+                >
+                  Clear filters
+                </button>
+              )}
+            </Empty>
           )}
-        </Empty>
-      )}
+        </div>
+      </div>
 
       {selection.active && (
         <SelectionBar

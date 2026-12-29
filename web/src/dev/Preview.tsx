@@ -11,12 +11,13 @@ import { createRoot } from 'react-dom/client';
 import type { Game, Settings } from '../types';
 import { DEFAULT_SETTINGS, SAMPLE_GAMES } from '../data/sampleGames';
 import { applyTheme } from '../data/themes';
-import { ActivityOverview } from '../components/activity/ActivityOverview';
-import { SettingsView } from '../components/SettingsView';
-import { LogsView } from '../components/LogsView';
+import { Statistics } from '../components/statistics/Statistics';
+import { GameTile } from '../components/ui/GameTile';
+import { Settings as SettingsPage } from '../components/settings/Settings';
+import { Journal } from '../components/journal/Journal';
 import { GameEditDialog } from '../components/detail/GameEditDialog';
 import { AddGameModal } from '../components/modals/AddGameModal';
-import { TvMode } from '../components/TvMode';
+import { TvMode } from '../components/tv/TvMode';
 import '../index.css';
 
 const games = SAMPLE_GAMES;
@@ -86,13 +87,10 @@ function Preview() {
             games={games}
             onPlay={() => undefined}
             onStop={() => undefined}
-            onDetails={() => undefined}
             onExit={() => setSurface('statistics')}
             runningId={null}
             sound={localSettings.sound}
             setSound={(sound) => setLocalSettings((current) => ({ ...current, sound }))}
-            showMusic={false}
-            showBars={false}
             onOpenSettings={() => setSurface('settings')}
             onAddGame={() => setSurface('add')}
             onEditGame={() => setSurface('editor')}
@@ -102,45 +100,42 @@ function Preview() {
         </div>
       )}
 
-      {surface === 'statistics' && <ActivityOverview games={games} allGames={games} settings={localSettings} onOpenGame={() => undefined} />}
+      {surface === 'statistics' && <Statistics games={games} onOpenGame={() => undefined} />}
 
       {surface === 'settings' && (
-        <SettingsView
+        <SettingsPage
           settings={localSettings}
-          setSettings={(patch) => setLocalSettings((current) => ({ ...current, ...patch }))}
+          setSettings={(patch) => setLocalSettings((current) => ({ ...current, ...(typeof patch === 'function' ? patch(current) : patch) }))}
           replaceSettings={() => undefined}
-          onImportLauncher={() => undefined}
-          onScanDrive={() => undefined}
+          onNavigate={() => undefined}
           onOpenThemeManager={() => undefined}
           onClearLibrary={() => undefined}
           onReset={() => undefined}
           onLibraryChanged={() => undefined}
           update={null}
           onFoundUpdate={() => undefined}
-          onOpenAlbum={() => undefined}
-          section="orbit-details"
         />
       )}
 
       {surface === 'journal' && (
-        <LogsView
+        <Journal
           games={games.slice(0, 8)}
           allGames={games}
-          onJournalMembership={() => undefined}
+          onMembership={() => undefined}
           onUpdate={() => undefined}
           onEditGame={(id) => setEditing(games.find((game) => game.id === id) ?? null)}
+          onOpenGame={() => undefined}
+          order={[]}
+          onOrder={() => undefined}
+          focusRequest={null}
         />
       )}
 
       {surface === 'editor' && (
         <div>
           <p className="orbit-panelhint">Pick a game to open its editor.</p>
-          <div className="orbit-topgames" style={{ gridTemplateColumns: 'repeat(6, minmax(0, 1fr))' }}>
-            {games.slice(0, 6).map((game) => (
-              <button key={game.id} className="orbit-topgame" onClick={() => setEditing(game)}>
-                <b>{game.title}</b>
-              </button>
-            ))}
+          <div className="orbit-lane">
+            {games.slice(0, 6).map((game) => <GameTile key={game.id} game={game} onOpen={() => setEditing(game)} />)}
           </div>
         </div>
       )}
@@ -166,8 +161,7 @@ function Preview() {
         <AddGameModal
           onClose={() => setSurface('statistics')}
           onAdd={() => undefined}
-          onImportLauncher={() => undefined}
-          onScanFolder={() => undefined}
+          onOpenLaunchers={() => undefined}
         />
       )}
     </div>

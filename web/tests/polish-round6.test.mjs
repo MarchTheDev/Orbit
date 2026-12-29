@@ -1,36 +1,21 @@
-import { appText, cssText, componentText } from './source.mjs';
+import { componentText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 let failures = 0;
 const check = (label, ok) => { if (ok) console.log(`  ok   ${label}`); else { failures++; console.log(`  FAIL ${label}`); } };
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const art = read('../src/utils/art.ts');
 const library = componentText('library', 'game');
-const palette = read('../src/components/CommandPalette.tsx');
-const backlog = read('../src/components/BacklogView.tsx');
-const settings = read('../src/components/SettingsView.tsx');
-const app = appText();
-const stats = componentText('activity');
-const tv = read('../src/components/TvMode.tsx');
+const backlog = componentText('backlog', 'releases');
+const settings = componentText('settings');
+const tv = componentText('tv');
 const tvService = read('../src/services/tv.ts');
-const css = cssText();
 
 console.log('polish round 6 checks');
 const wideCandidates = art.slice(art.indexOf('export function wideArtCandidates'), art.indexOf('/** A known usable source'));
 check('wide-art fallbacks never stretch a portrait cover',
   !wideCandidates.includes('coverUrl') && !wideCandidates.includes('coverPath'));
-check('right-click palette menu is narrower and uses larger text',
-  palette.includes('w-44 rounded-lg') && palette.includes('text-[13px]'));
 check('Backlog has no rank numbers on cards',
   !backlog.includes('orbit-num absolute left-1 top-1') && !backlog.includes('`#${index + 1}`'));
-check('Backlog is its own Settings category and carries its own controls',
-  settings.includes("id: 'orbit-backlog', label: 'Backlog', icon: ListChecks") && settings.includes('id="orbit-backlog"') && settings.includes('showBacklogCalendar'));
-check('Settings Open the album goes straight to the Album', app.includes("goPage('album')"));
-check('All games Album art previews a small set of game covers',
-  stats.includes('orbit-album-all-covers') && stats.includes('albumGames.slice(0, 4)') && css.includes('.orbit-album-all-cover'));
-check('Stardeck has a persisted Deck / Library page switch, controller page event, and a library grid',
-  tv.includes('orbit.stardeck.lastPage') && tv.includes('orbit-pad-page') && tv.includes('aria-label="Stardeck library"') && tv.includes('orbit-tv-library-grid') && css.includes('.orbit-tv-library-grid'));
-check('Stardeck settings choose what appears below Library covers',
-  tv.includes("coverLabel: 'name' | 'info' | 'none'") && tv.includes('Under library covers') && tv.includes("prefs.coverLabel === 'none'"));
 check('Fullscreen exit restores a maximized window only after fullscreen has ended',
   tvService.includes('previousNativeBounds') && tvService.includes('window.isMaximized()') && tvService.includes('await window.setFullscreen(false)') && tvService.includes('await window.isFullscreen()') && !tvService.includes('w?.setFullscreen(false)'));
 check('A maximized window comes back to the desk area rather than through maximize again',

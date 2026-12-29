@@ -1,0 +1,39 @@
+/* Planning a game: a search, then the game itself in the same window. */
+.orbit-plan { width: 100%; max-width: 52rem; height: min(86vh, 46rem); }
+.orbit-plan-bar { display: flex; flex: none; align-items: center; justify-content: space-between; padding: 14px 28px 10px 16px; }
+.orbit-plan-bar .orbit-modal-x { margin: 0 -8px 0 0; }
+.orbit-plan-body { display: grid; flex: 1; align-content: start; gap: 32px; min-height: 0; padding: 4px 28px 28px; overflow-y: auto; }
+.orbit-plan-body h3 { margin-bottom: 8px; }
+.orbit-plan-face { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; align-items: end; }
+.orbit-plan-face.is-upright { grid-template-columns: 140px minmax(0, 1fr); }
+.orbit-plan-face:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
+.orbit-plan-face img { width: 100%; max-height: 220px; border-radius: 8px; object-fit: cover; }
+.orbit-plan-times { display: flex; flex-wrap: wrap; gap: 8px 48px; }
+.orbit-plan-times dd { font: 700 36px/40px var(--font-title); }
+.orbit-plan-times dt { color: var(--c-muted); font-size: 14px; }
+.orbit-plan-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.orbit-plan-shots button { position: relative; padding: 0; overflow: hidden; border: 0; border-radius: 8px; background: var(--raise); cursor: pointer; }
+.orbit-plan-shots img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.orbit-plan-shots span { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / .6); color: #fff; font-weight: 600; }
+.orbit-plan video { width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: #000; }
+
+.orbit-plan-search { flex: none; padding: 0 28px 12px; }
+.orbit-plan-search .orbit-input { height: 44px; font-size: 17px; }
+.orbit-plan-list { flex: 1; min-height: 0; padding: 0 20px 16px; overflow-y: auto; }
+.orbit-plan-list > p { padding: 8px; }
+.orbit-plan-row { display: flex; align-items: center; gap: 8px; padding-right: 8px; border-radius: 8px; }
+.orbit-plan-row.is-at { background: var(--raise); }
+.orbit-plan-row > button:first-child { display: flex; flex: 1; align-items: center; gap: 16px; min-width: 0; padding: 8px; border: 0; background: none; text-align: left; cursor: pointer; }
+.orbit-plan-row > button:first-child:focus-visible { outline-offset: -2px; }
+.orbit-plan-art { flex: none; width: 112px; height: 52px; overflow: hidden; border-radius: 6px; background: var(--raise-strong); }
+.orbit-plan-art.is-upright { width: 40px; height: 54px; margin-inline: 36px; }
+.orbit-plan-art img { width: 100%; height: 100%; object-fit: cover; }
+.orbit-plan-row :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.orbit-plan-row b { font-weight: 600; }
+.orbit-plan-row small { color: var(--c-muted); font-size: 14px; }
+
+@media (max-width: 760px) {
+  .orbit-plan-face { grid-template-columns: minmax(0, 1fr); }
+  .orbit-plan-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .orbit-plan .orbit-modal-foot .orbit-setnote { display: none; }
+}

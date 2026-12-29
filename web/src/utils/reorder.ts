@@ -115,3 +115,16 @@ export function slotAt(rows: RowRect[], y: number): { id: string; after: boolean
   if (!above) return { id: rows[0].id, after: false };
   return { id: above.id, after: true };
 }
+
+/**
+ * Put one thing directly before another, or after the last of its new group
+ * when it was dropped below all of them.
+ */
+export function placeBefore(ids: string[], id: string, before: string | null, group: string[]): string[] {
+  const next = ids.filter((other) => other !== id);
+  const rest = group.filter((other) => other !== id);
+  const last = rest[rest.length - 1];
+  const at = before ? next.indexOf(before) : last ? next.indexOf(last) + 1 : next.length;
+  next.splice(at < 0 ? next.length : at, 0, id);
+  return next;
+}

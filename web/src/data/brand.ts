@@ -6,28 +6,26 @@
  * the values both of them are made from, so the mark on the desktop and the
  * room behind the library can never drift apart.
  *
- * The accent is a lime signal on a graphite room. It was solar gold for a while,
- * and before that a quieter green; this one is the loudest thing on the page on
- * purpose, because everything else here is grey and a single bright control is
- * easier to find than a page full of tinted ones. Every other colour in the
- * interface is neutral, so the accent can carry all of the emphasis by itself.
+ * The room is a warm graphite, like the shell of a console, with one vermilion
+ * accent. The accent marks Play, a selection and the time dial. Everything else
+ * is neutral, so the covers carry the colour.
  */
 export const ORBIT_BRAND = {
   /** The default theme's id, kept because a saved choice has to survive. */
   themeId: 'nebula',
-  name: 'Orbital',
-  bg: '#0a0b0d',
-  panel: '#111214',
-  panel2: '#181a1d',
-  border: '#26282d',
-  text: '#f2f3f5',
-  muted: '#8d9097',
-  /** The signal: lime, the one loud colour in the room. */
-  accent: '#d3f36b',
-  /** Cool cyan, for numbers and the second thing that matters. */
-  accent2: '#63c9d6',
-  /** Read on top of the accent - lime is bright, so this is nearly black. */
-  onAccent: '#141a06',
+  name: 'Cartridge',
+  bg: '#1a191c',
+  panel: '#232226',
+  panel2: '#2b2a2f',
+  border: '#3a383e',
+  text: '#f1efec',
+  muted: '#a9a6ad',
+  /** Vermilion, the one loud colour in the room. */
+  accent: '#ff6238',
+  /** Pale steel, for a second series in a chart. */
+  accent2: '#9db7c9',
+  /** Read on top of the accent, which is bright enough to need dark ink. */
+  onAccent: '#1d0a04',
 } as const;
 
 /**

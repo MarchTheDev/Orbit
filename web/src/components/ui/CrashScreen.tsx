@@ -51,7 +51,7 @@ export class CrashScreen extends Component<
             Try again, and if it comes back, it is a bug worth reporting.
           </p>
 
-          <pre className="mt-5 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-line bg-panel px-3 py-2.5 text-[11.5px] leading-relaxed text-rose-300">
+          <pre className="mt-5 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-line bg-panel px-3 py-2.5 text-xs leading-relaxed text-rose-300">
             {error.message || String(error)}
           </pre>
 

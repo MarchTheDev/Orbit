@@ -1,9 +1,8 @@
-import { LayoutGrid } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 import type { LibraryDisplay } from '../../hooks/useLibraryDisplay';
 import { MAX_COVER_WIDTH, MIN_COVER_WIDTH } from '../../data/coverSize';
 import { Popover, Segmented } from '../ui/Popover';
 
-const LAYOUTS = [{ value: 'covers', label: 'Covers' }, { value: 'list', label: 'List' }] as const;
 const SHAPES = [
   { value: '2:3', label: '2:3' },
   { value: '3:4', label: '3:4' },
@@ -18,7 +17,7 @@ const LABELS = [
 const CORNERS = [{ value: 'square', label: 'Square' }, { value: 'soft', label: 'Soft' }, { value: 'round', label: 'Round' }] as const;
 const FITS = [{ value: 'auto', label: 'Auto' }, { value: 'cover', label: 'Fill' }, { value: 'contain', label: 'Whole' }] as const;
 
-/** How the shelf is drawn. Nothing here changes which games are on it. */
+/** The size, shape and labels of the covers. */
 export function DisplayPanel({
   display,
   coverWidth,
@@ -31,10 +30,7 @@ export function DisplayPanel({
   onCoverWidth: (width: number) => void;
 }) {
   return (
-    <Popover label="Display" className="w-80" button={<><LayoutGrid className="size-4" strokeWidth={1.5} />Display</>}>
-      <Segmented label="Layout" value={display.layout} options={LAYOUTS} onChange={(layout) => onChange({ layout })} />
-      {display.layout === 'covers' && (
-        <>
+    <Popover label="How covers look" className="w-80" button={<><SlidersHorizontal className="size-4" strokeWidth={1.5} />Look</>}>
           <label className="orbit-field">
             <span>Cover size</span>
             <input
@@ -50,8 +46,6 @@ export function DisplayPanel({
           <Segmented label="Under the cover" value={display.label} options={LABELS} onChange={(label) => onChange({ label })} />
           <Segmented label="Corners" value={display.corners} options={CORNERS} onChange={(corners) => onChange({ corners })} />
           <Segmented label="Pictures" value={display.fit} options={FITS} onChange={(fit) => onChange({ fit })} />
-        </>
-      )}
     </Popover>
   );
 }

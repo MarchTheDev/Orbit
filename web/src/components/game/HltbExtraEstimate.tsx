@@ -9,5 +9,5 @@ export function HltbExtraEstimate({
 }) {
   const estimate = hltbExtraEstimate(hours);
   if (!estimate) return null;
-  return <p className={`text-[11px] leading-relaxed text-muted ${className}`}>{estimate}</p>;
+  return <p className={`text-xs leading-relaxed text-muted ${className}`}>{estimate}</p>;
 }

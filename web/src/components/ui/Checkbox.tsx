@@ -22,19 +22,18 @@ export function CheckboxBox({
   title?: string;
 }) {
   return (
-    <span className="relative flex size-3.5 shrink-0 items-center justify-center">
+    <span className="relative flex size-4 shrink-0 items-center justify-center">
       <input
         type="checkbox"
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
         title={title}
-        className="peer size-3.5 cursor-pointer appearance-none rounded-[4px] border border-line bg-panel transition checked:border-accent checked:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:cursor-not-allowed disabled:opacity-50"
+        className="peer size-4 cursor-pointer appearance-none rounded-[4px] border border-line bg-panel transition checked:border-fg checked:bg-fg disabled:cursor-not-allowed disabled:opacity-50"
       />
       <Check
         className="pointer-events-none absolute size-2.5 opacity-0 transition peer-checked:opacity-100"
-        // The tick has to read on the accent, which is not white on every theme.
-        style={{ color: 'var(--c-on-accent, #fff)' }}
+        style={{ color: 'var(--c-bg)' }}
         strokeWidth={3}
         aria-hidden
       />
@@ -42,7 +41,7 @@ export function CheckboxBox({
   );
 }
 
-/** A checkbox in a card, with room for an explanation underneath. */
+/** A checkbox on its own row, with room for an explanation underneath. */
 export function Checkbox({
   checked,
   onChange,
@@ -62,10 +61,10 @@ export function Checkbox({
   return (
     <label
       className={cn(
-        'group flex items-start gap-2.5 rounded-xl border border-line bg-panel2/50 p-2.5 text-[13px] transition',
+        'flex items-start gap-3 rounded-lg p-2 -mx-2',
         disabled
           ? 'cursor-not-allowed opacity-60'
-          : 'cursor-pointer hover:border-accent/50 hover:bg-accent/5',
+          : 'cursor-pointer hover:bg-fg/5',
         className,
       )}
     >
@@ -78,13 +77,13 @@ export function Checkbox({
             to wrap at: without break-words the token walks out of the card's
             side, and against a narrow column it is the card that ends up
             reading as broken. */}
-        {hint && <span className="mt-0.5 block overflow-visible break-words text-[11px] leading-snug text-muted">{hint}</span>}
+        {hint && <span className="mt-0.5 block overflow-visible break-words text-sm text-muted">{hint}</span>}
       </span>
     </label>
   );
 }
 
-/** A checkbox with no card around it, for a footer or a tight row. */
+/** A checkbox for a footer or a tight row. */
 export function CheckboxInline({
   checked,
   onChange,
@@ -97,7 +96,7 @@ export function CheckboxInline({
   disabled?: boolean;
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2 text-xs text-muted">
+    <label className="flex cursor-pointer items-center gap-2 text-fg">
       <CheckboxBox checked={checked} onChange={onChange} disabled={disabled} />
       {label}
     </label>

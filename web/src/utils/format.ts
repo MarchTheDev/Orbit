@@ -15,6 +15,15 @@ export function fmtClock(secs: number): string {
   return `${h}h ${String(m).padStart(2, '0')}m ${String(s % 60).padStart(2, '0')}s`;
 }
 
+/** Seconds as `10h 08m`, which `parseDuration` reads back. */
+export function shortDuration(secs: number): string {
+  const minutes = Math.round(secs / 60);
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest}m`;
+  return rest === 0 ? `${hours}h` : `${hours}h ${String(rest).padStart(2, '0')}m`;
+}
+
 export interface PlaytimeParts {
   hours: number;
   minutes: number;

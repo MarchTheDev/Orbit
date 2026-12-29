@@ -1,35 +1,38 @@
 # Orbit design notes
 
-Orbit is a shelf of game boxes in a dark graphite room. The covers and the
-artwork on a game's own page carry the colour. Everything around them is quiet.
+Orbit is a player's own shelf and logbook. Titles are set narrow and large, the
+way a name runs down the spine of a game box, and the covers carry the colour.
+Everything around them is quiet.
 
 ## Rules
 
+- **Nothing is hidden a level deeper.** Every page has its own name in the
+  sidebar, in three groups: Browse, Track and Manage.
 - **The accent is rare.** It marks Play, what is running, keyboard and
-  controller focus, and a chosen theme or font. Buttons, icons, borders and
+  controller focus, and one bar in a chart. Buttons, icons, switches and
   selected rows are neutral.
-- **One signature.** The story ring shows how much of a game's main story has
-  been played: small and neutral on the shelf, larger and lit on a game's page.
-- **One layer of chrome.** The top bar shows the five places. A place with
-  several rooms shows their names as its title. There is never a second menu.
+- **Home answers one question.** "How long have you got?" turns the time a
+  player has into games that fit it.
+- **Lines, not boxes.** Settings, details and lists are rows split by a
+  hairline. A filled surface is for something you can press or drag.
 - **Every theme works.** Use the variables below, never a fixed colour, except
   for error red and text placed on artwork.
-- **Light on animation.** Short colour changes on hover, no movement, and
-  nothing that loops unless something is happening.
+- **Light on animation.** Short colour changes, and nothing that loops unless
+  something is happening.
 - **Linux gets the same look** without backdrop blur.
 
-## Places
+## Pages
 
-| Place | Rooms |
+| Group | Pages |
 | --- | --- |
-| Library | Views: All games, Playing, Favorites, Hidden, and saved ones |
-| Plan | Backlog |
-| Activity | Overview, Sessions, Journal, Album |
-| Storage | Disk, Saves |
-| Settings | |
+| Browse | Home, Library |
+| Track | Backlog, Releases, Journal, Sessions, Statistics, Album |
+| Manage | Storage, Saves, Launchers |
+| Below them | Settings, TV mode |
 
 The list lives in `web/src/data/places.ts`. The controller's shoulder buttons
-walk every room in that order.
+walk every page in that order. A page's components are in the folder of the
+same name under `web/src/components`.
 
 ## Tokens
 
@@ -39,19 +42,26 @@ are made from them in `web/src/styles/kit.css`:
 
 | Token | Use |
 | --- | --- |
-| `--hairline` | Dividers and frames |
-| `--hairline-strong` | Hovered frames |
-| `--raise` | Hovered or resting control |
-| `--raise-strong` | Pressed, selected or solid control |
-| `--page-x` | Page gutter: 32 px, or 16 px in a narrow window |
+| `--hairline`, `--hairline-strong` | Dividers and frames |
+| `--raise` | A resting or hovered control |
+| `--raise-strong` | A pressed, selected or solid control |
+| `--page-x` | Page gutter |
+| `--font-title` | Titles |
 
 ## Type and space
 
-- The player's chosen font. Weights 400 to 600, sentence case, no wide tracking.
-- 20 px titles, 15 px section headings, 13 to 14 px text, 12 px readings.
+- Titles and section names use Sofia Sans Extra Condensed at 700. Text uses the
+  font the player chose, at 400 to 600. Sentence case, no wide tracking.
+- 15 px text, 13 to 14 px for what matters less. Nothing smaller.
 - Numbers use tabular figures.
-- Spacing sits on a 4 px grid. Controls are 32 px high, Play is 44 px.
-- Corners: 8 px controls, 12 px panels and menus.
+- Spacing sits on a 4 px grid. Controls are 36 px high.
+- Corners: 8 px controls, 12 px dialogs and menus.
+
+## Words
+
+- Say what a control does, in the words a player would use.
+- A button names its action, without an ellipsis or an exclamation mark.
+- An empty page says what will be there and how to start.
 
 ## Styles
 

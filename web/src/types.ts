@@ -35,7 +35,9 @@ export interface LibraryQuery {
   genre: string | null;
   /** Only games that have been played, only ones that have not, or either. */
   played: boolean | null;
-  start: 'any' | 'steam' | 'local' | 'tracked';
+  start: 'any' | 'steam' | 'lutris' | 'local' | 'tracked';
+  /** How long the main story is. */
+  length: 'any' | 'short' | 'medium' | 'long' | 'unknown';
   sort: SortKey;
 }
 
@@ -374,7 +376,11 @@ export type CoverShape = '2:3' | '3:4' | '1:1' | '16:9';
 export type CoverCorners = 'square' | 'soft' | 'round';
 
 /** The top-level screens; Settings is reached from the menu. */
-export type Page = 'library' | 'backlog' | 'statistics' | 'sessions' | 'logs' | 'album' | 'storage' | 'saves' | 'settings';
+export type Page =
+  | 'home' | 'library'
+  | 'backlog' | 'releases' | 'logs' | 'sessions' | 'statistics' | 'album'
+  | 'storage' | 'saves' | 'launchers'
+  | 'settings';
 
 /** A game imported from a Steam library. */
 /** One achievement, as the game's Steam Community page lists it. */
@@ -607,6 +613,16 @@ export const OVERLAY_BOXES = [
 
 export type OverlayBoxId = (typeof OVERLAY_BOXES)[number]['id'];
 
+/** A site Orbit can ask for a game's details or pictures. */
+export interface MetadataSource {
+  id: string;
+  label: string;
+  enabled: boolean;
+  kind: 'builtin' | 'custom';
+  url?: string;
+  note?: string;
+}
+
 export interface Theme {
   id: string;
   name: string;
@@ -684,7 +700,7 @@ export interface Settings {
    */
   sgdbApiKey?: string;
   /** Where metadata can be fetched from: each source can be toggled, reordered, or added. */
-  metadataSources?: { id: string; label: string; enabled: boolean; kind: 'builtin' | 'custom'; url?: string; note?: string }[];
+  metadataSources?: MetadataSource[];
   /** Fetch details and cover art when a game is added. */
   fetchMetadata: boolean;
   /** Also fill in details for games that are already in the library. */

@@ -1,17 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import type { Game, Session } from '../../types';
 import { deleteSession, listSessions } from '../../services/native';
 import { fmtClock, fmtDateTime } from '../../utils/format';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 
-/**
- * The sessions behind this game's total.
- *
- * Read from the same rows the Sessions page shows, so the two can never
- * disagree about how long something was played. `sessionCount` is a dependency
- * because it changes the moment a session is added or removed, which is how the
- * list knows to read itself again after a game is stopped.
- */
+const STEP = 5;
+
+/** The newest sessions of one game, from the same rows the Sessions page shows. */
 export function SessionHistory({
   game,
   onEdit,
@@ -19,83 +15,61 @@ export function SessionHistory({
   reloadKey = 0,
 }: {
   game: Game;
-  onEdit?: (s: Session) => void;
+  onEdit: (session: Session) => void;
   /** A session was removed, so the numbers around this list need reading again. */
-  onChanged?: () => void;
-  /** Bumped when a session is corrected, since the count does not change then. */
+  onChanged: () => void;
+  /** Goes up when a session is corrected, since the count stays the same then. */
   reloadKey?: number;
 }) {
   const [rows, setRows] = useState<Session[]>([]);
-  const [limit, setLimit] = useState(5);
+  const [limit, setLimit] = useState(STEP);
+  const [removing, setRemoving] = useState<Session | null>(null);
 
-  const load = () => {
+  const load = useCallback(() => {
     let alive = true;
-    void listSessions(limit, 0, game.id).then((r) => {
-      if (alive) setRows(r);
-    });
+    void listSessions(limit, 0, game.id).then((found) => alive && setRows(found));
     return () => {
       alive = false;
     };
-  };
+  }, [game.id, limit]);
+  useEffect(load, [load, game.sessionCount, reloadKey]);
 
-  useEffect(load, [game.id, game.sessionCount, limit, reloadKey]);
-
+  if (rows.length === 0) return <p className="orbit-setnote">Nothing yet. Press Play and the time is counted.</p>;
   return (
-    <section className="rounded-xl border border-line bg-panel2 p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-sm font-semibold">Recent sessions</h3>
-        <span className="text-xs text-muted">{game.sessionCount} in total</span>
-      </div>
-
-      {rows.length === 0 ? (
-        <p className="text-xs text-muted">Nothing logged yet. Press Play and the time lands here.</p>
-      ) : (
-        <ul className="space-y-1.5">
-          {rows.map((s) => (
-            // The buttons sit a step back from the edge, with a little room of
-            // their own: Remove flush against the border is one misclick from
-            // ending the wrong session.
-            <li key={s.id} className="group flex items-center gap-2 rounded-lg bg-bg/60 py-2 pl-3 pr-2 text-sm">
-              <span className="tabular-nums font-semibold text-fg">{fmtClock(s.durationSecs)}</span>
-              <span className="flex-1 truncate text-xs text-muted">
-                {s.playthroughName ? `${s.playthroughName} · ` : ''}
-                {s.note || 'Played'}
-              </span>
-              <span className="text-[11px] text-muted">{fmtDateTime(s.startedAt)}</span>
-              {onEdit && (
-                <button
-                  onClick={() => onEdit(s)}
-                  className="shrink-0 rounded-lg p-1 text-muted hover:bg-panel2 hover:text-fg"
-                  title="Correct when it started and how long it ran"
-                  aria-label={`Edit the ${fmtClock(s.durationSecs)} session`}
-                >
-                  <Pencil className="size-3.5" />
-                </button>
-              )}
-              <button
-                onClick={() => {
-                  if (!confirm(`Remove this ${fmtClock(s.durationSecs)} session?`)) return;
-                  void deleteSession(s.id).then(() => {
-                    load();
-                    onChanged?.();
-                  });
-                }}
-                className="shrink-0 rounded-lg p-1 text-muted hover:bg-panel2 hover:text-rose-400"
-                title="Remove this session"
-                aria-label={`Remove the ${fmtClock(s.durationSecs)} session`}
-              >
-                <Trash2 className="size-3.5" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-
+    <>
+      <ul className="orbit-rows">
+        {rows.map((session) => (
+          <li key={session.id}>
+            <div className="orbit-rows-main">
+              <div>
+                <strong className="orbit-num">{fmtClock(session.durationSecs)}</strong>
+                <small>{[fmtDateTime(session.startedAt), session.playthroughName, session.note].filter(Boolean).join(', ')}</small>
+              </div>
+            </div>
+            <button type="button" className="orbit-iconbtn" title="Change this session" aria-label={`Change the ${fmtClock(session.durationSecs)} session`} onClick={() => onEdit(session)}><Pencil /></button>
+            <button type="button" className="orbit-iconbtn" title="Remove this session" aria-label={`Remove the ${fmtClock(session.durationSecs)} session`} onClick={() => setRemoving(session)}><Trash2 /></button>
+          </li>
+        ))}
+      </ul>
       {game.sessionCount > rows.length && (
-        <button onClick={() => setLimit((n) => n + 5)} className="mt-2 rounded-lg text-xs text-fg hover:underline">
-          Show more
-        </button>
+        <button type="button" className="orbit-btn-plain mt-2" onClick={() => setLimit((current) => current + STEP)}>Show more</button>
       )}
-    </section>
+      {removing && (
+        <ConfirmDialog
+          title="Remove this session?"
+          description={`${fmtClock(removing.durationSecs)} from ${fmtDateTime(removing.startedAt)} comes off the total.`}
+          confirmLabel="Remove"
+          onCancel={() => setRemoving(null)}
+          onConfirm={() => {
+            const { id } = removing;
+            setRemoving(null);
+            void deleteSession(id).then(() => {
+              load();
+              onChanged();
+            });
+          }}
+        />
+      )}
+    </>
   );
 }

@@ -1,9 +1,11 @@
 import { useCallback, useState } from 'react';
+import type { LibraryGroup } from '../utils/libraryQuery';
 import type { CoverCorners, CoverLabel, CoverShape } from '../types';
 
 /** How the shelf is drawn, as opposed to which games are on it. */
 export interface LibraryDisplay {
-  layout: 'covers' | 'list';
+  layout: 'covers' | 'spines' | 'list';
+  group: LibraryGroup;
   shape: CoverShape;
   corners: CoverCorners;
   label: CoverLabel;
@@ -13,6 +15,7 @@ export interface LibraryDisplay {
 
 export const DEFAULT_DISPLAY: LibraryDisplay = {
   layout: 'covers',
+  group: 'none',
   shape: '3:4',
   corners: 'soft',
   label: 'title-info',
@@ -20,7 +23,8 @@ export const DEFAULT_DISPLAY: LibraryDisplay = {
 };
 
 const CHOICES: { [K in keyof LibraryDisplay]: readonly LibraryDisplay[K][] } = {
-  layout: ['covers', 'list'],
+  layout: ['covers', 'spines', 'list'],
+  group: ['none', 'status', 'genre', 'start', 'length'],
   shape: ['2:3', '3:4', '1:1', '16:9'],
   corners: ['square', 'soft', 'round'],
   label: ['nothing', 'title', 'title-info'],
@@ -49,7 +53,7 @@ export function readDisplay(storage: Pick<Storage, 'getItem'>): LibraryDisplay {
     const value = stored[key] ?? (oldKey ? storage.getItem(oldKey) : null);
     return (CHOICES[key] as readonly unknown[]).includes(value) ? value as LibraryDisplay[K] : DEFAULT_DISPLAY[key];
   };
-  return { layout: pick('layout'), shape: pick('shape'), corners: pick('corners'), label: pick('label'), fit: pick('fit') };
+  return { layout: pick('layout'), group: pick('group'), shape: pick('shape'), corners: pick('corners'), label: pick('label'), fit: pick('fit') };
 }
 
 export function useLibraryDisplay() {

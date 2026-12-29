@@ -240,7 +240,7 @@ export function LaunchEditor({
                 <p className="orbit-launchpanel-title">Alternative launch {alternatives.length > 0 && <span className="orbit-launchbadge">{alternatives.length}</span>}</p>
                 <p className="orbit-launchnote is-quiet">Another way to start the same game, picked from the arrow beside Play. Choosing one replaces the default launch for that play.</p>
               </div>
-              <button type="button" onClick={addProfile} className="orbit-launchaddbtn"><Plus className="size-3.5" /> Add</button>
+              <button type="button" onClick={addProfile} className="orbit-btn-plain"><Plus /> Add</button>
             </header>
 
             {alternatives.length === 0 ? (
@@ -250,18 +250,18 @@ export function LaunchEditor({
                 {alternatives.map(({ companion, index }) => (
                   <article key={`profile-${index}`} className="orbit-launchentry is-profile">
                     <div className="orbit-launchentry-head">
-                      <span className="orbit-launchentry-icon" aria-hidden><Layers className="size-3.5" /></span>
+                      <span className="orbit-launchentry-icon" aria-hidden><Layers /></span>
                       <label className="orbit-launchentry-name">
                         <span className="sr-only">Name shown in the Play arrow</span>
                         <input
-                          className="orbit-launchentry-nameinput"
+                          className="orbit-input"
                           value={companion.name ?? ''}
                           onChange={(event) => setCompanion(index, { name: event.target.value })}
                           placeholder="Name it, e.g. Modded"
                           spellCheck={false}
                         />
                       </label>
-                      <button type="button" onClick={() => removeCompanion(index)} className="orbit-launchentry-remove" aria-label={`Remove ${companion.name || 'this launch option'}`}><Trash2 className="size-3.5" /></button>
+                      <button type="button" onClick={() => removeCompanion(index)} className="orbit-iconbtn" aria-label={`Remove ${companion.name || 'this launch option'}`}><Trash2 /></button>
                     </div>
 
                     {canOverrideProgram && (
@@ -284,11 +284,11 @@ export function LaunchEditor({
                         {(companion.starts ?? []).map((entry, n) => (
                           <span key={n} className="orbit-launchrow-control">
                             <input className={inputCls} value={entry} onChange={(event) => setCompanion(index, { starts: (companion.starts ?? []).map((value, at) => (at === n ? event.target.value : value)) })} placeholder="A program, or an https:// page" spellCheck={false} />
-                            <button type="button" className="orbit-launchbrowse" aria-label="Remove this entry" onClick={() => setCompanion(index, { starts: (companion.starts ?? []).filter((_, at) => at !== n) })}><Trash2 className="size-3.5" /></button>
+                            <button type="button" className="orbit-iconbtn" aria-label="Remove this entry" onClick={() => setCompanion(index, { starts: (companion.starts ?? []).filter((_, at) => at !== n) })}><Trash2 /></button>
                           </span>
                         ))}
                         <span className="orbit-launchadds">
-                          <button type="button" className="orbit-launchaddbtn is-quiet" onClick={() => setCompanion(index, { starts: [...(companion.starts ?? []), ''] })}><Plus className="size-3.5" /> Program or page</button>
+                          <button type="button" className="orbit-btn-plain" onClick={() => setCompanion(index, { starts: [...(companion.starts ?? []), ''] })}><Plus /> Program or page</button>
                           {native && <BrowseButton label="Browse for a program to start first" onClick={() => void pickFile('Choose a program to start first', ['exe', 'bat', 'sh', 'AppImage'], undefined).then((path) => path && setCompanion(index, { starts: [...(companion.starts ?? []), path] }))} />}
                         </span>
                       </div>
@@ -309,8 +309,8 @@ export function LaunchEditor({
               <p className="orbit-launchnote is-quiet">Tools and pages that open with every launch. They never start the game on their own.</p>
             </div>
             <span className="orbit-launchadds">
-              <button type="button" onClick={() => addAlongside(false)} className="orbit-launchaddbtn"><Plus className="size-3.5" /> Program</button>
-              <button type="button" onClick={() => addAlongside(true)} className="orbit-launchaddbtn is-quiet"><Globe className="size-3.5" /> Web page</button>
+              <button type="button" onClick={() => addAlongside(false)} className="orbit-btn-plain"><Plus /> Program</button>
+              <button type="button" onClick={() => addAlongside(true)} className="orbit-btn-plain"><Globe /> Web page</button>
             </span>
           </header>
 
@@ -323,9 +323,9 @@ export function LaunchEditor({
                 return (
                   <article key={`along-${index}`} className="orbit-launchentry">
                     <div className="orbit-launchentry-head">
-                      <span className="orbit-launchentry-icon" aria-hidden>{web ? <Globe className="size-3.5" /> : <AppWindow className="size-3.5" />}</span>
+                      <span className="orbit-launchentry-icon" aria-hidden>{web ? <Globe /> : <AppWindow />}</span>
                       <h4>{web ? 'Web page' : baseName(companion.path) || 'Program'}</h4>
-                      <button type="button" onClick={() => removeCompanion(index)} className="orbit-launchentry-remove" aria-label={`Remove ${companion.url || companion.path || 'this companion'}`}><Trash2 className="size-3.5" /></button>
+                      <button type="button" onClick={() => removeCompanion(index)} className="orbit-iconbtn" aria-label={`Remove ${companion.url || companion.path || 'this companion'}`}><Trash2 /></button>
                     </div>
                     {web ? (
                       <Field label="Address">
@@ -352,8 +352,8 @@ export function LaunchEditor({
 
       {!embedded && (
         <footer className="orbit-launchfooter">
-          <button type="button" className="orbit-btn is-accent" disabled={!dirty} onClick={() => apply()}>Apply launch settings</button>
-          <button type="button" className="orbit-btn is-quiet" disabled={!dirty} onClick={() => { setInternal(draftFromGame(game)); setErrors([]); }}>Reset</button>
+          <button type="button" className="orbit-btn-solid" disabled={!dirty} onClick={() => apply()}>Apply launch settings</button>
+          <button type="button" className="orbit-btn-plain" disabled={!dirty} onClick={() => { setInternal(draftFromGame(game)); setErrors([]); }}>Reset</button>
           {errors.length > 0 && <div className="orbit-launcherrors" role="alert">{errors.map((error) => <p key={error}>{error}</p>)}</div>}
         </footer>
       )}
@@ -373,7 +373,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function BrowseButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button type="button" className="orbit-launchbrowse" aria-label={label} title={label} onClick={onClick}>
+    <button type="button" className="orbit-iconbtn" aria-label={label} title={label} onClick={onClick}>
       <FolderOpen className="size-4" />
     </button>
   );

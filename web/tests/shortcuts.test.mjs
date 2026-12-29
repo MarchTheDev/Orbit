@@ -7,7 +7,7 @@
  * means - so the shape is checked on both sides here. The Rust half cannot be
  * compiled in this checkout, so it is read rather than run.
  */
-import { appText } from './source.mjs';
+import { appText, componentText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 import {
   CAPTURE_ACTIONS,
@@ -123,8 +123,8 @@ check('a key nobody set is not drawn as a key',
 console.log('the desktop side reads the same shape');
 
 const rust = readFileSync(new URL('../src-tauri/src/overlay.rs', import.meta.url), 'utf8');
-const settingsUi = readFileSync(new URL('../src/components/ShortcutEditor.tsx', import.meta.url), 'utf8');
-const settingsView = readFileSync(new URL('../src/components/SettingsView.tsx', import.meta.url), 'utf8');
+const settingsUi = componentText('settings');
+const settingsView = componentText('settings');
 const appSource = appText();
 const nativeService = readFileSync(new URL('../src/services/native.ts', import.meta.url), 'utf8');
 const types = readFileSync(new URL('../src/types.ts', import.meta.url), 'utf8');
@@ -180,14 +180,14 @@ check('an open overlay always restores native pointer delivery, while resting pi
     /fn cursor_over_hits[\s\S]{0,250}let x = cursor\.x;[\s\S]{0,60}let y = cursor\.y;/.test(rust) &&
     !/fn cursor_over_hits[\s\S]{0,350}outer_position\(\)/.test(rust));
 check('the displayed open shortcut follows the live Settings value after every capture',
-  settingsUi.includes('keyLabel(openShortcut)') &&
+  settingsUi.includes("'Open and close the overlay', openShortcut)") &&
     !settingsUi.includes('openShortcutDraft') &&
     settingsUi.includes('onOpenShortcutChange?.(combo)'));
 check('Reset all writes capture and opening shortcuts together',
   /onChange\(defaults, 'Alt\+X'\)/.test(settingsUi) &&
-    /setOverlay\(\{ shortcuts, \...\(resetOpenShortcut === undefined \? \{\} : \{ openShortcut: resetOpenShortcut \}\) \}\)/.test(settingsView));
+    /setOverlay\(\{ shortcuts, \.\.\.\(openShortcut === undefined \? \{\} : \{ openShortcut \}\) \}\)/.test(settingsView));
 check('game-only mode defaults off, blocks desktop opens, and still allows closing',
-  settingsView.includes('checked={overlay?.gameOnly === true}') &&
+  settingsView.includes('checked={overlay.gameOnly === true}') &&
     types.includes('gameOnly?: boolean') &&
     appSource.includes('gameOnly: overlay?.gameOnly === true') &&
     nativeService.includes('gameOnly: boolean') &&
@@ -196,9 +196,9 @@ check('game-only mode defaults off, blocks desktop opens, and still allows closi
     rust.includes('game_only && !playing && !already_open') &&
     /pub fn show_pins[\s\S]{0,450}game_only && !playing/.test(rust));
 check('the overlay-opening keyboard shortcut is configurable without changing Start + Select',
-  settingsView.includes("openShortcut={overlay?.openShortcut ?? 'Alt+X'}") &&
+  settingsView.includes("openShortcut={overlay.openShortcut ?? 'Alt+X'}") &&
     settingsView.includes('onOpenShortcutChange={(openShortcut) => setOverlay({ openShortcut })}') &&
-    settingsUi.includes('Start + Select remains the controller chord') &&
+    settingsUi.includes('Start + Select</span>') &&
     rust.includes('live.open_shortcut.as_deref().unwrap_or("Alt+X").trim().to_string()') &&
     rust.includes('ShortcutState::Released => shortcut_released()') &&
     /let \(wanted, wanted_toggle\): \(\[String; 3\], String\)/.test(rust) &&

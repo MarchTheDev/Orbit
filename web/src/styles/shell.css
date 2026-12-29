@@ -1,81 +1,64 @@
-/* The top bar, and what floats over the app. */
-.orbit-main[hidden] { display: none; }
-.orbit-topbar {
+/* The frame: the sidebar on the window's own colour, and the page on a panel
+   set into it. */
+.orbit-app {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / 232px minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  background: var(--c-panel);
+  color: var(--c-text);
+  font-size: 15px;
+}
+.orbit-sidebar { grid-row: 1 / -1; display: flex; flex-direction: column; min-height: 0; padding: 16px 12px; overflow-y: auto; scrollbar-width: none; }
+.orbit-sidebar > * { flex: none; }
+.orbit-titlebar { grid-column: 2; display: flex; justify-content: flex-end; height: 32px; }
+.orbit-titlebar :is(.orbit-wincontrols, .orbit-wincontrols button) { height: 32px; margin: 0; }
+.orbit-scroll {
+  grid-column: 2;
+  grid-row: 2;
   position: relative;
-  z-index: 30;
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 52px;
-  padding: 0 16px 0 var(--page-x);
-  border-bottom: 1px solid var(--hairline);
+  margin: 8px 8px 8px 0;
+  overflow-y: auto;
+  border-radius: 14px;
   background: var(--c-bg);
 }
-.orbit-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.orbit-places { display: flex; gap: 4px; margin-left: 20px; }
-.orbit-places button {
-  height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--c-muted);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color .15s var(--ease-out), color .15s var(--ease-out);
-}
-.orbit-places button:hover { color: var(--c-text); }
-.orbit-places button[aria-current='page'] { background: var(--raise); color: var(--c-text); }
-.orbit-topbar-gap { flex: 1; align-self: stretch; }
-.orbit-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 280px;
-  min-width: 120px;
-  height: 32px;
-  margin-right: 4px;
-  padding: 0 4px 0 10px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: var(--raise);
-  color: var(--c-muted);
-  transition: border-color .15s var(--ease-out);
-}
-.orbit-search:focus-within { border-color: var(--hairline-strong); }
-.orbit-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--c-text); font-size: 13px; }
-.orbit-search input::placeholder { color: var(--c-muted); }
-.orbit-search button { display: grid; place-items: center; height: 22px; min-width: 22px; border: 0; border-radius: 5px; background: none; color: inherit; cursor: pointer; }
-.orbit-search button:hover { color: var(--c-text); }
-.orbit-search .orbit-keycap { padding: 0 6px; border: 1px solid var(--hairline); font-size: 11px; white-space: nowrap; }
+.orbit-titlebar + .orbit-scroll { margin-top: 0; }
+.orbit-main[hidden] { display: none; }
+.orbit-brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 16px; font: 700 25px/1 var(--font-title); }
+.orbit-find { display: flex; align-items: center; gap: 10px; height: 36px; margin-bottom: 4px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--raise); color: var(--c-muted); cursor: pointer; }
+.orbit-find:hover { background: var(--raise-strong); }
+.orbit-find kbd { margin-left: auto; padding: 0 6px; border-radius: 4px; background: var(--raise-strong); font: 12px/18px var(--font-sans); }
+.orbit-sidebar p { padding: 16px 10px 6px; color: var(--c-muted); font-size: 13px; line-height: 20px; }
+.orbit-navlink { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; }
+.orbit-navlink svg { color: var(--c-muted); }
+.orbit-navlink span { margin-left: auto; color: var(--c-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.orbit-navlink:hover { background: var(--raise); }
+.orbit-navlink[aria-current='page'] { background: var(--raise-strong); font-weight: 600; }
+.orbit-navlink[aria-current='page'] svg { color: var(--c-text); }
+.orbit-sidebar-foot { display: grid; gap: 8px; margin-top: auto; padding-top: 16px; }
+.orbit-tvbtn { display: flex; flex: 1; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border: 1px solid var(--hairline-strong); border-radius: 8px; background: none; cursor: pointer; }
+.orbit-tvbtn:hover { background: var(--raise); }
+.orbit-iconbtn.is-music { display: inline-flex; gap: 6px; width: auto; min-width: 40px; height: 40px; padding: 0 7px; justify-content: center; align-items: center; }
 
-.orbit-topbar-native { padding-right: 0; }
-.orbit-topbar-native .orbit-wincontrols { margin: 0 0 0 8px; }
-
-@media (max-width: 1000px) {
-  .orbit-search { width: 180px; }
-  .orbit-search .orbit-keycap { display: none; }
-  .orbit-places { margin-left: 8px; gap: 0; }
+@media (min-width: 761px) and (max-height: 760px) {
+  .orbit-sidebar { padding-block: 12px 8px; }
+  .orbit-brand { padding-bottom: 12px; }
+  .orbit-sidebar p { padding: 8px 10px 2px; }
+  .orbit-navlink { height: 30px; }
+  .orbit-sidebar-foot { padding-top: 8px; }
 }
+@media (max-width: 1080px) { .orbit-app { grid-template-columns: 196px minmax(0, 1fr); } }
+/* A narrow window: the sidebar becomes one strip along the top. */
 @media (max-width: 760px) {
-  .orbit-brand span { display: none; }
-  .orbit-topbar { height: auto; min-height: 52px; flex-wrap: wrap; padding: 8px 8px 8px var(--page-x); }
-  .orbit-topbar-gap { display: none; }
-  .orbit-places { order: 1; flex: 1 0 100%; margin: 0; overflow-x: auto; }
-  .orbit-places button { padding: 0 10px; }
-  .orbit-search { flex: 1; }
+  .orbit-app { display: flex; flex-direction: column; }
+  .orbit-titlebar { order: -1; }
+  .orbit-sidebar { flex-direction: row; gap: 4px; padding: 8px; overflow: auto hidden; }
+  .orbit-sidebar nav, .orbit-sidebar nav > div { display: flex; gap: 4px; }
+  .orbit-brand { padding: 0 8px; }
+  .orbit-sidebar :is(p, .orbit-find kbd, .orbit-navlink span) { display: none; }
+  .orbit-find, .orbit-navlink, .orbit-tvbtn { flex: none; width: auto; height: 36px; margin: 0; white-space: nowrap; }
+  .orbit-sidebar-foot { display: flex; margin: 0; padding: 0; }
+  .orbit-scroll { flex: 1; min-height: 0; margin: 0; border-radius: 0; }
 }
 
 /* The game that is running. */
@@ -118,9 +101,11 @@
   font-size: 13px;
 }
 .orbit-statusline.is-error { color: #f0808c; }
-.orbit-statusline.is-corner { right: 20px; bottom: 20px; left: auto; translate: none; }
+.orbit-statusline.is-corner { bottom: 20px; left: 252px; translate: none; }
 
-.orbit-notices { position: fixed; z-index: 80; bottom: 20px; left: 20px; display: grid; justify-items: start; gap: 8px; width: 320px; pointer-events: none; }
+.orbit-notices { position: fixed; z-index: 80; bottom: 20px; right: 20px; display: grid; justify-items: end; gap: 8px; width: 320px; pointer-events: none; }
+/* A dialog keeps its buttons at the bottom, so notes move out of their way. */
+body:has(.orbit-modal) .orbit-notices { top: 20px; bottom: auto; }
 .orbit-notice {
   display: flex;
   gap: 10px;
@@ -130,7 +115,7 @@
   border-radius: 12px;
   background: var(--c-panel2);
   box-shadow: 0 12px 32px rgb(0 0 0 / .28);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 20px;
   pointer-events: auto;
   animation: orbit-rise .2s var(--ease-out);
@@ -147,7 +132,5 @@
 @keyframes orbit-rise { from { opacity: 0; transform: translateY(4px); } }
 
 .orbit-dropzone { position: fixed; z-index: 40; inset: 16px; display: grid; place-items: center; border: 2px dashed var(--hairline-strong); border-radius: 16px; background: color-mix(in srgb, var(--c-bg) 90%, transparent); text-align: center; pointer-events: none; }
-.orbit-dropzone h2 { font-size: 20px; font-weight: 500; }
+.orbit-dropzone h2 { font: 700 40px/1 var(--font-title); }
 .orbit-dropzone p { margin-top: 4px; color: var(--c-muted); font-size: 13px; }
-.orbit-iconbtn.is-music { display: inline-flex; gap: 6px; width: auto; min-width: 32px; padding: 0 7px; justify-content: center; align-items: center; }
-.orbit-main { flex: 1; min-width: 0; }

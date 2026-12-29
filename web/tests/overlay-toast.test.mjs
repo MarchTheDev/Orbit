@@ -1,5 +1,5 @@
 /** Keep capture notices centered independently of their entrance animation. */
-import { appText, cssText } from './source.mjs';
+import { appText, componentText, cssText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +16,7 @@ const overlaySource = readFileSync(path.join(root, 'web', 'src-tauri', 'src', 'o
 const nativeSource = readFileSync(path.join(root, 'web', 'src', 'services', 'native.ts'), 'utf8');
 const libSource = readFileSync(path.join(root, 'web', 'src-tauri', 'src', 'lib.rs'), 'utf8');
 const statsSource = readFileSync(path.join(root, 'web', 'src-tauri', 'src', 'stats.rs'), 'utf8');
-const settingsSource2 = readFileSync(path.join(root, 'web', 'src', 'components', 'SettingsView.tsx'), 'utf8');
+const settingsSource2 = componentText('settings');
 const menuSource = readFileSync(path.join(root, 'web', 'src', 'components', 'ui', 'ContextMenu.tsx'), 'utf8');
 const modalSource = readFileSync(path.join(root, 'web', 'src', 'components', 'ui', 'Modal.tsx'), 'utf8');
 

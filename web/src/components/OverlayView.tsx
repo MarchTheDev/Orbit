@@ -1569,7 +1569,7 @@ export function OverlayView() {
               </button>
             ))}
           </div>
-          {failed && note && <p className="mt-3 text-center text-xs leading-relaxed text-red-200">{note}</p>}
+          {failed && note && <p className="mt-3 text-center text-[12px] leading-relaxed text-red-200">{note}</p>}
         </Box>
       )}
       {visible('fps') && (
@@ -1599,7 +1599,7 @@ export function OverlayView() {
             onChange={(event) => setDraft(event.target.value)}
             rows={4}
             placeholder={status?.playing ? 'These go away when the game closes.' : 'Start the game to keep a note.'}
-            className="w-full resize-none rounded-2xl border border-white/15 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-white/35"
+            className="w-full resize-none rounded-2xl border border-white/15 bg-black/30 px-3 py-2 text-[14px] text-white placeholder:text-white/35"
           />
           <button
             type="button"

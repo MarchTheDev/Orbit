@@ -1,3 +1,4 @@
+import { componentText } from './source.mjs';
 /** Capture must keep audio, preserve real-time pacing, and stay within a bounded replay footprint. */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -9,7 +10,7 @@ const audio = readFileSync(path.join(root, 'web', 'src-tauri', 'src', 'audio.rs'
 const overlay = readFileSync(path.join(root, 'web', 'src-tauri', 'src', 'overlay.rs'), 'utf8');
 const overlayView = readFileSync(path.join(root, 'web', 'src', 'components', 'OverlayView.tsx'), 'utf8');
 const mainPad = readFileSync(path.join(root, 'web', 'src', 'hooks', 'useGamepad.ts'), 'utf8');
-const settings = readFileSync(path.join(root, 'web', 'src', 'components', 'SettingsView.tsx'), 'utf8');
+const settings = componentText('settings');
 const notice = readFileSync(path.join(root, 'web', 'src-tauri', 'src', 'notice.rs'), 'utf8');
 const stats = readFileSync(path.join(root, 'web', 'src-tauri', 'src', 'stats.rs'), 'utf8');
 const lib = readFileSync(path.join(root, 'web', 'src-tauri', 'src', 'lib.rs'), 'utf8');

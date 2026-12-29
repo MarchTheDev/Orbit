@@ -1,0 +1,361 @@
+/* --------------------------------- a capture, opened: the frame and player */
+
+.orbit-viewer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(6, 8, 12, .76);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: modal-backdrop-enter 0.14s ease-out backwards;
+}
+.orbit-viewer-card {
+  width: min(84vw, 940px);
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 12%, transparent);
+  background: var(--c-panel);
+  color: var(--c-text);
+  box-shadow: 0 32px 80px -24px rgba(0, 0, 0, .82);
+  animation: modal-panel-enter 0.16s var(--ease-snap) backwards;
+}
+.orbit-viewer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
+  background: color-mix(in srgb, var(--c-panel) 94%, var(--c-bg));
+}
+.orbit-viewer-cover {
+  width: 28px;
+  height: 38px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 12%, transparent);
+}
+.orbit-viewer-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 14%, transparent);
+  background: color-mix(in srgb, var(--c-text) 7%, transparent);
+  color: var(--c-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.orbit-viewer-iconbtn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--c-text) 10%, transparent);
+  background: color-mix(in srgb, var(--c-panel2) 70%, transparent);
+  color: color-mix(in srgb, var(--c-text) 82%, transparent);
+  cursor: pointer;
+  transition: border-color .12s var(--ease-snap), background-color .12s var(--ease-snap), color .12s var(--ease-snap);
+}
+.orbit-viewer-iconbtn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--c-text) 24%, transparent);
+  background: var(--c-panel2);
+  color: var(--c-text);
+}
+.orbit-viewer-iconbtn:disabled {
+  opacity: .35;
+  cursor: default;
+}
+.orbit-viewer-iconbtn.is-danger:hover:not(:disabled) {
+  border-color: rgba(244, 63, 94, .45);
+  background: rgba(244, 63, 94, .12);
+  color: #fda4af;
+}
+.orbit-viewer-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: color-mix(in srgb, var(--c-bg) 78%, #000);
+  min-height: 220px;
+}
+.orbit-viewer-media {
+  display: block;
+  max-width: 100%;
+  max-height: min(62vh, 580px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .07);
+  box-shadow: 0 20px 48px -20px rgba(0, 0, 0, .85);
+}
+
+/* Custom Orbit video player inside CaptureViewerModal */
+.orbit-vplayer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 840px);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #05070b;
+  border: 1px solid color-mix(in srgb, #fff 10%, transparent);
+  box-shadow: 0 24px 54px -22px rgba(0, 0, 0, .88);
+  user-select: none;
+}
+.orbit-vplayer:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  border: none;
+  background: #000;
+}
+.orbit-vplayer.is-idle {
+  cursor: none;
+}
+.orbit-vplayer-surface {
+  display: block;
+  width: 100%;
+  max-height: min(62vh, 560px);
+  object-fit: contain;
+  background: #000;
+  cursor: pointer;
+}
+.orbit-vplayer:fullscreen .orbit-vplayer-surface {
+  max-height: 100vh;
+  height: 100%;
+}
+.orbit-vplayer-centerbtn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #fff 20%, transparent);
+  background: color-mix(in srgb, var(--c-panel) 78%, rgba(0, 0, 0, .72));
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  box-shadow: 0 16px 36px -10px rgba(0, 0, 0, .72), 0 0 0 1px color-mix(in srgb, var(--c-text) 18%, transparent);
+  cursor: pointer;
+  transition: transform .14s var(--ease-snap), border-color .14s var(--ease-snap), background-color .14s var(--ease-snap);
+}
+.orbit-vplayer-centerbtn:hover {
+  transform: translate(-50%, -50%) scale(1.06);
+  border-color: color-mix(in srgb, var(--c-text) 18%, #fff);
+  background: color-mix(in srgb, var(--c-text) 16%, rgba(10, 13, 20, .86));
+}
+.orbit-vplayer-hud {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 28px 14px 12px;
+  background: linear-gradient(
+    to top,
+    rgba(5, 7, 12, .92) 0%,
+    rgba(5, 7, 12, .62) 56%,
+    rgba(5, 7, 12, 0) 100%
+  );
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity .18s ease, transform .18s ease;
+}
+.orbit-vplayer.is-idle .orbit-vplayer-hud {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+.orbit-vplayer-scrub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 18px;
+  cursor: pointer;
+  touch-action: none;
+}
+.orbit-vplayer-scrub:focus-visible {
+  outline: none;
+}
+.orbit-vplayer-rail {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .18);
+  overflow: visible;
+  transition: height .12s var(--ease-snap);
+}
+.orbit-vplayer-scrub:hover .orbit-vplayer-rail,
+.orbit-vplayer-scrub:focus-visible .orbit-vplayer-rail {
+  height: 6px;
+}
+.orbit-vplayer-buf {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .28);
+  pointer-events: none;
+}
+.orbit-vplayer-fill {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  border-radius: 999px;
+  background: var(--c-accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--c-text) 18%, transparent);
+  pointer-events: none;
+}
+.orbit-vplayer-thumb {
+  position: absolute;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--c-accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .55);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform .12s var(--ease-snap);
+  pointer-events: none;
+}
+.orbit-vplayer-scrub:hover .orbit-vplayer-thumb,
+.orbit-vplayer-scrub:focus-visible .orbit-vplayer-thumb {
+  transform: translate(-50%, -50%) scale(1);
+}
+.orbit-vplayer-tip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(10, 13, 20, .92);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.orbit-vplayer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.orbit-vplayer-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(255, 255, 255, .07);
+  color: rgba(248, 250, 252, .9);
+  cursor: pointer;
+  transition: background-color .12s var(--ease-snap), border-color .12s var(--ease-snap), color .12s var(--ease-snap);
+}
+.orbit-vplayer-btn:hover {
+  border-color: rgba(255, 255, 255, .26);
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+}
+.orbit-vplayer-btn.is-primary {
+  border-color: color-mix(in srgb, var(--c-text) 18%, rgba(255, 255, 255, .18));
+  background: color-mix(in srgb, var(--c-text) 16%, rgba(255, 255, 255, .06));
+  color: #fff;
+}
+.orbit-vplayer-btn.is-primary:hover {
+  border-color: color-mix(in srgb, var(--c-text) 18%, #fff);
+  background: color-mix(in srgb, var(--c-text) 18%, rgba(255, 255, 255, .1));
+}
+.orbit-vplayer-vol {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 4px;
+}
+.orbit-vplayer-volslider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 68px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .24);
+  accent-color: var(--c-accent);
+  cursor: pointer;
+}
+.orbit-vplayer-volslider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--c-accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .5);
+}
+.orbit-vplayer-volslider::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--c-accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .5);
+}
+.orbit-vplayer-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 2px;
+  font-size: 13px;
+  color: rgba(226, 232, 240, .74);
+}
+.orbit-vplayer-clock > b {
+  font-weight: 600;
+  color: #f8fafc;
+}
+.orbit-vplayer-rate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  min-width: 44px;
+  padding: 0 9px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(255, 255, 255, .07);
+  color: rgba(248, 250, 252, .9);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .12s var(--ease-snap), border-color .12s var(--ease-snap), color .12s var(--ease-snap);
+}
+.orbit-vplayer-rate:hover {
+  border-color: rgba(255, 255, 255, .26);
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+}

@@ -94,7 +94,7 @@ export function MediaPlayer({ pad = false }: { pad?: boolean }) {
 
   if (!current) {
     return (
-      <p className="text-xs leading-relaxed text-white/55">
+      <p className="text-[12px] leading-relaxed text-white/55">
         {error || 'Nothing is playing. A song or a browser video shows up here.'}
       </p>
     );
@@ -128,7 +128,7 @@ export function MediaPlayer({ pad = false }: { pad?: boolean }) {
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm text-white">{current.title}</p>
+          <p className="truncate text-[14px] text-white">{current.title}</p>
           <p className="truncate text-[11px] text-white/50">{[current.artist, current.app].filter(Boolean).join(' · ')}</p>
           <div className="mt-2 flex items-center gap-1.5">
             <Control label="Previous" onClick={() => act('previous')} pad={pad}>

@@ -16,14 +16,6 @@ import { currentMonitor, getCurrentWindow, primaryMonitor } from '@tauri-apps/ap
 import { PhysicalPosition, PhysicalSize } from '@tauri-apps/api/dpi';
 import { isNative } from './native';
 
-/**
- * Frosted glass on the TV: WebKit on Linux repaints the blur under every
- * element every frame, which is the hub crawling on the couch machine. The
- * shapes stay; the frost outside Linux turns into steadier colour there. One
- * check for the session, so nothing measures the platform mid-render.
- */
-export const tvLite = navigator.userAgent.includes('Linux');
-
 /** Whether the document itself is the thing that was made fullscreen. */
 let askedTheDocument = false;
 
@@ -234,7 +226,7 @@ type Placement = { x: number; y: number; width: number; height: number };
  * over a beat late, is invisible instead.
  */
 const ROOM_COLOUR = '#05040d';
-const DESK_COLOUR = '#0a0b0d';
+const DESK_COLOUR = '#232226';
 
 async function paintFrame(colour: string): Promise<void> {
   try {

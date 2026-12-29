@@ -1,0 +1,58 @@
+/* ----------------------------------------------------- Storage: drives to scale */
+
+.orbit-drive + .orbit-drive { margin-top: 44px; }
+.orbit-drive .orbit-quiet { margin: 0; font-variant-numeric: tabular-nums; }
+.orbit-drive-strip { display: flex; gap: 2px; height: 112px; overflow: hidden; border-radius: 8px; background: var(--raise); }
+.orbit-drive-strip > * { position: relative; min-width: 3px; overflow: hidden; padding: 0; border: 0; }
+.orbit-drive-strip > button { background: var(--raise-strong); cursor: pointer; }
+.orbit-drive-strip > button:focus-visible { outline-offset: -3px; }
+.orbit-drive-art { position: absolute; inset: 0; border-radius: 0; }
+.orbit-drive-art b, .orbit-drive-art i { display: none !important; }
+.orbit-drive-strip strong { position: absolute; inset: auto 0 0; padding: 32px 10px 10px; overflow: hidden; background: linear-gradient(transparent, rgb(0 0 0 / .72)); color: #fff; font: 700 19px/1 var(--font-title); text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.orbit-drive-strip > button:hover { filter: brightness(1.18); }
+.orbit-drive-strip .is-rest { background: color-mix(in srgb, var(--c-text) 22%, transparent); }
+.orbit-drive-strip .is-other { padding: 0 10px 10px; background: var(--raise-strong); align-content: end; color: var(--c-muted); font-size: 14px; white-space: nowrap; }
+.orbit-table.is-full { max-width: none; }
+.orbit-table .is-buttons { width: 150px; padding-right: 0; text-align: right; white-space: nowrap; }
+.orbit-table .is-buttons > * { vertical-align: middle; }
+
+/* ------------------------------------------------ rows with a control at the end */
+
+.orbit-rows > li { display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 8px 0; border-bottom: 1px solid var(--hairline); }
+.orbit-rows > .is-head { min-height: 32px; padding: 0 0 6px; }
+.orbit-rows small { display: block; overflow: hidden; color: var(--c-muted); font-size: 14px; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.orbit-rows strong { font-weight: 600; }
+.orbit-rows .is-number { font-variant-numeric: tabular-nums; text-align: right; }
+.orbit-rows-main { display: flex; flex: 1; align-items: center; gap: 16px; min-width: 0; }
+.orbit-rows-main > div { flex: 1; min-width: 0; }
+.orbit-rows-main > svg { flex: none; }
+div.orbit-rows-main:not(:has(> div)) { display: block; }
+.orbit-rows.is-launchers { max-width: 1000px; }
+.orbit-rows.is-launchers > li { display: grid; grid-template-columns: minmax(0, 1fr) 176px 116px; gap: 16px; }
+.orbit-rows.is-saves > li { display: grid; grid-template-columns: 16px minmax(0, 1fr) 200px 52px 150px 36px; gap: 24px; }
+.orbit-rows.is-saves > li:not(.is-head):hover { background: var(--raise); }
+.orbit-rows.is-saves .orbit-table-cover { flex: none; }
+.orbit-rows-grip { width: 16px; color: var(--c-muted); opacity: 0; cursor: grab; }
+li:hover > .orbit-rows-grip { opacity: 1; }
+.orbit-rows-when { color: var(--c-muted); font-variant-numeric: tabular-nums; }
+.orbit-rows .is-dragging { background: var(--c-panel2); }
+.orbit-rows .is-off { opacity: .6; }
+@media (max-width: 1080px) {
+  .orbit-rows.is-saves > li { grid-template-columns: 16px minmax(0, 1fr) 170px 44px 36px; }
+  .orbit-rows.is-saves > li > :nth-child(4) { display: none; }
+  .orbit-rows.is-saves > .is-head > :nth-child(5) { overflow: hidden; }
+}
+@media (max-width: 700px) {
+  .orbit-rows.is-saves > li { grid-template-columns: minmax(0, 1fr) 44px 36px; }
+  .orbit-rows.is-saves > li > :is(:nth-child(1), :nth-child(3)) { display: none; }
+  .orbit-rows.is-launchers > li { grid-template-columns: minmax(0, 1fr) 44px 116px; }
+  .orbit-rows > .is-head { display: none; }
+  .orbit-rows.is-saves > .is-head, .orbit-rows.is-launchers > .is-head { display: none; }
+}
+.orbit-cloudcard { display: grid; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--hairline); }
+.orbit-cloudpick { display: block; width: 100%; padding: 6px; border: 0; border-radius: 10px; background: none; color: var(--c-muted); text-align: left; cursor: grab; }
+.orbit-cloudpick:hover { background: var(--raise); }
+.orbit-cloudpick[aria-pressed='true'] { background: var(--raise-strong); color: var(--c-text); }
+.orbit-cloudpick:active { cursor: grabbing; }
+.orbit-cloudpick img { pointer-events: none; }
+.orbit-cloudpick .orbit-cloudpick-cover { position: relative; display: block; overflow: hidden; border-radius: 6px; }

@@ -73,7 +73,7 @@ function BlockView({ block }: { block: Block }) {
     case 'code':
       return (
         <div className="overflow-hidden rounded-xl border border-line bg-bg/80">
-          {block.language && <p className="border-b border-line/70 px-3 py-1 text-[11px] text-muted">{block.language}</p>}
+          {block.language && <p className="border-b border-line/70 px-3 py-1 text-xs text-muted">{block.language}</p>}
           <pre className="overflow-x-auto whitespace-pre p-3 font-mono text-xs leading-5 text-fg"><code>{block.text}</code></pre>
         </div>
       );
@@ -89,7 +89,7 @@ function Box({ item }: { item: ListItem }) {
       {item.box ? (
         <span
           className={cn(
-            'mt-[3px] grid size-3.5 shrink-0 place-items-center rounded border text-[11px]',
+            'mt-[3px] grid size-3.5 shrink-0 place-items-center rounded border text-xs',
             item.done ? 'border-accent bg-accent text-white' : 'border-line',
           )}
           aria-hidden

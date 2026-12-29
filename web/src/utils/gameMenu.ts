@@ -1,6 +1,7 @@
-import { Check, Eye, EyeOff, FolderOpen, Info, MoveRight, Pencil, Play, Square, Star, Trash2, X } from 'lucide-react';
+import { CalendarDays, Check, Eye, EyeOff, FolderOpen, Info, MoveRight, Pencil, Play, Square, Star, Trash2, X } from 'lucide-react';
 import type { MenuItem } from '../components/ui/ContextMenu';
-import type { Game, GameStatus } from '../types';
+import { STATUS_OPTIONS } from '../data/status';
+import type { Game } from '../types';
 
 export interface GameActions {
   open: (id: string) => void;
@@ -12,14 +13,8 @@ export interface GameActions {
   reveal: (folder: string) => void;
   remove: (id: string) => void;
   leaveBacklog: (game: Game) => void;
+  setDate: (id: string) => void;
 }
-
-const LANES: [GameStatus, string][] = [
-  ['playing', 'Move to Playing'],
-  ['backlog', 'Move to Backlog'],
-  ['completed', 'Mark completed'],
-  ['dropped', 'Mark dropped'],
-];
 
 const favorite = (game: Game, actions: GameActions): MenuItem => ({
   label: game.favorite ? 'Remove from favorites' : 'Add to favorites',
@@ -34,10 +29,11 @@ export function backlogMenu(game: Game, actions: GameActions, { opened = false, 
     ...(opened ? [] : [{ label: 'Open', icon: Info, onSelect: () => actions.open(game.id) }]),
     ...(readOnly ? [] : [
       { label: 'Edit game…', icon: Pencil, onSelect: () => actions.edit(game.id, true) },
+      { label: 'Set release date…', icon: CalendarDays, onSelect: () => actions.setDate(game.id) },
       { kind: 'sep' as const },
-      ...LANES
-        .filter(([status]) => status !== game.status)
-        .map(([status, label]) => ({ label, onSelect: () => actions.update(game.id, { status }) })),
+      ...STATUS_OPTIONS
+        .filter(({ value }) => value !== game.status)
+        .map(({ value: status, label }) => ({ label: `Move to ${label}`, onSelect: () => actions.update(game.id, { status }) })),
       game.planned
         ? { label: 'Mark as owned', icon: Check, onSelect: () => actions.update(game.id, { planned: false, status: 'backlog' }) }
         : { label: 'Mark as not owned', icon: X, onSelect: () => actions.update(game.id, { planned: true, status: 'backlog' }) },

@@ -1,0 +1,47 @@
+/* ------------------------------------------------------- time, as one chart */
+
+.orbit-chart ol { display: flex; gap: clamp(2px, .5vw, 8px); height: 320px; }
+.orbit-chart li { flex: 1; min-width: 0; height: 100%; }
+.orbit-chart button { display: flex; flex-direction: column; justify-content: flex-end; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; font-variant-numeric: tabular-nums; }
+.orbit-chart li.is-open button { background: var(--raise); }
+.orbit-chart-value { height: 24px; font-size: 14px; line-height: 20px; text-align: center; white-space: nowrap; }
+.orbit-chart-bar { display: flex; flex: 0 1 auto; align-items: flex-end; min-height: 2px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--c-text) 28%, transparent); }
+.orbit-chart .is-top .orbit-chart-bar { background: var(--c-accent); }
+.orbit-chart-bar i { width: 100%; min-height: 2px; border-radius: inherit; background: var(--c-accent); }
+.orbit-chart-name { flex: none; height: 32px; padding-top: 8px; color: var(--c-muted); font-size: 14px; line-height: 20px; text-align: center; white-space: nowrap; }
+.orbit-chart > p { display: flex; flex-wrap: wrap; gap: 2px 20px; min-height: 28px; margin-top: 8px; color: var(--c-muted); }
+.orbit-chart > p b { color: var(--c-text); font-weight: 600; }
+
+.orbit-stats-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 44px 56px; margin-top: 44px; }
+.orbit-ranking > ul { margin-top: 12px; }
+div:not(.orbit-stats-columns) > .orbit-ranking + .orbit-ranking { margin-top: 44px; }
+.orbit-rankrow { position: relative; display: flex; align-items: center; gap: 12px; width: calc(100% + 16px); margin: 0 -8px; padding: 8px 8px 12px; border: 0; border-radius: 6px; background: none; color: inherit; text-align: left; cursor: pointer; }
+.orbit-rankrow:hover { background: var(--raise); }
+.orbit-rankrow-cover { flex: none; width: 36px; aspect-ratio: 3 / 4; border-radius: 4px; }
+.orbit-rankrow strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.orbit-rankrow > span { font-variant-numeric: tabular-nums; }
+.orbit-rankrow > i { position: absolute; bottom: 4px; left: 56px; max-width: calc(100% - 64px); height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--c-text) 32%, transparent); }
+.orbit-rankrow:hover > i { background: var(--c-accent); }
+.orbit-factrow { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
+.orbit-factrow:last-child { border-bottom: 0; }
+.orbit-factrow b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* --------------------------------------------------------- lists as a table */
+
+.orbit-table { width: 100%; max-width: 1100px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.orbit-table th { color: var(--c-muted); font-size: 14px; font-weight: 500; text-align: left; }
+.orbit-table :is(th, td) { padding: 8px 20px 8px 0; border-bottom: 1px solid var(--hairline); }
+.orbit-table tbody tr:hover { background: var(--raise); }
+.orbit-table td.is-cover { width: 52px; padding-left: 8px; }
+.orbit-table-cover { width: 32px; aspect-ratio: 3 / 4; border-radius: 3px; }
+.orbit-table-link { padding: 0; border: 0; background: none; color: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.orbit-table-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.orbit-table td small { display: block; max-width: 48ch; overflow: hidden; color: var(--c-muted); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.orbit-table .is-number { text-align: right; white-space: nowrap; }
+.orbit-table .is-number b { font-weight: 600; }
+.orbit-table .is-actions { width: 84px; padding-right: 4px; text-align: right; white-space: nowrap; }
+.orbit-table .is-wide:is(td) { color: var(--c-muted); }
+@media (max-width: 1080px) { .orbit-table .is-wide { display: none; } }
+@media (max-width: 680px) { .orbit-table :is(th, td) { padding-right: 10px; } .orbit-table :is(th, td):nth-child(4) { display: none; } }
+.orbit-pager { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--c-muted); font-variant-numeric: tabular-nums; }
+.orbit-pager > :first-child { margin-left: -8px; }

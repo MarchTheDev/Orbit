@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Game, LauncherGame, Settings } from '../types';
-import { gameFromSteam } from '../components/SteamImportModal';
+import { gameFromSteam } from '../components/imports/SteamImport';
 import { fetchMetadata } from '../services/metadata';
 import { isNative, launcherGames, steamLibrary } from '../services/native';
 import { gameFromLauncher, newLauncherGames } from '../utils/launcherGame';

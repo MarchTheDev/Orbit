@@ -46,7 +46,7 @@ export function MoveProgressOrb({
           which game it belongs to, and more than one game can be on screen. */}
       <div className="pointer-events-none max-w-44 rounded-xl border border-line bg-panel/95 px-3 py-2 shadow-lg">
         <p className="truncate text-xs font-semibold text-fg">{job.title}</p>
-        <p className="truncate text-[11px] text-muted">
+        <p className="truncate text-xs text-muted">
           {done ? 'Moved' : failed ? (job.error ?? 'Could not be moved') : 'Moving…'}
         </p>
       </div>
@@ -85,7 +85,7 @@ export function MoveProgressOrb({
           // put here; the ring breathes instead of pretending to fill.
           <span className="absolute inset-0 animate-pulse rounded-full border-2 border-accent/70" />
         ) : (
-          <span className="text-[11px] font-semibold tabular-nums text-fg">{Math.round(pct * 100)}%</span>
+          <span className="text-xs font-semibold tabular-nums text-fg">{Math.round(pct * 100)}%</span>
         )}
       </button>
 

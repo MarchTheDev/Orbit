@@ -261,6 +261,6 @@ check('an environment row shares its width instead of overflowing',
     wine.includes('shrink-0 px-2 py-1.5'));
 check('the path fields in the launch editor can shrink too',
   editor.includes('orbit-launchrow-control') &&
-    cssText().includes('.orbit-launchrow-control { display: flex; min-width: 0;'));
+    /\.orbit-launchrow-control\) \{[^}]*min-width: 0;/.test(cssText()));
 
 globalThis.__orbitFailures = (globalThis.__orbitFailures ?? 0) + failures;

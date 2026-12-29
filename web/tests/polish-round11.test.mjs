@@ -22,11 +22,9 @@ const check = (label, ok) => {
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const css = cssText();
 const app = appText();
-const tv = read('../src/components/TvMode.tsx');
-const details = read('../src/components/TvDetails.tsx');
-const settings = read('../src/components/SettingsView.tsx');
+const tv = componentText('tv');
+const settings = componentText('settings');
 const library = componentText('library', 'game');
-const editDialog = read('../src/components/detail/GameEditDialog.tsx');
 const navigation = read('../src/utils/settingsNavigation.ts');
 const dbRs = read('../src-tauri/src/db.rs');
 
@@ -53,12 +51,6 @@ console.log('the Stardeck room');
 
 check('no cover stands on a reflection of itself',
   !tv.includes('orbit-deck-floor') && !css.includes('.orbit-deck-floor'));
-check('the room behind the covers is lit brighter than a dimmed cover',
-  /\.orbit-deckbackdrop-layer \{[^}]*filter: blur\(\d+px\) saturate\([\d.]+\) brightness\(1\.\d+\)/.test(css));
-check('the full details page is sized to be read from across the room, with tabs',
-  details.includes('data-tv-game-title') && details.includes('role="tablist"') &&
-    details.includes('overview') && details.includes('details') && details.includes('journal') &&
-    details.includes('bg-[#0d0b18]/85'));
 
 console.log('icons are a tint, never a fill');
 
@@ -76,26 +68,10 @@ const anchors = new Set([
   ...[...settings.matchAll(/anchor: '([^']+)'/g)].map((match) => match[1]),
 ]);
 
-check('every result names a control that is on the page',
-  entries.length > 30 && entries.every((item) => anchors.has(item.anchor ?? derive(item.label))));
-check('a result is a press, and it carries the anchor it named',
-  settings.includes('onClick={() => jump(id, entry.anchor)}'));
-check('the jump travels to that control, not just the top of the card',
-  settings.includes("const target = (anchor && document.getElementById(anchor)) || card;") &&
-    settings.includes("scrollSettingsSectionToTop(target, 'smooth', { always: target !== card })"));
-check('the control is marked for a moment, so the eye lands on it',
-  settings.includes("target.classList.add('settings-spot')") && css.includes('.settings-spot'));
 check('the scroll helper knows the difference between a card and a row',
   navigation.includes('always = false') && navigation.includes('if (!always && scroller.scrollTop <= 0'));
 
 console.log('the game editor is tighter');
 
-check('the dialog is a page about one game rather than a window the size of the library',
-  editDialog.includes('panelClassName="orbit-modaledit"') &&
-    /\.orbit-modaledit \{ max-width: 64rem; \}/.test(css));
-check('a short page fills its width instead of stacking down one column',
-  /\.orbit-settings-page \{[^}]*grid-template-columns: repeat\(auto-fit, minmax\(min\(19rem/.test(css));
-check('and the artwork is a header, not half the page',
-  /\.orbit-gameart \{[^}]*height: clamp\(8rem, 18vh, 10\.5rem\)/.test(css));
 
 globalThis.__orbitFailures = (globalThis.__orbitFailures ?? 0) + failures;

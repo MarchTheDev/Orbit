@@ -8,16 +8,20 @@
   --color-accent: var(--c-accent);
   --color-accent2: var(--c-accent2);
   --color-onaccent: var(--c-on-accent);
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --text-xs: 13px;
+  --text-xs--line-height: 18px;
+  --text-sm: 15px;
+  --text-sm--line-height: 20px;
+  --font-sans: "Sofia Sans Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  /* Orbital: the default theme, repeated here so the first paint is already
-     the right room instead of flashing the old graphite one. The values live
-     in src/data/brand.ts and data/themes.ts; keep the three in step. */
-  --c-bg: #0a0b0d; --c-panel: #111214; --c-panel2: #181a1d; --c-border: #26282d;
-  --c-text: #f2f3f5; --c-muted: #8d9097; --c-accent: #d3f36b; --c-accent2: #63c9d6;
-  --c-on-accent: #141a06;
+  /* The default theme, repeated here so the first paint is already the right
+     room. The values live in src/data/brand.ts; keep the two in step. */
+  --c-bg: #1a191c; --c-panel: #232226; --c-panel2: #2b2a2f; --c-border: #3a383e;
+  --c-text: #f1efec; --c-muted: #a9a6ad; --c-accent: #ff6238; --c-accent2: #9db7c9;
+  --c-on-accent: #1d0a04;
+  --font-title: "Sofia Sans Extra Condensed Variable", "Arial Narrow", sans-serif;
   /* One clock for the whole interface. Short enough that a click feels like it
      was answered, not animated at. */
   --ease-snap: cubic-bezier(.2, .8, .2, 1);
@@ -26,10 +30,10 @@
 
 html, body, #root { height: 100%; }
 body {
-  background: var(--c-bg);
+  background: var(--c-panel);
   color: var(--c-text);
   overflow: hidden;
-  font-family: var(--font-sans, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -48,14 +52,6 @@ body {
 ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--c-text) 22%, transparent); background-clip: padding-box; }
 ::-webkit-scrollbar-track { background: transparent; }
 
-/* The room is flat graphite. The library lights itself with the selected
-   game's artwork, so the shell has no tint of its own to argue with it. */
-body {
-  background-color: var(--c-bg);
-  background-image: linear-gradient(180deg, color-mix(in srgb, var(--c-text) 2%, transparent), transparent 30rem);
-  background-attachment: fixed;
-  background-repeat: no-repeat;
-}
 .glass {
   background: color-mix(in srgb, var(--c-panel) 92%, transparent);
   border: 1px solid var(--c-border);

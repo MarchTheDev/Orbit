@@ -34,9 +34,9 @@ export function CloudTransferOrb({
           <span className="truncate">{heading}</span>
         </p>
         {job.title && job.title !== heading && (
-          <p className="truncate text-[11px] text-fg">{job.title}</p>
+          <p className="truncate text-xs text-fg">{job.title}</p>
         )}
-        <p className="truncate text-[11px] text-muted">{detail}</p>
+        <p className="truncate text-xs text-muted">{detail}</p>
       </div>
 
       <div
@@ -61,7 +61,7 @@ export function CloudTransferOrb({
           ) : null}
         </svg>
         {known ? (
-          <span className="text-[11px] font-semibold tabular-nums text-fg">{Math.round(pct * 100)}%</span>
+          <span className="text-xs font-semibold tabular-nums text-fg">{Math.round(pct * 100)}%</span>
         ) : (
           <>
             <span className="absolute inset-1 animate-pulse rounded-full border-2 border-accent/70" />

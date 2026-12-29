@@ -1,3 +1,4 @@
+import { componentText } from './source.mjs';
 /**
  * Planning a game: one panel, in the middle, that answers in one breath.
  *
@@ -35,7 +36,7 @@ dom.window.Node.prototype.detachEvent = () => {};
 
 const { act, createElement } = await import('react');
 const { createRoot } = await import('react-dom/client');
-const { PlanDialog } = await import('../src/components/detail/PlanDialog.tsx');
+const { PlanDialog } = await import('../src/components/plan/PlanDialog.tsx');
 const { knownGames } = await import('../src/services/metadata.ts');
 
 let failures = 0;
@@ -105,7 +106,7 @@ await act(async () => {
 });
 check('the page replaces the list rather than stacking a second window',
   document.querySelectorAll('[role="dialog"]').length === 1);
-check('and it is about this game: times first', dialog()?.textContent?.includes('How long to beat'));
+check('and it is about this game: times first', dialog()?.textContent?.includes('How long it takes'));
 check('there is a way straight back to the search', !!buttonWith('Search'));
 
 await act(async () => {
@@ -196,28 +197,27 @@ check('and adding it closes the panel', closed === 3);
 // store can answer with nothing at all, and the panel has to say so rather than
 // sit blank. The browser preview always invents a few titles, so this is read
 // from the source instead.
-const source = readFileSync(new URL('../src/components/detail/PlanDialog.tsx', import.meta.url), 'utf8');
+const source = componentText('plan');
 check('an answer with nothing in it is a sentence, not a blank panel',
-  source.includes('No catalogue match for'));
+  source.includes('No store lists'));
 
 console.log('the Backlog page opens it where the player is looking');
 
-const { BacklogView } = await import('../src/components/BacklogView.tsx');
+const { Backlog } = await import('../src/components/backlog/Backlog.tsx');
 const pageAdded = [];
 const view = (extra = {}) =>
-  createElement(BacklogView, {
+  createElement(Backlog, {
     games: SAMPLE_GAMES,
-    onSelect: () => {},
-    onEdit: () => {},
+    onOpen: () => {},
     onStatus: () => {},
     onAdd: (game) => pageAdded.push(game),
     onUpdate: () => {},
     onRemove: () => {},
-    fetchMetadata: true,
+    lookUp: true,
     syncLibrary: false,
     backlogOn: [],
     backlogOff: [],
-    onBacklogMembership: () => {},
+    onMembership: () => {},
     myOrder: [],
     setMyOrder: () => {},
     ...extra,

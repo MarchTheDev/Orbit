@@ -21,3 +21,8 @@ export function componentText(...folders) {
     .flatMap((folder) => readdirSync(path.join('src/components', folder)).sort().map((file) => read(path.join('src/components', folder, file))))
     .join('\n');
 }
+
+/** One file or several, joined: a path under `src`, or a component folder ending in `/`. */
+export function sourceText(...parts) {
+  return parts.map((part) => (part.endsWith('/') ? componentText(part.slice(0, -1)) : read(path.join('src', part)))).join('\n');
+}

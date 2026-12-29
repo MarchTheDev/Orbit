@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { act, createElement, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ShortcutEditor } from '../src/components/ShortcutEditor.tsx';
+import { ShortcutEditor } from '../src/components/settings/ShortcutEditor.tsx';
 import { DEFAULT_SHORTCUTS } from '../src/utils/shortcuts.ts';
 
 const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>');
@@ -35,14 +35,14 @@ function Harness() {
 const root = createRoot(document.getElementById('root'));
 const render = async () => act(async () => root.render(createElement(Harness)));
 const capture = async (key, modifiers = {}) => {
-  await act(async () => document.querySelector('[aria-label^="Open overlay keyboard shortcut:"]').click());
+  await act(async () => document.querySelector('[aria-label^="Open and close the overlay, keyboard"]').click());
   await act(async () => {
     window.dispatchEvent(new window.KeyboardEvent('keydown', {
       key, bubbles: true, cancelable: true, ...modifiers,
     }));
   });
 };
-const shown = () => document.querySelector('[aria-label^="Open overlay keyboard shortcut:"]')?.getAttribute('aria-label');
+const shown = () => document.querySelector('[aria-label^="Open and close the overlay, keyboard"]')?.getAttribute('aria-label');
 let failures = 0;
 function check(name, okay, detail = '') {
   if (okay) console.log(`  ok   ${name}`);
@@ -55,11 +55,11 @@ function check(name, okay, detail = '') {
 console.log('repeated shortcut capture and reset');
 await render();
 await capture('a', { ctrlKey: true });
-check('the first captured shortcut is shown immediately', shown() === 'Open overlay keyboard shortcut: Ctrl + A', shown());
+check('the first captured shortcut is shown immediately', shown() === 'Open and close the overlay, keyboard shortcut: Ctrl + A', shown());
 await capture('b', { altKey: true });
-check('a second capture replaces it without remounting Settings', shown() === 'Open overlay keyboard shortcut: Alt + B', shown());
-await act(async () => [...document.querySelectorAll('button')].find((button) => button.textContent.includes('Reset all'))?.click());
-check('reset shows the default before leaving Settings', shown() === 'Open overlay keyboard shortcut: Alt + X', shown());
+check('a second capture replaces it without remounting Settings', shown() === 'Open and close the overlay, keyboard shortcut: Alt + B', shown());
+await act(async () => [...document.querySelectorAll('button')].find((button) => button.textContent.includes('Reset'))?.click());
+check('reset shows the default before leaving Settings', shown() === 'Open and close the overlay, keyboard shortcut: Alt + X', shown());
 
 // The separate overlay WebView must opt into the Linux CSS safeguards; the
 // main App's effect cannot do that for another window.
@@ -81,4 +81,4 @@ for (const name of names) {
   if (descriptor) Object.defineProperty(globalThis, name, descriptor);
   else delete globalThis[name];
 }
-if (failures) process.exitCode = 1;
+globalThis.__orbitFailures = (globalThis.__orbitFailures ?? 0) + failures;

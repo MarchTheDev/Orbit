@@ -1,0 +1,61 @@
+/* Home: the game you left off in, beside the dial that finds you one. */
+.orbit-home-stage { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr); }
+.orbit-continue {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 460px;
+  padding: 40px;
+  overflow: hidden;
+  background: linear-gradient(0deg, hsl(var(--hue) 34% 15%), hsl(var(--hue) 38% 34%));
+  color: #f6f4f1;
+}
+.orbit-continue img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 24%; }
+/* Dark enough under the words for any picture, and gone by the middle of it. */
+.orbit-continue::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(13 12 14 / .93) 4%, rgb(13 12 14 / .5) 46%, transparent 78%); }
+.orbit-continue > div { position: relative; z-index: 1; min-width: 0; }
+.orbit-scroll .orbit-continue h1 { font-size: clamp(52px, 6vw, 92px); line-height: .88; text-wrap: balance; }
+.orbit-continue-note { display: -webkit-box; max-width: 52ch; margin-top: 16px; overflow: hidden; font-size: 17px; line-height: 24px; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.orbit-continue-facts { margin-top: 12px; color: rgb(246 244 241 / .78); font-variant-numeric: tabular-nums; }
+.orbit-continue-actions { display: flex; gap: 8px; margin-top: 24px; }
+.orbit-continue .orbit-play.is-stop { background: rgb(246 244 241 / .17); color: inherit; }
+.orbit-continue .orbit-play.is-stop:hover { background: rgb(246 244 241 / .27); }
+
+.orbit-dial { display: flex; flex-direction: column; padding: 28px 32px 20px; background: var(--c-panel2); }
+.orbit-dial-arc { position: relative; width: 100%; max-width: 330px; margin: 4px auto 16px; border-radius: 12px; }
+.orbit-dial-arc svg { display: block; width: 100%; cursor: grab; touch-action: none; }
+.orbit-dial-arc svg:active { cursor: grabbing; }
+.orbit-dial-arc path { fill: none; stroke-width: 14; stroke-linecap: round; }
+.orbit-dial-track { stroke: var(--raise-strong); }
+.orbit-dial-fill { stroke: var(--c-accent); }
+.orbit-dial-arc circle { fill: var(--c-text); }
+.orbit-dial-arc output { position: absolute; right: 0; bottom: 4px; left: 0; font-size: 56px; line-height: 1; text-align: center; pointer-events: none; }
+/* The range is what the keyboard and a screen reader use; the arc draws it. */
+.orbit-dial-arc input { position: absolute; bottom: 0; left: 50%; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.orbit-dial-arc:has(input:focus-visible) { outline: 2px solid var(--c-accent); }
+.orbit-dial-picks { margin: 0 -8px; }
+.orbit-dial-more { align-self: flex-start; margin: auto 0 0 -14px; }
+
+.orbit-rowbtn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; }
+.orbit-rowbtn:hover { background: var(--raise); }
+.orbit-rowbtn > span { min-width: 0; }
+.orbit-rowbtn :is(strong, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.orbit-rowbtn strong { font-weight: 600; }
+.orbit-rowbtn small { color: var(--c-muted); font-size: 13px; }
+.orbit-rowcover { flex: none; width: 40px; aspect-ratio: 3 / 4; border-radius: 4px; }
+
+.orbit-lane { display: grid; grid-auto-columns: minmax(142px, 1fr); grid-auto-flow: column; gap: 18px; margin: -4px; padding: 4px; overflow-x: auto; scrollbar-width: none; }
+/* A short row keeps its covers the size of a full one. */
+.orbit-lane > * { max-width: 176px; }
+.orbit-gametile { display: block; min-width: 0; padding: 0; border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer; }
+.orbit-gametile-cover { width: 100%; aspect-ratio: 3 / 4; border-radius: 6px; transition: filter .15s var(--ease-out); }
+.orbit-gametile:hover .orbit-gametile-cover { filter: brightness(1.12); }
+.orbit-gametile :is(strong, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.orbit-gametile strong { margin-top: 8px; font-weight: 600; }
+.orbit-gametile small { color: var(--c-muted); font-size: 13px; }
+
+@media (max-width: 1080px) {
+  .orbit-home-stage { grid-template-columns: minmax(0, 1fr); }
+  .orbit-continue { min-height: 380px; padding: 24px; }
+  .orbit-dial { padding: 24px; }
+}

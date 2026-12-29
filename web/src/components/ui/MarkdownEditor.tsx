@@ -1,7 +1,7 @@
 /** A plain, reliable Markdown source editor with a rendered preview. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
-import { Bold, Code2, Eye, EyeOff, Heading2, Italic, Link2, List, ListOrdered, PencilLine, Quote, Strikethrough, Underline } from 'lucide-react';
+import { Bold, Code2, EyeOff, Heading2, Italic, Link2, List, ListOrdered, Quote, Strikethrough, Underline } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { insertMarkdownNewline } from '../../utils/markdownInput';
 import { Markdown } from './MarkdownPreview';
@@ -124,97 +124,63 @@ export function MarkdownEditor({ value, onChange, rows = 6, placeholder, classNa
       onClick={action}
       title={label}
       aria-label={label}
-      className="grid size-8 place-items-center rounded-lg border border-transparent text-muted transition hover:border-line hover:bg-panel2 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+      className="orbit-iconbtn"
     >
-      <Icon className="size-4" strokeWidth={1.9} />
+      <Icon className="size-4" strokeWidth={1.5} />
     </button>
   );
 
   return (
-    <div className={cn('overflow-hidden rounded-2xl border border-line bg-bg/55 shadow-inner focus-within:border-accent/60', className)}>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/80 bg-panel2/55 px-3 py-2">
-        <div className="flex items-center gap-1" role="tablist" aria-label="Note editor view">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'write'}
-            onClick={() => setMode('write')}
-            className={cn(
-              'flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition',
-              mode === 'write' ? 'bg-panel text-fg shadow-sm' : 'text-muted hover:text-fg',
-            )}
-          >
-            <PencilLine className="size-3.5" />
-            Write
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'preview'}
-            onClick={() => setMode('preview')}
-            className={cn(
-              'flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition',
-              mode === 'preview' ? 'bg-panel text-fg shadow-sm' : 'text-muted hover:text-fg',
-            )}
-          >
-            <Eye className="size-3.5" />
-            View
-          </button>
-        </div>
-        <span className="rounded-full border border-line/80 px-2 py-0.5 text-[11px] font-medium text-muted">
-          Markdown
-        </span>
-      </div>
-
-      {mode === 'write' ? (
-        <>
-          <div className="flex flex-wrap items-center gap-1 border-b border-line/60 px-2 py-1.5">
+    <div className={cn('orbit-markdown', className)}>
+      <div className="orbit-markdown-bar">
+        {mode === 'write' && (
+          <>
             {toolbarButton('Bold (Ctrl/⌘+B)', Bold, () => wrapSelection('**'))}
             {toolbarButton('Italic (Ctrl/⌘+I)', Italic, () => wrapSelection('*'))}
             {toolbarButton('Strikethrough (Ctrl/⌘+Shift+X)', Strikethrough, () => wrapSelection('~~'))}
             {toolbarButton('Underline', Underline, () => wrapSelection('__'))}
             {toolbarButton('Spoiler', EyeOff, () => wrapSelection('||'))}
             {toolbarButton('Inline code (Ctrl/⌘+E)', Code2, () => wrapSelection('`'))}
-            <span className="mx-1 h-5 w-px bg-line" aria-hidden />
             {toolbarButton('Heading', Heading2, () => prefixLine('## '))}
             {toolbarButton('Bullet list', List, () => prefixLine('- '))}
             {toolbarButton('Numbered list', ListOrdered, () => prefixLine('1. '))}
             {toolbarButton('Quote', Quote, () => prefixLine('> '))}
             {toolbarButton('Link', Link2, () => wrapSelection('[', '](https://)'))}
-            <span className="ml-auto hidden text-[11px] text-muted sm:block">Formatting stays as text here; View shows the finished note.</span>
-          </div>
-          <textarea
-            ref={box}
-            rows={rows}
-            value={value}
-            onChange={(event) => onChange(event.target.value)}
-            onKeyDown={onEditorKeyDown}
-            onMouseUp={() => {
-              const el = box.current;
-              if (el && Math.abs(el.offsetHeight - autoHeight.current) > 8) userResized.current = true;
-            }}
-            placeholder={placeholder}
-            aria-label="Game note in Markdown"
-            spellCheck
-            style={{ minHeight: rows * 24, maxHeight: '55vh' }}
-            className="block w-full resize-y overflow-auto bg-transparent px-4 py-3 text-sm leading-6 text-fg outline-none placeholder:text-muted/70"
-          />
-          <p className="border-t border-line/60 px-4 py-2 text-[11px] leading-relaxed text-muted">
-            Use <code className="rounded bg-panel2 px-1"># Heading</code>,{' '}
-            <code className="rounded bg-panel2 px-1">- list</code>,{' '}
-            <code className="rounded bg-panel2 px-1">**bold**</code> or{' '}
-            <code className="rounded bg-panel2 px-1">`code`</code>. Enter makes a new line and continues lists and quotes.
-          </p>
-        </>
-      ) : (
-        <div className="md-preview min-h-36 max-h-[55vh] overflow-y-auto bg-bg/35 px-4 py-4">
-          {value.trim() ? (
-            <Markdown text={value} />
-          ) : (
-            <p className="text-sm text-muted">Nothing to view yet. Switch to Write to add a note.</p>
-          )}
+          </>
+        )}
+        <div className="orbit-segmented" role="group" aria-label="Note editor view">
+          {(['write', 'preview'] as const).map((view) => (
+            <button key={view} type="button" aria-pressed={mode === view} onClick={() => setMode(view)}>{view === 'write' ? 'Write' : 'View'}</button>
+          ))}
         </div>
-      )}
-    </div>
-  );
+      </div>
+
+      {mode === 'write' ? (
+        <textarea
+          ref={box}
+          rows={rows}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          onKeyDown={onEditorKeyDown}
+          onMouseUp={() => {
+            const el = box.current;
+            if (el && Math.abs(el.offsetHeight - autoHeight.current) > 8) userResized.current = true;
+          }}
+          placeholder={placeholder}
+          aria-label="Game note in Markdown"
+          spellCheck
+          style={{ minHeight: rows * 24, maxHeight: '55vh' }}
+          className="orbit-markdown-text"
+        />
+    ) : (
+      <div className="md-preview orbit-markdown-view">
+        {value.trim() ? (
+          <Markdown text={value} />
+        ) : (
+          <p className="text-sm text-muted">Nothing to view yet. Switch to Write to add a note.</p>
+        )}
+      </div>
+    )}
+  </div>
+);
 }

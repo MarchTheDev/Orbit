@@ -308,3 +308,12 @@ export function buildPersonalCalendarGrid(
   }
   return cells;
 }
+
+/** How long until it is out, in words, or the date as the store gives it. */
+export function releaseCountdown({ daysUntil, label }: Pick<ParsedRelease, 'daysUntil' | 'label'>): string {
+  if (daysUntil === null) return label || 'No date yet';
+  if (daysUntil <= 0) return 'Out today';
+  if (daysUntil === 1) return 'Tomorrow';
+  if (daysUntil < 60) return `In ${daysUntil} days`;
+  return `In ${Math.round(daysUntil / 30.4)} months`;
+}

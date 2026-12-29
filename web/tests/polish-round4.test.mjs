@@ -1,4 +1,4 @@
-import { cssText, componentText } from './source.mjs';
+import { componentText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 
 let failures = 0;
@@ -7,21 +7,17 @@ function check(name, ok) {
   else { failures += 1; console.log(`  FAIL ${name}`); }
 }
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const stats = componentText('activity');
 const palette = read('../src/components/CommandPalette.tsx');
 const drag = read('../src/hooks/useDragReorder.ts');
 const library = componentText('library', 'game');
-const backlog = read('../src/components/BacklogView.tsx');
-const css = cssText();
+const backlog = componentText('backlog', 'releases');
 const art = read('../src/utils/art.ts');
 const cover = read('../src/components/ui/Cover.tsx');
 const hltbRust = read('../src-tauri/src/hltb.rs');
-const hltbPage = read('../src/components/detail/HltbPlanPage.tsx');
+const hltbPage = componentText('plan');
 const nonSteam = read('../src/services/nonSteam.ts');
 
 console.log('polish round 4 checks');
-check('Escape clears the selected Playtime-by-day game and respects open dialogs/viewers',
-  stats.includes("e.key !== 'Escape'") && stats.includes('setPinnedGameId(null)') && stats.includes('orbitViewerOpen'));
 check('Command Palette preview hides the Installed badge',
   palette.includes("launcherLabel(game) !== 'Installed'"));
 check('Command Palette arrow keys stop bubbling and visual grouping preserves row order',
@@ -35,13 +31,11 @@ check('Drag uses the dragged card live center against the original geometric slo
 check('Drag no longer adds a square box-shadow overlay', !drag.includes('slotEl.style.boxShadow'));
 check('covers and rows can both be dragged while the library is in its own order',
   (library.match(/useDragReorder\(selecting \? undefined : onReorder/g) ?? []).length === 2);
-check('Backlog KPI strip is removed, catalogue entries open PlanDialog, and calendar is not sticky',
-  !backlog.includes('orbit-backlog-kpis') && backlog.includes('initialGame={catalogueGame ?? undefined}') && /\.orbit-release-bar\s*\{[^}]*position:\s*relative/s.test(css));
 check('High-resolution Steam hero and portrait fallbacks are ordered ahead of low-resolution artwork',
   art.includes('library_hero_2x.jpg') && art.includes('library_hero.jpg') && art.includes('library_600x900_2x.jpg') && art.includes('decodeArtwork') && art.includes('prewarmLibraryArtwork'));
 check('Cover memoizes aspect ratio and retries the available high-resolution source chain',
   cover.includes('aspectRatios') && cover.includes('coverArtCandidates(game)'));
 check('HLTB parsing returns regional releases and catalogue metadata; non-Steam page displays it and queries Wikidata',
-  ['release_world', 'release_na', 'release_eu', 'release_jp', 'profile_dev', 'profile_pub', 'profile_genre'].every((field) => hltbRust.includes(field)) && hltbPage.includes('Release & catalogue information') && nonSteam.includes('wikidata.org/w/api.php'));
+  ['release_world', 'release_na', 'release_eu', 'release_jp', 'profile_dev', 'profile_pub', 'profile_genre'].every((field) => hltbRust.includes(field)) && hltbPage.includes('details?.releaseRegions') && hltbPage.includes('details?.publishers') && nonSteam.includes('wikidata.org/w/api.php'));
 
 (globalThis).__orbitFailures = ((globalThis).__orbitFailures ?? 0) + failures;

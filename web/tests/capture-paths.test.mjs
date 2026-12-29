@@ -1,3 +1,4 @@
+import { componentText } from './source.mjs';
 /**
  * Where the overlay puts what it captures.
  *
@@ -23,7 +24,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const rust = read('../src-tauri/src/overlay.rs');
 const lib = read('../src-tauri/src/lib.rs');
 const native = read('../src/services/native.ts');
-const settings = read('../src/components/SettingsView.tsx');
+const settings = componentText('settings');
 
 console.log('the defaults are the folders the machine already uses');
 

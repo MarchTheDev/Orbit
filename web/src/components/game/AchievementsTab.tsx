@@ -123,7 +123,7 @@ export function AchievementsTab({
       {rows.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <SearchField value={query} onChange={setQuery} placeholder="Find an achievement" inputClassName="w-56" />
-          <div className="orbit-seg !w-auto">
+          <div className="orbit-segmented !w-auto">
             {(
               [
                 ['all', `All ${rows.length}`],
@@ -170,20 +170,20 @@ export function AchievementsTab({
                 )}
                 <span className="min-w-0 flex-1">
                   <span className={cn('block truncate text-sm font-medium', !a.unlocked && 'text-muted')}>{a.name}</span>
-                  {a.description && <span className="block truncate text-[11px] text-muted">{a.description}</span>}
+                  {a.description && <span className="block truncate text-xs text-muted">{a.description}</span>}
                 </span>
                 {/* The day it happened is the one thing Steam can say that a
                     tick by hand cannot. */}
                 {(a.unlockedAt ?? 0) > 0 && (
-                  <span className="hidden shrink-0 text-[11px] text-muted sm:block">
+                  <span className="hidden shrink-0 text-xs text-muted sm:block">
                     {fmtDate(new Date((a.unlockedAt ?? 0) * 1000).toISOString())}
                   </span>
                 )}
                 <span className="shrink-0 text-right">
-                  {a.percent > 0 && <span className="block text-[11px] text-muted">{a.percent}% have it</span>}
+                  {a.percent > 0 && <span className="block text-xs text-muted">{a.percent}% have it</span>}
                   <span
                     className={cn(
-                      'mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold',
+                      'mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold',
                       a.unlocked ? 'bg-fg/8 text-fg' : 'bg-panel text-muted',
                     )}
                   >

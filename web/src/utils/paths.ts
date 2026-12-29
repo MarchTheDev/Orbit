@@ -61,3 +61,8 @@ export function driveOf(path: string): string {
 export function folderOf(folders: string[], dir: string): string | null {
   return [...folders].sort((a, b) => b.length - a.length).find((f) => isInside(dir, f)) ?? null;
 }
+
+/** The last part of a path, on either system. */
+export function baseName(path: string): string {
+  return path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1);
+}

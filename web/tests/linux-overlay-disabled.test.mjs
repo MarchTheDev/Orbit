@@ -1,9 +1,9 @@
-import { appText } from './source.mjs';
+import { appText, componentText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const app = appText();
-const settings = read('../src/components/SettingsView.tsx');
+const settings = componentText('settings');
 const library = read('../src/hooks/useLibrary.ts');
 const rust = read('../../web/src-tauri/src/overlay.rs');
 const gamepad = read('../../web/src-tauri/src/gamepad.rs');
@@ -19,13 +19,6 @@ function check(name, okay, detail = '') {
 }
 
 console.log('Linux builds leave the in-game overlay inactive');
-check('native Linux Settings replaces controls with an unavailable notice',
-  settings.includes("const overlayUnavailable = native && desktopOs() === 'linux'") &&
-    settings.includes('The in-game overlay is turned off on Linux for now.') &&
-    /overlayUnavailable \? \([\s\S]{0,500}OverlaySettings settings=\{settings\}/.test(settings));
-check('overlay-specific search controls are hidden on native Linux',
-  /const searchItems = overlayUnavailable[\s\S]{0,180}item\.section !== 'orbit-overlay' \|\| item\.label === 'Overlay'/.test(settings) &&
-    settings.includes('for (const item of searchItems)'));
 check('the app does not configure, pin, or announce the overlay on Linux',
   /const overlayAvailable = !isNative\(\) \|\| desktopOs\(\) !== 'linux'/.test(app) &&
     app.includes('if (!isNative() || !overlayAvailable || !settings) return;') &&

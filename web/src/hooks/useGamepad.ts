@@ -4,23 +4,21 @@ import {
   heldDirection,
   journalMove,
   mayHandleGamepadInput,
-  padDistance,
   padEdgesWhenOwned,
   releaseRest,
   withoutRest,
   type HeldDirs,
   type JournalZone,
-  type PadBox,
+  type PadAction,
   type PadSnapshot,
 } from '../utils/gamepad';
+import { focusables, nearest, visible, type Direction } from '../utils/spatialFocus';
 
 interface NativePad {
   connected: boolean;
   buttons: boolean[];
   axes: number[];
 }
-
-const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 function snapshot(pad: Gamepad): PadSnapshot {
   return {
@@ -29,65 +27,26 @@ function snapshot(pad: Gamepad): PadSnapshot {
   };
 }
 
-function visible(el: HTMLElement): boolean {
-  if (el.getAttribute('disabled') !== null || el.getAttribute('aria-hidden') === 'true') return false;
-  const box = el.getBoundingClientRect();
-  return box.width > 0 && box.height > 0;
-}
-
-function focusables(): HTMLElement[] {
-  return Array.from(document.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => {
-    if (!visible(el)) return false;
-    // The star and the edit button sit on the tile. A stick should land on the
-    // game, not on a control that only appears when the pointer is over it.
-    if (el.closest('[data-orbit-pad-skip]')) return false;
-    const tile = el.closest('[data-orbit-pad="tile"]');
-    return !tile || tile === el;
-  });
+function inSidebar(el: HTMLElement): boolean {
+  return el.closest('.orbit-sidebar') !== null;
 }
 
 /**
- * The next control in a direction.
+ * Whether a push in this direction may leave the page for the sidebar.
  *
- * Document order is wrong for a grid of covers: right should mean the tile to
- * the right, not the next button in the markup. The nearest edge in that
- * direction wins, and a tie goes to the closer one.
+ * It is on the left, so left reaches it. In a narrow window it is a strip along
+ * the top instead, and up reaches it from the top of the page.
  */
-function boxOf(el: HTMLElement): PadBox {
-  const box = el.getBoundingClientRect();
-  return { left: box.left, top: box.top, right: box.right, bottom: box.bottom };
-}
-
-function inTopbar(el: HTMLElement): boolean {
-  return el.closest('.orbit-topbar') !== null;
-}
-
-/** The sticky bar is only a step away when you are already at the top of the page. */
-function topbarAllowed(from: HTMLElement, direction: 'up' | 'down' | 'left' | 'right'): boolean {
-  if (inTopbar(from)) return true;
+function sidebarAllowed(from: HTMLElement, direction: Direction): boolean {
+  if (inSidebar(from) || direction === 'left') return true;
   if (direction !== 'up') return false;
-  const bar = document.querySelector('.orbit-topbar');
-  if (!(bar instanceof HTMLElement)) return true;
-  return from.getBoundingClientRect().top - bar.getBoundingClientRect().bottom < 140;
+  const bar = document.querySelector('.orbit-sidebar')?.getBoundingClientRect();
+  return !!bar && bar.width > bar.height && from.getBoundingClientRect().top - bar.bottom < 140;
 }
 
-function neighbor(
-  from: HTMLElement,
-  direction: 'up' | 'down' | 'left' | 'right',
-  root?: HTMLElement | null,
-): HTMLElement | null {
-  const origin = boxOf(from);
-  const allowBar = !root && topbarAllowed(from, direction);
-  let best: { el: HTMLElement; score: number } | null = null;
-  for (const el of focusables()) {
-    if (el === from) continue;
-    if (root && !root.contains(el)) continue;
-    if (!allowBar && inTopbar(el)) continue;
-    const score = padDistance(origin, boxOf(el), direction);
-    if (score == null) continue;
-    if (!best || score < best.score) best = { el, score };
-  }
-  return best?.el ?? null;
+function neighbor(from: HTMLElement, direction: Direction, root?: HTMLElement | null): HTMLElement | null {
+  const allowSidebar = !root && sidebarAllowed(from, direction);
+  return nearest(from, direction, focusables(root ?? document).filter((el) => root || allowSidebar || !inSidebar(el)));
 }
 
 function zoneRoot(name: string): HTMLElement | null {
@@ -126,7 +85,7 @@ function selectedJournalGame(): HTMLElement | null {
   return el instanceof HTMLElement && visible(el) ? el : null;
 }
 
-function journalTarget(current: HTMLElement, direction: 'up' | 'down' | 'left' | 'right'): HTMLElement | null {
+function journalTarget(current: HTMLElement, direction: Direction): HTMLElement | null {
   const zone = zoneName(current);
   if (!zone) return null;
   const root = zone === 'journal-game' ? null : zoneRoot(zone);
@@ -162,39 +121,31 @@ const ARROW = {
   right: 'ArrowRight',
 } as const;
 
-/**
- * In TV mode a direction is a key press.
- *
- * The hub already knows what left, right, up and down mean there - walk the
- * rail, reach the buttons, climb to the bar, and on a game's page move between
- * its buttons and scroll the text - and it draws its own ring. Searching the
- * window for the nearest box in that direction gets it wrong in a rail that is
- * scrolled and masked: the covers off the end of the screen are still boxes, so
- * the ring could land on one nobody can see. Sending the same key the keyboard
- * sends keeps the pad and the keyboard on exactly one path.
- */
-function tvMove(direction: 'up' | 'down' | 'left' | 'right') {
-  window.dispatchEvent(new KeyboardEvent('keydown', { key: ARROW[direction], bubbles: true }));
+/** A dialog over TV mode, which the pad then walks instead of the hub. */
+function dialogOverTv(): HTMLElement | null {
+  const open = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]')).filter((el) => !el.closest('[data-orbit-tv]'));
+  return open[open.length - 1] ?? null;
 }
 
-function move(direction: 'up' | 'down' | 'left' | 'right') {
-  if (document.querySelector('[data-orbit-tv]') !== null) {
-    tvMove(direction);
+/**
+ * In TV mode a direction is a key press, so the pad and the keyboard take the
+ * same path through the hub. A dialog opened from it has no such keys and is
+ * walked like any other page.
+ */
+function move(direction: Direction) {
+  const dialog = document.querySelector('[data-orbit-tv]') ? dialogOverTv() : null;
+  if (!dialog && document.querySelector('[data-orbit-tv]')) {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: ARROW[direction], bubbles: true, cancelable: true }));
     return;
   }
   const current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  const list = focusables();
+  const list = focusables(dialog ?? document);
   if (list.length === 0) return;
   if (!current || !list.includes(current)) {
-    focusFromPad(list[0]);
+    focusFromPad(list.find((el) => !inSidebar(el)) ?? list[0]);
     return;
   }
-  const routed = journalTarget(current, direction);
-  if (routed) {
-    focusFromPad(routed);
-    return;
-  }
-  focusFromPad(neighbor(current, direction) ?? current);
+  focusFromPad(journalTarget(current, direction) ?? neighbor(current, direction, dialog) ?? current);
 }
 
 let padActivateAt = 0;
@@ -208,10 +159,8 @@ export function padJustActivated(withinMs = 800): boolean {
 function activate() {
   const current = document.activeElement;
   if (!(current instanceof HTMLElement)) return;
-  // A tile in the library opens its drawer on a pad press; a cover in TV mode
-  // is the thing to play, so both are marked as pad presses for the page that
-  // receives the click to tell apart from a mouse click.
-  if (current.matches('[data-orbit-pad="tile"], [data-tv-cover], [data-tv-play]')) {
+  // Marked as a pad press, so the page that opens can put the ring on Play.
+  if (current.matches('[data-orbit-pad="tile"]')) {
     padActivateAt = performance.now();
   }
   current.click();
@@ -224,6 +173,14 @@ function back() {
 
 function play() {
   window.dispatchEvent(new CustomEvent('orbit-pad-play'));
+}
+
+function search() {
+  window.dispatchEvent(new CustomEvent('orbit-pad-search'));
+}
+
+function details() {
+  window.dispatchEvent(new CustomEvent('orbit-pad-details'));
 }
 
 function page(direction: 'left' | 'right') {
@@ -248,10 +205,12 @@ function scrollByStick(pad: PadSnapshot, dt: number) {
   scroller.scrollBy({ left: x * dt, top: y * dt });
 }
 
-function act(action: 'up' | 'down' | 'left' | 'right' | 'activate' | 'back' | 'play' | 'page-left' | 'page-right') {
+function act(action: PadAction) {
   if (action === 'activate') activate();
   else if (action === 'back') back();
   else if (action === 'play') play();
+  else if (action === 'search') search();
+  else if (action === 'details') details();
   else if (action === 'page-left') page('left');
   else if (action === 'page-right') page('right');
   else move(action);
@@ -266,7 +225,8 @@ function ensureFocus() {
   // In the hub the rail decides where the ring starts; picking the first
   // control in document order would drop it on the clock's neighbours instead.
   if (document.querySelector('[data-orbit-tv]')) return;
-  const first = focusables()[0];
+  const all = focusables();
+  const first = all.find((el) => !inSidebar(el)) ?? all[0];
   if (first) focusFromPad(first);
 }
 

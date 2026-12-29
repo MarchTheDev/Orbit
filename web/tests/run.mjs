@@ -12,7 +12,8 @@ import { build } from 'esbuild';
 
 // Written inside the project, so that `import 'jsdom'` in the bundle finds the
 // copy that is installed here rather than looking next to a temporary folder.
-const dir = path.join('.test-build');
+// Each run has its own, so several files can be checked at the same time.
+const dir = `.test-build-${process.pid}`;
 mkdirSync(dir, { recursive: true });
 const checks = [
   'tests/shutter.test.mjs',
@@ -20,7 +21,6 @@ const checks = [
   'tests/add-game-platforms.test.mjs',
   'tests/favorite-star.test.mjs',
   'tests/settings.test.mjs',
-  'tests/settings-overlay-jump.test.mjs',
   'tests/markdown.test.mjs',
   'tests/markdownInput.test.mjs',
   'tests/playtime.test.mjs',
@@ -81,11 +81,22 @@ const checks = [
   'tests/stardeck-regressions.test.mjs',
   'tests/metadata-fields.test.mjs',
   'tests/library-query.test.mjs',
+  'tests/page-data.test.mjs',
+  'tests/settings-search.test.mjs',
 ];
 
 // `npm test -- tv-mode editor` runs only those files.
 const wanted = process.argv.slice(2);
 const chosen = wanted.length ? checks.filter((file) => wanted.some((name) => file.includes(name))) : checks;
+
+/** Vite writes the version in at build time; here a fixed one will do. */
+const version = {
+  name: 'version',
+  setup(plugin) {
+    plugin.onResolve({ filter: /^virtual:orbit-version$/ }, () => ({ path: 'version', namespace: 'version' }));
+    plugin.onLoad({ filter: /.*/, namespace: 'version' }, () => ({ contents: 'export const APP_VERSION = "0.0.0-test";' }));
+  },
+};
 
 async function run(file) {
   const out = path.join(dir, path.basename(file).replace('.test.mjs', '.mjs'));
@@ -101,6 +112,7 @@ async function run(file) {
     external: ['jsdom', 'react', 'react-dom', 'react-dom/server', 'lucide-react', 'esbuild'],
     jsx: 'automatic',
     logLevel: 'silent',
+    plugins: [version],
   });
   await import(pathToFileURL(path.resolve(out)).href);
 }

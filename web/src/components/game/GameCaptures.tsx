@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Game } from '../../types';
 import { overlayDelete, overlayGallery, type GalleryItem } from '../../services/native';
+import { takenAt } from '../../utils/captures';
 import { CAPTURE_KINDS, CAPTURE_LABELS, CaptureThumb, captureCounts, capturesOf, type CaptureKind } from '../Captures';
 import { CaptureViewerModal } from '../ui/CaptureViewerModal';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -39,7 +40,7 @@ export function GameCaptures({ game }: { game: Game }) {
   const shown = captures.filter((item) => kind === 'all' || item.kind === kind);
   return (
     <>
-      <div className="orbit-minichips mb-4">
+      <div className="orbit-segmented mb-4 w-fit">
         <button type="button" aria-pressed={kind === 'all'} onClick={() => setKind('all')}>All {captures.length}</button>
         {CAPTURE_KINDS.filter((item) => counts[item] > 0).map((item) => (
           <button key={item} type="button" aria-pressed={kind === item} onClick={() => setKind(item)}>
@@ -47,13 +48,16 @@ export function GameCaptures({ game }: { game: Game }) {
           </button>
         ))}
       </div>
-      <div className="orbit-gallery">
+      <ul className="orbit-shots">
         {shown.map((item) => (
-          <button key={item.path} type="button" onClick={() => setViewing(item)} title={item.name}>
-            <CaptureThumb item={item} />
-          </button>
+          <li key={item.path}>
+            <button type="button" onClick={() => setViewing(item)} title={item.name}>
+              <span className="orbit-shot-art"><CaptureThumb item={item} /></span>
+              <small>{takenAt(item)}</small>
+            </button>
+          </li>
         ))}
-      </div>
+      </ul>
       {deleting && (
         <ConfirmDialog
           title="Delete this capture?"

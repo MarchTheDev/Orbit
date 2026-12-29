@@ -6,9 +6,11 @@
  * beginning a second, which is what makes going back through a list of games,
  * or deleting a letter and typing it again, feel like nothing happened.
  */
+import { openDom } from './dom.mjs';
 import { fetchFacts, fetchMetadata, knownGames, searchGames } from '../src/services/metadata.ts';
 import { fetchHltb, timesKnown } from '../src/services/hltb.ts';
 
+const dom = openDom();
 let failures = 0;
 const check = (name, pass, detail = '') => {
   console.log(`  ${pass ? 'ok   ' : 'FAIL '}${name}${!pass && detail ? `\n       ${detail}` : ''}`);
@@ -55,3 +57,4 @@ check('a deliberate metadata lookup is never answered from a cache',
   fetchMetadata('Hollow Knight', null, { force: true }) !== details);
 
 globalThis.__orbitFailures = (globalThis.__orbitFailures ?? 0) + failures;
+dom.close();

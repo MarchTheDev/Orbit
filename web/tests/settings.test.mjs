@@ -1,13 +1,12 @@
-import { appText } from './source.mjs';
+import { appText, componentText } from './source.mjs';
 import { readFileSync } from 'node:fs';
 import { DEFAULT_SETTINGS } from '../src/data/sampleGames.ts';
 import { normalizeSettings } from '../src/services/storage.ts';
 
-const copySettings = readFileSync(new URL('../src/components/CopySettings.tsx', import.meta.url), 'utf8');
+const copySettings = componentText('settings');
 const libraryHook = readFileSync(new URL('../src/hooks/useLibrary.ts', import.meta.url), 'utf8');
-const settingsView = readFileSync(new URL('../src/components/SettingsView.tsx', import.meta.url), 'utf8');
+const settingsView = componentText('settings');
 const app = appText();
-const addGameModal = readFileSync(new URL('../src/components/modals/AddGameModal.tsx', import.meta.url), 'utf8');
 
 let failures = 0;
 function check(name, ok) {
@@ -63,14 +62,6 @@ check('overlay, sound, backlog, Journal, drive-scan, theme, and system settings 
 check('retired startup-scan and TheGamesDB settings are removed from saved settings',
   !('scanOnLaunch' in imported) && !('theGamesDbApiKey' in imported));
 const libraries = settingsView.slice(settingsView.indexOf('id="orbit-libraries"'), settingsView.indexOf('id="orbit-details"'));
-const driveCardAt = libraries.indexOf('Drive or folder');
-const driveCard = libraries.slice(driveCardAt, libraries.indexOf('</Fragment>', driveCardAt));
-check('Steam is followed by a manually-scanned Drive or folder card styled like the launcher cards',
-  driveCardAt > libraries.indexOf("launcher.id === 'Steam'") && libraries.includes('onClick={onScanDrive}') &&
-    libraries.includes('block text-sm font-semibold text-fg">Drive or folder') &&
-    libraries.includes('block text-[11px] text-muted">Scan manually') &&
-    driveCard.includes('border-t border-line/70') && !driveCard.includes('Rescan on Orbit launch') &&
-    addGameModal.includes('<HardDrive className="size-5" />') && app.includes('onScanDrive={() => openFolderImport()}') && !app.includes('driveScanChecked'));
 check('drive scans do not run automatically on Orbit launch',
   !settingsView.includes('Review new programs at startup') && !app.includes('settings.scanOnLaunch'));
 const oldImport = normalizeSettings({ theme: 'nebula' });

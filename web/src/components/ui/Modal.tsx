@@ -131,9 +131,9 @@ export function Modal({
   );
 }
 
-export const inputCls = 'w-full rounded-lg border border-line bg-panel2 px-3 py-2 text-sm outline-none transition hover:border-muted/60 focus:border-accent';
-export const labelCls = 'orbit-kicker mb-1.5 block';
-export const btnPrimary = 'btn-accent rounded-lg px-4 py-2 text-sm';
-export const btnGhost = 'btn-quiet rounded-lg px-4 py-2 text-sm disabled:cursor-not-allowed';
+export const inputCls = 'orbit-input w-full';
+export const labelCls = 'mb-1.5 block text-sm text-muted';
+export const btnPrimary = 'orbit-play is-small';
+export const btnGhost = 'orbit-btn-plain';
 /** A Browse button: looks like part of the field it fills. */
-export const btnBrowse = 'shrink-0 rounded-lg border border-line bg-panel px-3 py-2 text-sm text-muted hover:border-muted/55 hover:text-fg';
+export const btnBrowse = 'orbit-btn-solid';

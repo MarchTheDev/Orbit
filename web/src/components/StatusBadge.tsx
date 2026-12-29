@@ -9,7 +9,7 @@ const STYLES: Record<GameStatus, string> = {
 
 export function StatusBadge({ status }: { status: GameStatus }) {
   return (
-    <span className={`w-fit rounded-full border px-2.5 py-0.5 text-[11px] font-medium capitalize ${STYLES[status]}`}>
+    <span className={`w-fit rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${STYLES[status]}`}>
       {status}
     </span>
   );

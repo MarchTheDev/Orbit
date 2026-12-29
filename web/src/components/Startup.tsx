@@ -69,7 +69,7 @@ export function Startup({ onDone }: { onDone: () => void }) {
             painting it until something else finishes loading. */}
         <Logo className="orbit-startup-mark relative size-28 text-muted" animated={false} />
         <p className="orbit-startup-name mt-6 text-2xl font-semibold text-fg">ORBIT</p>
-        <p className="orbit-startup-name mt-2 text-[11px] text-muted">
+        <p className="orbit-startup-name mt-2 text-xs text-muted">
           your games, in one place
         </p>
       </div>

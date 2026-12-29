@@ -3,17 +3,20 @@ import {
   Images,
   BarChart3,
   BookOpen,
+  CalendarDays,
   Check,
   ChevronRight,
   Clock,
   CornerDownLeft,
   Dices,
+  Download,
   Eye,
   EyeOff,
   FolderOpen,
   FolderPlus,
   HardDrive,
   Heart,
+  House,
   Library,
   ListChecks,
   NotebookPen,
@@ -32,6 +35,9 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
+import { PLACE_GROUPS } from '../data/places';
+import { SEARCH_ITEMS, SECTIONS, anchorFor } from './settings/sections';
+import { statusLabel } from '../data/status';
 import type { Game, GameStatus, Page } from '../types';
 import { THEMES, type Theme } from '../data/themes';
 import { fmtDate, fmtMinutes } from '../utils/format';
@@ -51,7 +57,7 @@ function fmtRelative(iso: string | null | undefined): string {
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="rounded border border-line bg-panel2 px-1.5 py-0.5 font-mono text-[11px] text-muted">
+    <kbd className="rounded border border-line bg-panel2 px-1.5 py-0.5 font-mono text-xs text-muted">
       {children}
     </kbd>
   );
@@ -86,7 +92,7 @@ const VERB_LABELS: Record<VerbKind, string> = {
   stop: 'Stop game',
   edit: 'Edit game',
   folder: 'Open game folder',
-  fav: 'Toggle favourite',
+  fav: 'Toggle favorite',
   hide: 'Hide or unhide',
   journal: 'Open in Journal',
   genre: 'Filter genre',
@@ -113,6 +119,22 @@ interface PaletteRow {
   Icon?: LucideIcon;
   run: () => void;
 }
+
+/** How each page is drawn and found. The pages themselves come from the sidebar. */
+const PAGE_ROWS: Record<Page, Pick<PaletteRow, 'hint' | 'keywords' | 'Icon'>> = {
+  home: { hint: 'Your last game, and help choosing the next', keywords: ['start', 'continue', 'time'], Icon: House },
+  library: { hint: 'Every game you have', keywords: ['shelf', 'games', 'covers', 'filters'], Icon: Library },
+  backlog: { hint: 'What to play next, on a board', keywords: ['todo', 'planned', 'queue', 'board'], Icon: ListChecks },
+  releases: { hint: 'Games that are not out yet', keywords: ['calendar', 'upcoming', 'coming soon', 'dates'], Icon: CalendarDays },
+  logs: { hint: 'What you wrote about your games', keywords: ['logs', 'notes', 'diary', 'playthrough'], Icon: NotebookPen },
+  sessions: { hint: 'Every time you played', keywords: ['history', 'clock', 'time'], Icon: Clock },
+  statistics: { hint: 'Hours, streaks and charts', keywords: ['activity', 'stats', 'charts', 'hours', 'playtime'], Icon: BarChart3 },
+  album: { hint: 'Screenshots, recordings and replays', keywords: ['captures', 'pictures', 'video'], Icon: Images },
+  storage: { hint: 'What your games take up, and moving them', keywords: ['disk', 'drives', 'space', 'move'], Icon: HardDrive },
+  saves: { hint: 'Save backups and clouds', keywords: ['backups', 'cloud'], Icon: Save },
+  launchers: { hint: 'Bring in games from Steam and others', keywords: ['steam', 'epic', 'gog', 'lutris', 'import', 'scan'], Icon: Download },
+  settings: { hint: 'How Orbit looks and works', keywords: ['preferences', 'options', 'config'], Icon: Settings },
+};
 
 const RECENT_STORAGE_KEY = 'orbit.palette.recent';
 const PINNED_STORAGE_KEY = 'orbit.palette.pinned';
@@ -351,10 +373,10 @@ function parseSmartIntent(raw: string): {
 }
 
 const STATUS_DOT: Record<GameStatus, { label: string; color: string }> = {
-  playing: { label: 'Playing', color: '#34d399' },
-  completed: { label: 'Completed', color: 'var(--c-accent)' },
-  backlog: { label: 'Backlog', color: '#60a5fa' },
-  dropped: { label: 'Dropped', color: '#94a3b8' },
+  playing: { label: statusLabel('playing'), color: '#34d399' },
+  completed: { label: statusLabel('completed'), color: 'var(--c-accent)' },
+  backlog: { label: statusLabel('backlog'), color: '#60a5fa' },
+  dropped: { label: statusLabel('dropped'), color: '#94a3b8' },
 };
 
 function launcherLabel(game: Game): string {
@@ -571,9 +593,9 @@ export function CommandPalette({
         group: groupPrefix ? g.title : 'Actions',
         filterCat: 'actions',
         label: g.favorite
-          ? groupPrefix ? `Remove ${g.title} from favourites` : 'Remove from favourites'
-          : groupPrefix ? `Add ${g.title} to favourites` : 'Add to favourites',
-        hint: g.favorite ? 'Favourited' : 'Pin to Favourites',
+          ? groupPrefix ? `Remove ${g.title} from favorites` : 'Remove from favorites'
+          : groupPrefix ? `Add ${g.title} to favorites` : 'Add to favorites',
+        hint: g.favorite ? 'Favorite' : 'Show it with your favorites',
         keywords: ['favorite', 'favourite', 'heart', 'star', g.title],
         game: g,
         Icon: Heart,
@@ -627,19 +649,14 @@ export function CommandPalette({
       });
 
       if (!groupPrefix) {
-        const statuses: { id: GameStatus; label: string }[] = [
-          { id: 'playing', label: 'Status: Playing' },
-          { id: 'completed', label: 'Status: Completed' },
-          { id: 'backlog', label: 'Status: Backlog' },
-          { id: 'dropped', label: 'Status: Dropped' },
-        ];
+        const statuses = (['playing', 'backlog', 'completed', 'dropped'] as const).map((id) => ({ id, label: `Move to ${statusLabel(id)}` }));
         for (const st of statuses) {
           items.push({
             id: `gact-status-${g.id}-${st.id}`,
             group: 'Set status',
             filterCat: 'actions',
             label: st.label,
-            hint: g.status === st.id ? 'Current status' : `Mark ${g.title} as ${st.id}`,
+            hint: g.status === st.id ? 'Current status' : g.title,
             keywords: ['status', st.id],
             game: g,
             checked: g.status === st.id,
@@ -656,42 +673,41 @@ export function CommandPalette({
   /** Core navigation pages + settings subsections + global actions. */
   const staticRows = useMemo<PaletteRow[]>(() => {
     const pages: PaletteRow[] = [
-      { id: 'nav-library', recentKey: 'page:library', group: 'Go to', filterCat: 'pages', label: 'Library', hint: 'Shelves, covers, and game pages', keywords: ['home', 'shelf', 'games', 'observatory'], Icon: Library, run: () => onPage('library') },
-      { id: 'nav-statistics', recentKey: 'page:statistics', group: 'Go to', filterCat: 'pages', label: 'Activity', hint: 'Hours, streaks, and charts', keywords: ['statistics', 'stats', 'charts', 'hours', 'playtime'], Icon: BarChart3, run: () => onPage('statistics') },
-      { id: 'nav-sessions', recentKey: 'page:sessions', group: 'Go to', filterCat: 'pages', label: 'Sessions', hint: 'Every recorded play session', keywords: ['history', 'clock', 'time'], Icon: Clock, run: () => onPage('sessions') },
-      { id: 'nav-logs', recentKey: 'page:logs', group: 'Go to', filterCat: 'pages', label: 'Journal', hint: 'Notes, milestones, and playthroughs', keywords: ['logs', 'notes', 'diary', 'playthrough'], Icon: NotebookPen, run: () => onPage('logs') },
-      { id: 'nav-backlog', recentKey: 'page:backlog', group: 'Go to', filterCat: 'pages', label: 'Backlog', hint: 'Games queued up to play next', keywords: ['todo', 'planned', 'queue'], Icon: ListChecks, run: () => onPage('backlog') },
-      { id: 'nav-album', recentKey: 'page:album', group: 'Go to', filterCat: 'pages', label: 'Album', hint: 'Screenshots, recordings, and replays', keywords: ['captures', 'pictures', 'video'], Icon: Images, run: () => onPage('album') },
-      { id: 'nav-saves', recentKey: 'page:saves', group: 'Go to', filterCat: 'pages', label: 'Saves', hint: 'Save backups and cloud sync', keywords: ['backups', 'cloud'], Icon: Save, run: () => onPage('saves') },
-      { id: 'nav-storage', recentKey: 'page:storage', group: 'Go to', filterCat: 'pages', label: 'Storage', hint: 'Disk usage and moving installs', keywords: ['disk', 'drives', 'space', 'move'], Icon: HardDrive, run: () => onPage('storage') },
-      { id: 'nav-settings', recentKey: 'page:settings', group: 'Go to', filterCat: 'pages', label: 'Settings', hint: 'Appearance, libraries, metadata, and overlay', keywords: ['preferences', 'options', 'config'], shortcut: 'Ctrl+,', Icon: Settings, run: onSettings },
-    ];
-
-    const settingsSections: { id: string; label: string; hint: string; keywords: string[] }[] = [
-      { id: 'orbit-appearance', label: 'Settings › Appearance', hint: 'Themes, fonts, glass, and background blur', keywords: ['theme', 'font', 'glass', 'blur', 'colours', 'colors'] },
-      { id: 'orbit-libraries', label: 'Settings › Libraries', hint: 'Steam, Lutris, Epic, GOG, and folder scanning', keywords: ['steam', 'epic', 'gog', 'lutris', 'import', 'scan'] },
-      { id: 'orbit-metadata', label: 'Settings › Metadata', hint: 'SteamGridDB, HowLongToBeat, IGDB, and artwork sources', keywords: ['steamgriddb', 'hltb', 'howlongtobeat', 'igdb', 'protondb', 'covers', 'icons'] },
-      { id: 'orbit-overlay', label: 'Settings › In-game overlay', hint: 'HUD boxes, FPS counter, and overlay layout', keywords: ['hud', 'fps', 'overlay'] },
-      { id: 'orbit-captures', label: 'Settings › Captures', hint: 'Screenshots, recordings, and instant replay', keywords: ['screenshots', 'recording', 'replay', 'video'] },
-      { id: 'orbit-shortcuts', label: 'Settings › Shortcuts', hint: 'Keyboard and controller chords', keywords: ['hotkeys', 'keybinds', 'gamepad', 'controller'] },
-      { id: 'orbit-sound', label: 'Settings › Sound & music', hint: 'UI sounds and ambient music', keywords: ['audio', 'music', 'volume', 'mute'] },
-      { id: 'orbit-copy', label: 'Settings › Saves & backups', hint: 'Automatic save snapshots and cloud folders', keywords: ['backups', 'saves', 'cloud'] },
-      { id: 'orbit-updates', label: 'Settings › Updates', hint: 'Check for new Orbit releases', keywords: ['version', 'upgrade', 'release'] },
+      ...PLACE_GROUPS.flatMap((group) => group.places).map(({ page, label }): PaletteRow => ({
+        id: `nav-${page}`,
+        recentKey: `page:${page}`,
+        group: 'Go to',
+        filterCat: 'pages',
+        label,
+        run: () => onPage(page),
+        ...PAGE_ROWS[page],
+      })),
+      { id: 'nav-settings', recentKey: 'page:settings', group: 'Go to', filterCat: 'pages', label: 'Settings', shortcut: 'Ctrl+,', run: onSettings, ...PAGE_ROWS.settings },
     ];
 
     if (onSettingsSection) {
-      for (const sec of settingsSections) {
+      const rows = [
+        ...SECTIONS.map(({ id, label }) => ({ key: id, section: id, label: `${label} settings`, hint: 'Settings', keywords: [] as string[] })),
+        ...SEARCH_ITEMS.map((item) => ({
+          key: anchorFor(item.label),
+          section: item.section,
+          label: item.label,
+          hint: `Settings, ${SECTIONS.find((section) => section.id === item.section)?.label}`,
+          keywords: item.keywords.split(' '),
+        })),
+      ];
+      for (const row of rows) {
         pages.push({
-          id: `nav-sec-${sec.id}`,
-          recentKey: `sec:${sec.id}`,
+          id: `nav-sec-${row.key}`,
+          recentKey: `sec:${row.key}`,
           group: 'Settings',
           filterCat: 'pages',
-          label: sec.label,
-          hint: sec.hint,
-          keywords: sec.keywords,
+          label: row.label,
+          hint: row.hint,
+          keywords: row.keywords,
           secondary: true,
           Icon: Settings,
-          run: () => onSettingsSection(sec.id),
+          run: () => onSettingsSection(row.section),
         });
       }
     }
@@ -899,10 +915,10 @@ export function CommandPalette({
         candidates = playableGames.map((g) => ({
           id: `verb-fav-${g.id}`,
           recentKey: `fav:${g.id}`,
-          group: 'Toggle favourite',
+          group: 'Toggle favorite',
           filterCat: 'actions',
-          label: g.favorite ? `Remove ${g.title} from favourites` : `Add ${g.title} to favourites`,
-          hint: g.favorite ? 'Favourited' : 'Not in favourites',
+          label: g.favorite ? `Remove ${g.title} from favorites` : `Add ${g.title} to favorites`,
+          hint: g.favorite ? 'Favorite' : 'Not in favorites',
           keywords: [g.title],
           game: g,
           Icon: Heart,
@@ -1254,7 +1270,7 @@ export function CommandPalette({
 
   return (
     <div
-      className="orbit-rise fixed inset-0 z-50 flex items-start justify-center bg-black/65 p-4 pt-[11vh] backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/65 p-4 pt-[11vh]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -1262,8 +1278,8 @@ export function CommandPalette({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Command palette"
-        className="orbit-pop flex w-full max-w-[780px] flex-col overflow-hidden rounded-2xl border border-line bg-panel shadow-2xl"
+        aria-label="Find or do"
+        className="orbit-pop flex w-full max-w-[780px] flex-col overflow-hidden rounded-xl border border-line bg-panel shadow-2xl"
         onKeyDown={(e) => {
           if (e.key === 'Escape') {
             e.preventDefault();
@@ -1330,7 +1346,7 @@ export function CommandPalette({
           )}
 
           {!levelGame && parsed.verb && (
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-fg/25 bg-fg/8 px-2 py-0.5 text-[11px] font-semibold text-fg">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-fg/25 bg-fg/8 px-2 py-0.5 text-xs font-semibold text-fg">
               {VERB_LABELS[parsed.verb]}
             </span>
           )}
@@ -1341,11 +1357,11 @@ export function CommandPalette({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               levelGame
-                ? `Action for ${levelGame.title}…`
-                : 'Search games, pages, or commands (play:, edit:, fav:, folder:, genre:)…'
+                ? `What to do with ${levelGame.title}`
+                : 'Find a game, a page or a setting'
             }
             aria-label="Command palette search"
-            className="min-w-[160px] flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-muted"
+            className="min-w-[160px] orbit-bareinput flex-1 bg-transparent text-fg placeholder:text-muted"
           />
 
           {query && (
@@ -1374,8 +1390,8 @@ export function CommandPalette({
                     setFilter(f.id);
                     inputRef.current?.focus();
                   }}
-                  className={`rounded-md px-2 py-1 text-[11px] font-semibold transition ${
-                    filter === f.id ? 'bg-accent text-onaccent' : 'text-muted hover:text-fg'
+                  className={`rounded-md px-2 py-1 text-xs font-semibold transition ${
+                    filter === f.id ? 'bg-fg/10 text-fg' : 'text-muted hover:text-fg'
                   }`}
                 >
                   {f.label}
@@ -1404,7 +1420,7 @@ export function CommandPalette({
             ) : (
               grouped.map((grp) => (
                 <div key={`${grp.group}-${grp.items[0]?.index ?? 0}`} className="mb-2 last:mb-0">
-                  <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold text-muted">
+                  <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-muted">
                     {grp.group}
                   </p>
                   {grp.items.map(({ row, index }) => {
@@ -1436,14 +1452,14 @@ export function CommandPalette({
                           {row.game && !Icon ? (
                             <Cover
                               game={row.game}
-                              className="h-9 w-7 shrink-0 rounded-md [&_span]:text-[11px]"
+                              className="h-9 w-7 shrink-0 rounded-md [&_span]:text-xs"
                               fit="cover"
                             />
                           ) : row.game && Icon ? (
                             <span className="relative h-9 w-7 shrink-0">
                               <Cover
                                 game={row.game}
-                                className="size-full rounded-md [&_span]:text-[11px]"
+                                className="size-full rounded-md [&_span]:text-xs"
                                 fit="cover"
                               />
                               <span className="absolute -bottom-1 -right-1 grid size-4 place-items-center rounded-full border border-line bg-panel text-muted shadow">
@@ -1473,14 +1489,14 @@ export function CommandPalette({
                             <span className="flex items-center gap-2">
                               <span className="truncate font-medium">{row.label}</span>
                               {row.game && runningId === row.game.id && (
-                                <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                                <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-xs font-semibold text-emerald-300">
                                   Running
                                 </span>
                               )}
                               {row.checked && <Check className="size-3.5 shrink-0 text-muted" />}
                             </span>
                             {row.hint && (
-                              <span className="block truncate text-[11.5px] text-muted">{row.hint}</span>
+                              <span className="block truncate text-xs text-muted">{row.hint}</span>
                             )}
                           </span>
 
@@ -1536,27 +1552,27 @@ export function CommandPalette({
             >
               {contextMenu.row.game ? (
                 <>
-                  <button role="menuitem" type="button" className="w-full rounded-md px-2.5 py-2 text-left text-[13px] hover:bg-panel2" onClick={() => { onGame(contextMenu.row.game!.id); setContextMenu(null); onClose(); }}>
+                  <button role="menuitem" type="button" className="w-full rounded-md px-2.5 py-2 text-left text-sm hover:bg-panel2" onClick={() => { onGame(contextMenu.row.game!.id); setContextMenu(null); onClose(); }}>
                     Open game details
                   </button>
-                  {onPlay && !contextMenu.row.game.planned && <button role="menuitem" type="button" className="w-full rounded-md px-2.5 py-2 text-left text-[13px] hover:bg-panel2" onClick={() => { onPlay(contextMenu.row.game!.id); setContextMenu(null); onClose(); }}>Run game</button>}
-                  <button role="menuitem" type="button" className="w-full rounded-md px-2.5 py-2 text-left text-[13px] hover:bg-panel2" onClick={() => togglePinned(contextMenu.row)}>
+                  {onPlay && !contextMenu.row.game.planned && <button role="menuitem" type="button" className="w-full rounded-md px-2.5 py-2 text-left text-sm hover:bg-panel2" onClick={() => { onPlay(contextMenu.row.game!.id); setContextMenu(null); onClose(); }}>Run game</button>}
+                  <button role="menuitem" type="button" className="w-full rounded-md px-2.5 py-2 text-left text-sm hover:bg-panel2" onClick={() => togglePinned(contextMenu.row)}>
                     {pinnedIds.includes(contextMenu.row.game.id) ? 'Unpin from top' : 'Pin to top'}
                   </button>
-                  {onEditGame && <button role="menuitem" type="button" className="w-full rounded-md px-2.5 py-2 text-left text-[13px] hover:bg-panel2" onClick={() => { onEditGame(contextMenu.row.game!.id); setContextMenu(null); onClose(); }}>Edit game</button>}
+                  {onEditGame && <button role="menuitem" type="button" className="w-full rounded-md px-2.5 py-2 text-left text-sm hover:bg-panel2" onClick={() => { onEditGame(contextMenu.row.game!.id); setContextMenu(null); onClose(); }}>Edit game</button>}
                 </>
               ) : (
-                <button role="menuitem" type="button" className="w-full rounded-md px-2.5 py-2 text-left text-[13px] hover:bg-panel2" onClick={() => { executeRow(contextMenu.row); setContextMenu(null); }}>
+                <button role="menuitem" type="button" className="w-full rounded-md px-2.5 py-2 text-left text-sm hover:bg-panel2" onClick={() => { executeRow(contextMenu.row); setContextMenu(null); }}>
                   Open / Run
                 </button>
               )}
-              {contextMenu.row.recentKey && <button role="menuitem" type="button" className="w-full rounded-md px-2.5 py-2 text-left text-[13px] text-red-300 hover:bg-panel2" onClick={() => { const next = recentKeys.filter((key) => key !== contextMenu.row.recentKey); setRecentKeys(next); try { localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next)); } catch { /* private mode */ } setContextMenu(null); }}>Remove from Recent</button>}
+              {contextMenu.row.recentKey && <button role="menuitem" type="button" className="w-full rounded-md px-2.5 py-2 text-left text-sm text-red-300 hover:bg-panel2" onClick={() => { const next = recentKeys.filter((key) => key !== contextMenu.row.recentKey); setRecentKeys(next); try { localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next)); } catch { /* private mode */ } setContextMenu(null); }}>Remove from Recent</button>}
             </div>
           </div>
         )}
 
         {/* Footer keyboard hints */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-bg/40 px-4 py-2 text-[11px] text-muted">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-bg/40 px-4 py-2 text-xs text-muted">
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1">
               <Kbd>↑↓</Kbd> navigate
@@ -1614,18 +1630,18 @@ function GamePreview({ game, running, onToggleFavorite }: { game: Game; running:
       </div>
       <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">
         {launcherLabel(game) !== 'Installed' && (
-          <span className="rounded-md border border-line bg-panel px-2 py-0.5 text-[10.5px] font-medium text-muted">
+          <span className="rounded-md border border-line bg-panel px-2 py-0.5 text-xs font-medium text-muted">
             {launcherLabel(game)}
           </span>
         )}
         {running && (
-          <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-300">
+          <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-300">
             Running
           </span>
         )}
       </div>
 
-      <div className="mt-4 w-full space-y-1.5 border-t border-line pt-3 text-left text-[11.5px]">
+      <div className="mt-4 w-full space-y-1.5 border-t border-line pt-3 text-left text-xs">
         <div className="flex items-center justify-between gap-2">
           <span className="text-muted">Played</span>
           <span className="font-semibold text-fg orbit-num">
@@ -1641,7 +1657,7 @@ function GamePreview({ game, running, onToggleFavorite }: { game: Game; running:
       {(game.meta?.genres?.length ?? 0) > 0 && (
         <div className="mt-3 flex flex-wrap justify-center gap-1">
           {game.meta!.genres.slice(0, 3).map((g) => (
-            <span key={g} className="rounded-full bg-panel2 px-2 py-0.5 text-[11px] text-muted">
+            <span key={g} className="rounded-full bg-panel2 px-2 py-0.5 text-xs text-muted">
               {g}
             </span>
           ))}

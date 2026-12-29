@@ -188,16 +188,16 @@ export function ProtonManager({
                             style={{ width: `${Math.min(100, (fetching.loaded / fetching.total) * 100)}%` }}
                           />
                         </div>
-                        <p className="text-right text-[11px] leading-none text-fg-dim">
+                        <p className="text-right text-xs leading-none text-fg-dim">
                           {Math.round((fetching.loaded / fetching.total) * 100)}% · {fmtBytes(fetching.loaded)} of {fmtBytes(fetching.total)}
                         </p>
                       </>
                     ) : fetching?.tag === release.tag && fetching.phase === 'download' ? (
-                      <p className="text-right text-[11px] leading-none text-fg-dim">{fmtBytes(fetching.loaded)} fetched…</p>
+                      <p className="text-right text-xs leading-none text-fg-dim">{fmtBytes(fetching.loaded)} fetched…</p>
                     ) : fetching?.tag === release.tag && fetching.phase === 'extract' ? (
-                      <p className="text-right text-[11px] leading-none text-fg-dim">Unpacking…</p>
+                      <p className="text-right text-xs leading-none text-fg-dim">Unpacking…</p>
                     ) : (
-                      <p className="text-right text-[11px] leading-none text-fg-dim">Starting the fetch…</p>
+                      <p className="text-right text-xs leading-none text-fg-dim">Starting the fetch…</p>
                     )}
                   </div>
                 ) : (

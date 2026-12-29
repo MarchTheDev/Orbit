@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Eye, EyeOff, FolderOpen, Image as ImageIcon, RefreshCw, Search, Star, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, FolderOpen, Image as ImageIcon, RefreshCw, Search, Star } from 'lucide-react';
 import type { Game, HltbData, MetaData } from '../../types';
 import {
   findArtwork,
@@ -22,6 +22,7 @@ import { fetchHltb } from '../../services/hltb';
 import { fetchMetadata, searchGames } from '../../services/metadata';
 import { baseMeta } from '../../utils/metadataMerge';
 import { fmtBytes } from '../../utils/format';
+import { Switch } from '../ui/Switch';
 import { cn } from '../../utils/cn';
 import { LaunchEditor } from './LaunchEditor';
 import { ArtworkSearch, type ArtShape } from './ArtworkPicker';
@@ -302,6 +303,7 @@ export function GameEditTab({
 
   return (
     <section className="orbit-settings" aria-label={`Settings for ${game.title}`}>
+      <aside>
       <div className="orbit-gameart">
         <button type="button" className="orbit-gameart-cover" onClick={() => setSearching('portrait')} title="Find another cover">
           {coverShown ? <img src={coverShown} alt="" /> : <span><ImageIcon className="size-4" />No cover</span>}<i>Cover</i>
@@ -310,48 +312,50 @@ export function GameEditTab({
           {backdropShown ? <img src={backdropShown} alt="" /> : <span><ImageIcon className="size-4" />No backdrop</span>}<i>Backdrop</i>
         </button>
       </div>
-
-      <header className="orbit-settings-head">
-        <div className="orbit-settings-name">
-          <input className="orbit-settings-title" value={title} aria-label="Game name" onChange={(event) => { setTitle(event.target.value); lock('name'); }} spellCheck={false} />
-          <p className="orbit-settings-sub">
-            {matchTitle ? `Matched to ${matchTitle}` : 'Not matched to a catalogue yet'}
-            {steamAppId ? ` · Steam ${steamAppId}` : ''}
-          </p>
-        </div>
-        <div className="orbit-settings-flags">
-          <button type="button" className="orbit-settings-flag" aria-pressed={favorite} onClick={() => setFavorite(!favorite)} title={favorite ? 'Remove from favourites' : 'Add to favourites'} aria-label={favorite ? 'Remove from favourites' : 'Add to favourites'}>
-            <Star className="size-4" fill={favorite ? 'currentColor' : 'none'} />
-          </button>
-          <button type="button" className="orbit-settings-flag" aria-pressed={hidden} onClick={() => setHidden(!hidden)} title={hidden ? 'Show in the library' : 'Hide from the library'} aria-label={hidden ? 'Show in the library' : 'Hide from the library'}>
-            {hidden ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-          </button>
-        </div>
-      </header>
-
       <nav className="orbit-settings-tabs" role="tablist" aria-label="Settings pages">
         {pages.filter((entry) => !entry.hidden).map((entry) => (
           <button key={entry.id} type="button" role="tab" aria-selected={page === entry.id} onClick={() => setPage(entry.id)}>{entry.label}</button>
         ))}
       </nav>
+      </aside>
+
+      <div className="min-w-0">
+      <header className="orbit-settings-head">
+        <div className="orbit-settings-name">
+          <input className="orbit-settings-title" value={title} aria-label="Game name" onChange={(event) => { setTitle(event.target.value); lock('name'); }} spellCheck={false} />
+          <p className="orbit-settings-sub">
+            {matchTitle ? `Matched to ${matchTitle}` : 'Not matched to a store page yet'}
+            {steamAppId ? ` · Steam ${steamAppId}` : ''}
+          </p>
+        </div>
+        <div className="orbit-settings-flags">
+          <button type="button" className="orbit-iconbtn" aria-pressed={favorite} onClick={() => setFavorite(!favorite)} title={favorite ? 'Remove from favorites' : 'Add to favorites'} aria-label={favorite ? 'Remove from favorites' : 'Add to favorites'}>
+            <Star className="size-4" fill={favorite ? 'currentColor' : 'none'} />
+          </button>
+          <button type="button" className="orbit-iconbtn" aria-pressed={hidden} onClick={() => setHidden(!hidden)} title={hidden ? 'Show in the library' : 'Hide from the library'} aria-label={hidden ? 'Show in the library' : 'Hide from the library'}>
+            {hidden ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+          </button>
+        </div>
+      </header>
+
 
       <div key={page} className="orbit-settings-page" role="tabpanel" data-page={page}>
         {page === 'game' && (
           <>
-            <Panel title="Catalogue match" action={
-              <button type="button" className="orbit-btn is-quiet" disabled={looking} onClick={() => void lookup()}>
-                <RefreshCw className={cn('size-3.5', looking && 'animate-spin')} /> {looking ? 'Refreshing…' : 'Refresh details'}
+            <Panel title="Store page" action={
+              <button type="button" className="orbit-btn-plain" disabled={looking} onClick={() => void lookup()}>
+                <RefreshCw className={cn('size-3.5', looking && 'animate-spin')} /> {looking ? 'Refreshing' : 'Refresh details'}
               </button>
             }>
-              <p className="orbit-note">Orbit fills empty fields from the matched store page. Fields you edit are locked and will not be replaced by a background lookup.</p>
+              <p className="orbit-note">Orbit fills in the empty fields from this page. Anything you type yourself is never replaced.</p>
               <div className="orbit-panel-foot">
-                <button type="button" className="orbit-btn" onClick={() => void findMatches()}><Search className="size-3.5" /> Change match</button>
+                <button type="button" className="orbit-btn-solid" onClick={() => void findMatches()}><Search /> Change match</button>
               </div>
               {matching && (
                 <div className="orbit-matchpicker">
                   <div className="orbit-inline">
-                    <input className="orbit-input" value={matchQuery} onChange={(event) => setMatchQuery(event.target.value)} placeholder="Search the catalogue" aria-label="Search the catalogue" />
-                    <button type="button" className="orbit-btn" onClick={() => void searchGames(matchQuery).then(setMatches).catch((cause) => say(String(cause)))}>Search</button>
+                    <input className="orbit-input" value={matchQuery} onChange={(event) => setMatchQuery(event.target.value)} placeholder="Search by name" aria-label="Search by name" />
+                    <button type="button" className="orbit-btn-solid" onClick={() => void searchGames(matchQuery).then(setMatches).catch((cause) => say(String(cause)))}>Search</button>
                   </div>
                   <div className="orbit-matchlist">
                     {matches.map((match) => (
@@ -388,10 +392,10 @@ export function GameEditTab({
                       <option value="">No genre</option>
                       {genres && !GAME_GENRES.includes(genres) && <option value={genres}>{genres}</option>}
                       {GAME_GENRES.map((genre) => <option key={genre} value={genre}>{genre}</option>)}
-                      <option value="__custom__">Create custom…</option>
+                      <option value="__custom__">Something else</option>
                     </select>
                   )}
-                  {customGenre && <button type="button" className="orbit-btn is-quiet" onClick={() => { setCustomGenre(false); setGenres(''); }}>Choose</button>}
+                  {customGenre && <button type="button" className="orbit-btn-plain" onClick={() => { setCustomGenre(false); setGenres(''); }}>Choose</button>}
                 </div>
               </Row>
               <Row label="Score"><input className="orbit-input" value={rating} onChange={(event) => { setRating(event.target.value); lock('rating'); }} placeholder="Out of 100" inputMode="numeric" /></Row>
@@ -399,7 +403,7 @@ export function GameEditTab({
                 <div className="orbit-unit"><input className="orbit-input" value={sizeGb} onChange={(event) => setSizeGb(event.target.value)} placeholder="12.5" inputMode="decimal" /><span>GB</span></div>
               </Row>
               <Row label="Cover fit">
-                <div className="orbit-seg">
+                <div className="orbit-segmented">
                   {(['auto', 'cover', 'contain'] as const).map((option) => (
                     <button key={option} type="button" aria-pressed={fit === option} onClick={() => { setFit(option); lock('coverUrl'); }}>{option === 'auto' ? 'Auto' : option === 'cover' ? 'Fill' : 'Fit'}</button>
                   ))}
@@ -411,15 +415,15 @@ export function GameEditTab({
             </Panel>
 
             <Panel title="How long it takes" action={
-              <button type="button" className="orbit-btn is-quiet" onClick={() => void fetchHltb(title.trim() || game.title).then((found) => {
+              <button type="button" className="orbit-btn-plain" onClick={() => void fetchHltb(title.trim() || game.title).then((found) => {
                 if (!found) return say('HowLongToBeat has no time for that name.');
                 setMain(String(found.main)); setMainExtra(String(found.mainExtra)); setCompletionist(String(found.completionist));
               })}>Ask HowLongToBeat</button>
             }>
               <div className="orbit-times">
-                <label><span>Main story</span><input className="orbit-input" value={main} onChange={(event) => setMain(event.target.value)} inputMode="decimal" placeholder="—" /></label>
-                <label><span>Main + extras</span><input className="orbit-input" value={mainExtra} onChange={(event) => setMainExtra(event.target.value)} inputMode="decimal" placeholder="—" /></label>
-                <label><span>Completionist</span><input className="orbit-input" value={completionist} onChange={(event) => setCompletionist(event.target.value)} inputMode="decimal" placeholder="—" /></label>
+                <label><span>Main story</span><input className="orbit-input" value={main} onChange={(event) => setMain(event.target.value)} inputMode="decimal" placeholder="Hours" /></label>
+                <label><span>Story and extras</span><input className="orbit-input" value={mainExtra} onChange={(event) => setMainExtra(event.target.value)} inputMode="decimal" placeholder="Hours" /></label>
+                <label><span>Everything</span><input className="orbit-input" value={completionist} onChange={(event) => setCompletionist(event.target.value)} inputMode="decimal" placeholder="Hours" /></label>
               </div>
             </Panel>
           </>
@@ -439,7 +443,7 @@ export function GameEditTab({
                 <Row label={reshade.state === 'on' ? 'On' : reshade.state === 'off' ? 'Off' : 'Not set up'}>
                   <div className="orbit-inline">
                     {reshade.proxy && <span className="orbit-chip">{reshade.proxy}.dll</span>}
-                    <Toggle checked={reshade.state === 'on'} disabled={reshadeBusy || !reshade.supported || !reshade.folder} label="Use ReShade with this game" onChange={(next) => {
+                    <Switch checked={reshade.state === 'on'} disabled={reshadeBusy || !reshade.supported || !reshade.folder} label="Use ReShade with this game" onChange={(next) => {
                       setReshadeBusy(true);
                       void setReshade(game.id, next)
                         .then((state) => { setReshadeState(state); say(next ? 'ReShade is on. Press Home in game to open it.' : 'ReShade is off.'); })
@@ -453,17 +457,17 @@ export function GameEditTab({
                 </Row>
                 {reshade.supported && reshade.folder && (
                   <div className="orbit-panel-foot">
-                    <button type="button" className="orbit-btn" disabled={reshadeBusy} onClick={() => void pickFile('Choose a ReShade DLL you already have', ['dll'], undefined).then((path) => {
+                    <button type="button" className="orbit-btn-solid" disabled={reshadeBusy} onClick={() => void pickFile('Choose a ReShade DLL you already have', ['dll'], undefined).then((path) => {
                       if (!path) return;
                       setReshadeBusy(true);
                       void useReshadeFile(game.id, path).then(setReshadeState).catch((cause: unknown) => say(String(cause))).finally(() => setReshadeBusy(false));
                     })}>Use a DLL I already have</button>
-                    <button type="button" className="orbit-btn" onClick={() => void revealInExplorer(reshade.folder ?? '')}>Open the folder</button>
+                    <button type="button" className="orbit-btn-solid" onClick={() => void revealInExplorer(reshade.folder ?? '')}>Open the folder</button>
                   </div>
                 )}
                 <p className="orbit-note">The original file is kept beside ReShade’s, so turning it off puts the game back. Some anti-cheat systems read it as tampering.</p>
               </>
-            ) : <p className="orbit-note">{reshadeBusy ? 'Looking at the game folder…' : 'ReShade was not checked.'}</p>}
+            ) : <p className="orbit-note">{reshadeBusy ? 'Looking at the game folder' : 'ReShade was not checked.'}</p>}
           </Panel>
         )}
 
@@ -479,7 +483,7 @@ export function GameEditTab({
             ) : (
               <>
                 <p className="orbit-note">This game does not start through Wine, so there is nothing to choose here.</p>
-                <div className="orbit-panel-foot"><button type="button" className="orbit-btn" onClick={() => setPage('launch')}>Change how it starts</button></div>
+                <div className="orbit-panel-foot"><button type="button" className="orbit-btn-solid" onClick={() => setPage('launch')}>Change how it starts</button></div>
               </>
             )}
           </Panel>
@@ -491,18 +495,18 @@ export function GameEditTab({
               <Row label="Folder" stacked>
                 <div className="orbit-inline">
                   <input className="orbit-input" value={savePath} onChange={(event) => { setSavePath(event.target.value); onSaveDir?.(event.target.value); }} placeholder="No save folder found yet" spellCheck={false} />
-                  {isNative() && <button type="button" className="orbit-btn" onClick={() => void pickFolder('Choose this game’s save folder', savePath || undefined).then((path) => { if (path) { setSavePath(path); onSaveDir?.(path); } })}><FolderOpen className="size-3.5" /> Browse</button>}
+                  {isNative() && <button type="button" className="orbit-btn-solid" onClick={() => void pickFolder('Choose this game’s save folder', savePath || undefined).then((path) => { if (path) { setSavePath(path); onSaveDir?.(path); } })}><FolderOpen /> Browse</button>}
                 </div>
               </Row>
               <div className="orbit-panel-foot">
-                <button type="button" className="orbit-btn is-accent" disabled={saveBusy} onClick={() => {
+                <button type="button" className="orbit-btn-solid" disabled={saveBusy} onClick={() => {
                   setSaveBusy(true); setSaveError(null);
                   void findSave(game.title, saveHintsOf(game))
                     .then(async (found) => { if (found) { setSavePath(found); onSaveDir?.(found); setSaveSuggestions([]); } else setSaveSuggestions(await suggestSaves(game.title)); })
                     .catch((cause: unknown) => setSaveError(cause instanceof Error ? cause.message : String(cause)))
                     .finally(() => setSaveBusy(false));
-                }}>{saveBusy ? 'Searching…' : 'Find it for me'}</button>
-                {savePath.trim() && <button type="button" className="orbit-btn" onClick={() => void revealInExplorer(savePath)}>Open the folder</button>}
+                }}>{saveBusy ? 'Searching' : 'Find it for me'}</button>
+                {savePath.trim() && <button type="button" className="orbit-btn-solid" onClick={() => void revealInExplorer(savePath)}>Open the folder</button>}
               </div>
             </Panel>
             {saveSuggestions.length > 0 && (
@@ -513,12 +517,14 @@ export function GameEditTab({
             {game.installDir && (
               <Panel title="Install">
                 <Row label="Folder" stacked><p className="orbit-note">{game.installDir}{game.sizeBytes > 0 ? ` · ${fmtBytes(game.sizeBytes)}` : ''}</p></Row>
-                <div className="orbit-panel-foot"><button type="button" className="orbit-btn" onClick={() => void revealInExplorer(game.installDir!)}>Open the game’s folder</button></div>
+                <div className="orbit-panel-foot"><button type="button" className="orbit-btn-solid" onClick={() => void revealInExplorer(game.installDir!)}>Open the game’s folder</button></div>
               </Panel>
             )}
             {saveError && <p role="alert" className="orbit-note is-error">{saveError}</p>}
           </>
         )}
+      </div>
+
       </div>
 
       {searching && (
@@ -573,11 +579,3 @@ function Row({ label, stacked = false, children }: { label: string; stacked?: bo
     </label>
   );
 }
-
-function Toggle({ checked, onChange, label, disabled }: { checked: boolean; onChange: (next: boolean) => void; label: string; disabled?: boolean }) {
-  return (
-    <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)} className="orbit-toggle" data-on={checked || undefined}><i /></button>
-  );
-}
-
-export const EditRemoveIcon = Trash2;

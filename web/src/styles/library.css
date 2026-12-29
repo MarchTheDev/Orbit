@@ -1,27 +1,45 @@
-/* The shelf. The covers are the only colour on it. */
-.orbit-library { padding: 0 var(--page-x) 96px; }
-.orbit-library-head {
-  position: sticky;
-  z-index: 20;
-  top: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 24px;
-  margin: 0 calc(var(--page-x) * -1);
-  padding: 20px var(--page-x) 12px;
-  background: var(--c-bg);
+/* The library: filters on the left, always open, and the games beside them. */
+.orbit-library { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 36px; }
+.orbit-facets { position: sticky; top: 0; align-self: start; max-height: calc(100vh - 16px); margin: -8px -8px 0; padding: 8px 8px 40px; overflow-y: auto; scrollbar-width: none; }
+.orbit-scroll .orbit-facet-title { margin: 20px 0 4px; color: var(--c-muted); font-size: 13px; font-weight: 500; line-height: 20px; }
+.orbit-facets > .orbit-facet-title:first-child, .orbit-facets-panel > .orbit-facet-title:first-child { margin-top: 0; }
+.orbit-facet { display: flex; align-items: center; gap: 8px; width: calc(100% + 16px); height: 30px; margin: 0 -8px; padding: 0 8px; border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer; }
+.orbit-facet small { margin-left: auto; color: var(--c-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.orbit-facet:hover { background: var(--raise); }
+.orbit-facet[data-empty] { opacity: .5; }
+.orbit-facet[aria-pressed='true'] { background: var(--c-text); color: var(--c-bg); font-weight: 600; opacity: 1; }
+.orbit-facet[aria-pressed='true'] small { color: inherit; }
+.orbit-facet-view { display: flex; align-items: center; }
+.orbit-facet-view .orbit-iconbtn { margin-left: 8px; width: 28px; height: 28px; }
+.orbit-facet-view:has(.orbit-iconbtn) .orbit-facet { margin-right: 0; }
+.orbit-facet-update { height: 30px; padding: 0; border: 0; background: none; color: var(--c-muted); font-size: 14px; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.orbit-facet-update:hover { color: var(--c-text); }
+
+.orbit-library-tools { position: sticky; z-index: 20; top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -12px 0 8px; padding: 12px 0; background: var(--c-bg); }
+.orbit-library-search { flex: 1 1 200px; max-width: 280px; }
+.orbit-library-tools .orbit-library-search input { height: 36px; border: 0; border-radius: 8px; background: var(--raise); font-size: 15px; }
+.orbit-library-tools .orbit-toolselect { gap: 8px; height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--raise); font-size: 15px; }
+.orbit-library-filter { display: none; }
+.orbit-facets-panel { width: 264px; max-height: 60vh; overflow-y: auto; }
+.orbit-popover-panel.orbit-facets-panel { display: block; padding: 16px 20px; }
+.orbit-saveview { display: flex; gap: 8px; }
+.orbit-saveview input { flex: 1; min-width: 0; height: 36px; padding: 0 12px; border: 1px solid var(--hairline-strong); border-radius: 8px; background: transparent; }
+.orbit-librarygroup + .orbit-librarygroup { margin-top: 36px; }
+.orbit-librarygroup small { color: var(--c-muted); font: 15px var(--font-sans); }
+@media (max-width: 920px) {
+  .orbit-library { grid-template-columns: minmax(0, 1fr); }
+  .orbit-facets { display: none; }
+  .orbit-library-filter { display: block; }
 }
-.orbit-viewtabs { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.orbit-library-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.orbit-library-tools .orbit-btn-solid { margin-left: 8px; }
-.orbit-count { min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--raise-strong); font-size: 11px; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
-.orbit-saveview { display: flex; gap: 8px; padding-top: 16px; border-top: 1px solid var(--hairline); }
-.orbit-saveview input { flex: 1; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--hairline); border-radius: 8px; background: transparent; font-size: 13px; }
-.orbit-narrowed { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 8px; }
-.orbit-narrowed button { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: var(--raise); font-size: 12px; cursor: pointer; }
-.orbit-narrowed button:hover { background: var(--raise-strong); }
+
+/* Side on: one spine a game, wider for a longer story. */
+.orbit-spines { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px 3px; padding-top: 12px; }
+.orbit-spine { position: relative; height: 250px; overflow: hidden; border: 0; border-radius: 3px; background: linear-gradient(0deg, hsl(var(--hue) 34% 19%), hsl(var(--hue) 38% 36%)); box-shadow: inset 1px 0 rgb(255 255 255 / .19), inset -1px 0 rgb(0 0 0 / .27); color: #f6f4f1; cursor: pointer; transition: transform .15s var(--ease-out); content-visibility: auto; }
+.orbit-spine:hover, .orbit-spine:focus-visible { transform: translateY(-6px); }
+.orbit-spine span { position: absolute; inset: 14px 0; display: flex; align-items: center; overflow: hidden; font: 700 21px/1 var(--font-title); white-space: nowrap; writing-mode: vertical-rl; }
+.orbit-spine.is-running::after { content: ''; position: absolute; right: 0; bottom: 0; left: 0; height: 6px; background: var(--c-accent); }
+.orbit-spine[aria-pressed='true'] { outline: 3px solid var(--c-accent); outline-offset: 1px; }
+.orbit-spine[aria-pressed='false'] { opacity: .6; }
 
 .orbit-shelf { display: grid; gap: 28px 20px; padding-top: 12px; }
 /* Tiles off the screen are skipped, so a thousand games scroll like fifty. */
@@ -30,7 +48,7 @@
 .orbit-tile-cover {
   position: relative;
   overflow: hidden;
-  border-radius: var(--orbit-cover-radius, 8px);
+  border-radius: var(--orbit-cover-radius, 6px);
   background: var(--c-panel2);
   cursor: pointer;
 }
@@ -38,8 +56,8 @@
 .orbit-tile-cover::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-text) 8%, transparent); pointer-events: none; transition: box-shadow .15s var(--ease-out); }
 .orbit-tile-cover:hover::after { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-text) 32%, transparent); }
 .orbit-tile { padding: 4px; margin: -4px; }
-.orbit-tile-title { overflow: hidden; margin-top: 10px; font-size: 13px; font-weight: 500; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
-.orbit-tile-info { display: flex; align-items: center; gap: 6px; color: var(--c-muted); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
+.orbit-tile-title { overflow: hidden; margin-top: 10px; font-weight: 600; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.orbit-tile-info { display: flex; align-items: center; gap: 6px; color: var(--c-muted); font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
 .orbit-tile-title + .orbit-tile-info { margin-top: 2px; }
 .orbit-tile-live { color: color-mix(in srgb, var(--c-accent) 80%, var(--c-text)); }
 
@@ -71,7 +89,7 @@
 [aria-pressed='true'] > .orbit-tile-check { border-color: var(--c-accent); background: var(--c-accent); color: var(--c-on-accent); }
 .orbit-tile-cover[aria-pressed='true']::after { box-shadow: inset 0 0 0 3px var(--c-accent); }
 
-.orbit-list { padding-top: 4px; font-size: 13px; }
+.orbit-list { padding-top: 4px; font-size: 14px; }
 .orbit-list-head, .orbit-list-row {
   display: grid;
   grid-template-columns: 32px minmax(160px, 1fr) 112px 120px 104px 88px 72px;
@@ -98,26 +116,29 @@
 .orbit-selectbar {
   position: fixed;
   z-index: 30;
-  bottom: 20px;
-  left: 50%;
+  bottom: 24px;
+  left: calc(50% + 112px);
   translate: -50% 0;
   display: flex;
   align-items: center;
   gap: 4px;
-  max-width: calc(100vw - 32px);
-  height: 48px;
-  padding: 0 8px 0 16px;
-  border: 1px solid var(--hairline);
+  height: 52px;
+  padding: 0 8px 0 18px;
   border-radius: 12px;
-  background: var(--c-panel2);
+  background: var(--c-text);
+  color: var(--c-bg);
   box-shadow: 0 12px 32px rgb(0 0 0 / .28);
 }
+.orbit-selectbar :is(.orbit-btn-plain, .orbit-iconbtn) { color: inherit; }
+.orbit-selectbar > :is(.orbit-btn-plain, .orbit-iconbtn, fieldset > .orbit-btn-plain):hover,
+.orbit-selectbar fieldset .orbit-btn-plain:hover,
+.orbit-selectbar .orbit-btn-plain[aria-expanded='true'] { background: color-mix(in srgb, var(--c-bg) 12%, transparent); }
 .orbit-app[data-session] .orbit-selectbar { bottom: 80px; }
-.orbit-selectbar-count { margin-right: 8px; font-size: 13px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.orbit-selectbar-count { margin-right: 8px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .orbit-selectbar fieldset { display: flex; gap: 4px; min-width: 0; padding: 0; border: 0; }
 .orbit-selectbar fieldset:disabled { opacity: .45; }
 
 .orbit-nogames { display: grid; justify-items: center; gap: 8px; padding: 18vh 16px; text-align: center; }
-.orbit-nogames h2 { font-size: 20px; font-weight: 500; }
-.orbit-nogames p { max-width: 44ch; color: var(--c-muted); font-size: 14px; }
+.orbit-nogames h2 { font: 700 40px/1 var(--font-title); }
+.orbit-nogames p { max-width: 44ch; color: var(--c-muted); }
 .orbit-nogames > div { display: flex; gap: 8px; margin-top: 12px; }

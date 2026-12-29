@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '../../utils/cn';
-import { PageTitle } from '../shell/PlaceContext';
 
-/** The top of every page: its title, the readings beside it, and its buttons. */
+/** The top of every page: its title, the readings under it, and its buttons. */
 export function PageHead({
   title,
   meta,
@@ -10,19 +9,19 @@ export function PageHead({
   className,
 }: {
   title: string;
-  /** Readings on the right, each a `HeadStat` or free text. */
+  /** Readings under the title, each a `HeadStat` or free text. */
   meta?: ReactNode;
-  /** Buttons that belong to the whole page, under the title. */
+  /** Buttons that belong to the whole page. */
   children?: ReactNode;
   className?: string;
 }) {
   return (
     <header className={cn('orbit-pagehead', className)}>
       <div className="min-w-0">
-        <PageTitle>{title}</PageTitle>
-        {children}
+        <h1>{title}</h1>
+        {meta && <div className="orbit-pagehead-meta">{meta}</div>}
       </div>
-      {meta && <div className="orbit-pagehead-meta">{meta}</div>}
+      {children && <div className="orbit-pageactions">{children}</div>}
     </header>
   );
 }

@@ -1,317 +1,121 @@
-/* What is wrong with a launch draft, said once, where the Save button is. */
-.orbit-launcherrors {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 9px 11px;
-  border: 1px solid #f8717140;
-  border-radius: 10px;
-  background: #f8717112;
-}
-.orbit-launcherrors p { margin: 0; font-size: 11.5px; line-height: 1.5; color: #ffb4b4; }
+/* ---------------------------------------------------------- one game's settings
 
-/* The dialog footer: remove on the left, the state of the draft, then Close and
-   Save. Save is the only accent button, so the one action that writes is obvious. */
-.orbit-edit-footer { display: flex; align-items: center; gap: 8px; width: 100%; }
-.orbit-edit-status { margin-left: auto; font-size: 11px; color: var(--c-muted); }
-.orbit-edit-footer .orbit-btn.is-danger { margin-right: auto; }
-.orbit-edit-footer .orbit-btn.is-danger ~ .orbit-edit-status { margin-left: 0; }
+   The pictures and the list of pages stay on the left; what you change is on
+   the right, as plain rows with a label and a control. */
+.orbit-modaledit { max-width: 60rem; }
+.orbit-settings { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 8px 40px; align-items: start; min-height: min(64vh, 40rem); }
+.orbit-settings > aside { position: sticky; top: 0; display: grid; gap: 20px; }
 
+.orbit-gameart { display: grid; gap: 8px; }
+.orbit-gameart button { position: relative; display: block; overflow: hidden; padding: 0; border: 0; border-radius: 8px; background: var(--raise-strong); color: var(--c-muted); cursor: pointer; }
+.orbit-gameart-cover { aspect-ratio: 3 / 4; }
+.orbit-gameart-wide { aspect-ratio: 16 / 9; }
+.orbit-gameart img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.orbit-gameart span { display: flex; align-items: center; justify-content: center; gap: 8px; height: 100%; font-size: 14px; }
+.orbit-gameart i { position: absolute; right: 8px; bottom: 8px; padding: 2px 8px; border-radius: 5px; background: rgb(0 0 0 / .72); color: #fff; font-size: 13px; font-style: normal; opacity: 0; transition: opacity .15s var(--ease-out); }
+.orbit-gameart button:is(:hover, :focus-visible) i { opacity: 1; }
 
+.orbit-settings-tabs { display: grid; gap: 2px; }
+.orbit-settings-tabs button { height: 34px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: var(--c-muted); font-size: 15px; text-align: left; white-space: nowrap; cursor: pointer; }
+.orbit-settings-tabs button:hover { background: var(--raise); color: var(--c-text); }
+.orbit-settings-tabs button[aria-selected='true'] { background: var(--raise-strong); color: var(--c-text); }
 
-/* --- the picture at the top ---------------------------------------------- */
-.orbit-gameart {
-  display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr);
-  gap: 10px;
-  height: clamp(8rem, 18vh, 10.5rem);
-}
-.orbit-gameart-cover,
-.orbit-gameart-wide {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--c-text) 14%, transparent);
-  border-radius: 12px;
-  background: #050507;
-  color: var(--c-muted);
-}
-.orbit-gameart-cover img,
-.orbit-gameart-wide img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.orbit-gameart-cover > span,
-.orbit-gameart-wide > span {
-  display: flex;
-  height: 100%;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-size: 11px;
-}
-/* The label sits on the picture, not above it: the shape of the frame already
-   says which slot it is, and a heading per picture is a third thing to read. */
-.orbit-gameart-cover > i,
-.orbit-gameart-wide > i {
-  position: absolute;
-  inset: auto 8px 8px auto;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #000000a8;
-  color: #fff;
-  font-size: 11px;
-  font-style: normal;
-  font-weight: 600;
-  opacity: 0;
-  transition: opacity .16s ease;
-}
-.orbit-gameart-cover:hover > i,
-.orbit-gameart-wide:hover > i { opacity: 1; }
-.orbit-gameart-cover:hover,
-.orbit-gameart-wide:hover { border-color: color-mix(in srgb, var(--c-text) 18%, transparent); }
+.orbit-settings-head { display: flex; align-items: flex-start; gap: 16px; padding-bottom: 20px; }
+.orbit-settings-name { flex: 1; min-width: 0; }
+.orbit-settings-title { width: 100%; padding: 0; border: 0; background: none; font: 700 36px/40px var(--font-title); }
+.orbit-settings-title:hover { box-shadow: 0 1px 0 var(--hairline-strong); }
+.orbit-settings-title:focus-visible { outline: 0; box-shadow: 0 2px 0 var(--c-accent); }
+.orbit-settings-sub { margin-top: 4px; overflow: hidden; color: var(--c-muted); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.orbit-settings-flags { display: flex; gap: 4px; }
+.orbit-settings-page { min-width: 0; }
 
-/* --- the name, the status, the switches ---------------------------------- */
-.orbit-settings-head { display: flex; flex-direction: row; align-items: center; gap: 14px; }
-.orbit-settings-head > .orbit-settings-title { flex: 1; min-width: 0; }
-.orbit-settings-title {
-  width: 100%;
-  padding: 2px 0;
-  border: 0;
-  background: none;
-  color: var(--c-text);
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -.02em;
-  outline: none;
-}
-.orbit-settings-title:focus { box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--c-accent) 70%, transparent); }
-/* Two traits, two buttons: a star and an eye, tinted when they are on. */
-.orbit-settings-flags { display: flex; gap: 6px; margin-left: auto; }
-.orbit-settings-flag {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  border: 1px solid color-mix(in srgb, var(--c-text) 12%, transparent);
-  background: none;
-  color: var(--c-muted);
-  cursor: pointer;
-  transition: color .12s var(--ease-snap), border-color .12s var(--ease-snap), background-color .12s var(--ease-snap);
-}
-.orbit-settings-flag:hover { color: var(--c-text); border-color: color-mix(in srgb, var(--c-text) 26%, transparent); }
-.orbit-settings-flag[aria-pressed='true'] {
-  border-color: color-mix(in srgb, var(--c-text) 17%, transparent);
-  background: color-mix(in srgb, var(--c-text) 8%, transparent);
-  color: var(--c-text);
-}
+.orbit-panelbox + .orbit-panelbox { margin-top: 32px; }
+.orbit-panelbox-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; margin-bottom: 4px; }
+.orbit-panelbox-head h3 { font: 700 24px/28px var(--font-title); }
+.orbit-panel-foot { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0; }
+:is(.orbit-row, .orbit-row2, .orbit-launchrow) { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 8px 16px; min-height: 52px; padding: 8px 0; border-bottom: 1px solid var(--hairline); }
+:is(.orbit-row, .orbit-row2, .orbit-launchrow):last-child { border-bottom: 0; }
+:is(.orbit-row2, .orbit-launchrow).is-stacked { grid-template-columns: minmax(0, 1fr); align-items: start; }
+:is(.orbit-row-label, .orbit-row2-label, .orbit-launchrow-label) { font-size: 15px; }
+:is(.orbit-row-control, .orbit-row2-control, .orbit-launchrow-control) { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.orbit-row-control > :first-child { flex: 1; min-width: 0; }
+.orbit-times { display: grid; grid-template-columns: repeat(3, minmax(0, 160px)); gap: 16px; padding: 8px 0; }
+.orbit-times span { display: block; margin-bottom: 6px; color: var(--c-muted); font-size: 14px; }
 
-/* --- the pages ------------------------------------------------------------ */
-.orbit-settings-tabs {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 3px;
-  padding: 5px;
-  border: 1px solid var(--c-border);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--c-panel2) 82%, transparent);
-}
-.orbit-settings-tabs button {
-  flex: 0 0 auto;
-  min-height: 38px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  text-align: left;
-  color: var(--c-muted);
-  font-size: 12px;
-  font-weight: 600;
-  transition: color .14s ease, background .14s ease, box-shadow .14s ease;
-}
-.orbit-settings-tabs button:hover { color: var(--c-text); background: color-mix(in srgb, var(--c-text) 5%, transparent); }
-/* The pages of a game's editor read as the theme's own: the chosen page takes
-   a tint of the accent rather than a raised grey, so the six pages are a part of
-   the app and not a control borrowed from somewhere else. */
-.orbit-settings-tabs button[aria-selected='true'] {
-  background: color-mix(in srgb, var(--c-text) 8%, var(--c-panel));
-  color: var(--c-text);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-text) 18%, var(--c-border));
-}
-.orbit-settings-tabs button:hover { color: var(--c-text); }
-.orbit-settings-tabs button:hover:not([aria-selected='true']) {
-  background: color-mix(in srgb, var(--c-text) 4%, transparent);
-}
-/* The pages are two columns of panels on a wide window and one on a narrow
-   one, so a short page fills its width instead of stacking six panels of two
-   rows each down a single column. */
-.orbit-settings-page {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
-  align-items: start;
-  gap: 12px;
-  min-width: 0;
-  min-height: 0;
-  animation: settings-page-in .2s cubic-bezier(.2,.8,.2,1) both;
-}
-@keyframes settings-page-in {
-  from { opacity: 0; transform: translate3d(0, 6px, 0); }
-  to { opacity: 1; transform: none; }
-}
-@media (prefers-reduced-motion: reduce) { .orbit-settings-page { animation: none; } }
-
-/* --- a panel of rows ------------------------------------------------------ */
-.orbit-panelbox {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px;
-  border: 1px solid var(--c-border);
-  border-radius: 12px;
-  background: var(--c-panel2);
-}
-.orbit-panelbox-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 0 4px 8px;
-}
-.orbit-panelbox-head h3 {
-  font-size: 11px;
-  font-weight: 600;
-  color: color-mix(in srgb, var(--c-text) 55%, transparent);
-}
-.orbit-panel-foot { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 4px 2px; }
-
-.orbit-row2 {
-  display: grid;
-  grid-template-columns: 10rem minmax(0, 1fr);
-  align-items: center;
-  gap: 10px 14px;
-  padding: 5px 4px;
-  border-radius: 8px;
-}
-.orbit-row2:hover { background: color-mix(in srgb, var(--c-text) 3%, transparent); }
-.orbit-row2.is-stacked { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 5px; }
-.orbit-row2-label { font-size: 11.5px; font-weight: 600; color: color-mix(in srgb, var(--c-text) 62%, transparent); }
-.orbit-row2-control { display: flex; min-width: 0; align-items: center; gap: 8px; }
-
-/* The times, as three fields in one row. */
-/* How long it takes: three short numbers side by side, centred and narrow.
-   Full-width inputs under three headings made a row of three digits look like
-   the most important thing on the page, which it is not. */
-.orbit-times {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  max-width: 24rem;
-  margin: 0 auto;
-  padding: 2px 4px;
-}
-.orbit-times label { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
-.orbit-times .orbit-input { text-align: center; }
-.orbit-times span { font-size: 10.5px; font-weight: 600; color: var(--c-muted); }
-
-/* --- the controls, in one language --------------------------------------- */
 .orbit-input {
   width: 100%;
   min-width: 0;
-  padding: 7px 10px;
+  padding: 7px 12px;
   border: 1px solid var(--c-border);
   border-radius: 8px;
   background: var(--c-bg);
   color: var(--c-text);
-  font-size: 12px;
-  outline: none;
-  transition: border-color .14s ease;
+  font-size: 15px;
+  line-height: 20px;
 }
 .orbit-input:hover { border-color: color-mix(in srgb, var(--c-text) 22%, var(--c-border)); }
-.orbit-input:focus { border-color: color-mix(in srgb, var(--c-accent) 65%, var(--c-border)); }
+.orbit-input:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -1px; }
 .orbit-input[readonly] { color: var(--c-muted); }
-.orbit-textarea { height: 6.5rem; resize: vertical; line-height: 1.55; }
-.orbit-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border: 1px solid var(--c-border);
-  border-radius: 999px;
-  background: var(--c-panel);
-  color: var(--c-text);
-  font-size: 11px;
-  font-weight: 600;
-  transition: border-color .14s ease, background .14s ease, color .14s ease;
-}
-.orbit-btn:hover { border-color: color-mix(in srgb, var(--c-text) 18%, var(--c-border)); }
-.orbit-btn:disabled { opacity: .55; cursor: default; }
-.orbit-btn.is-quiet { border-color: transparent; background: none; color: var(--c-muted); }
-.orbit-btn.is-quiet:hover { color: var(--c-text); background: color-mix(in srgb, var(--c-text) 6%, transparent); }
-.orbit-btn.is-accent {
-  border-color: color-mix(in srgb, var(--c-text) 18%, var(--c-border));
-  background: color-mix(in srgb, var(--c-text) 9%, var(--c-panel));
-}
-.orbit-btn.is-accent:hover { background: color-mix(in srgb, var(--c-text) 14%, var(--c-panel)); }
-.orbit-btn.is-danger { border-color: #f8717150; background: #f871711a; color: #ffb4b4; }
-.orbit-btn.is-danger:hover { background: #f8717129; }
+.orbit-textarea { height: 6.5rem; resize: vertical; line-height: 22px; }
 
-.orbit-seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--c-border); border-radius: 9px; background: var(--c-bg); }
-.orbit-seg button { padding: 5px 10px; border-radius: 7px; color: var(--c-muted); font-size: 11px; font-weight: 600; }
-.orbit-seg button:hover { color: var(--c-text); }
-.orbit-seg button[aria-pressed='true'] { background: var(--c-panel2); color: var(--c-text); box-shadow: inset 0 0 0 1px var(--c-border); }
-
-.orbit-toggle {
-  position: relative;
-  flex: none;
-  width: 40px;
-  height: 24px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--c-text) 18%, transparent);
-  transition: background .18s ease;
-}
-.orbit-toggle i {
-  position: absolute;
-  inset: 3px auto auto 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 1px 3px #0006;
-  transition: transform .18s cubic-bezier(.34,1.4,.64,1);
-}
-.orbit-toggle[data-on] { background: var(--c-accent); }
-.orbit-toggle[data-on] i { transform: translateX(16px); }
-.orbit-toggle:disabled { opacity: .45; }
-.orbit-toggle:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .orbit-toggle, .orbit-toggle i { transition: none; } }
-
-.orbit-note { margin: 0; font-size: 11.5px; line-height: 1.55; color: var(--c-muted); overflow-wrap: anywhere; }
-.orbit-note.is-error { color: #ff9aa2; }
-.orbit-inline { display: flex; width: 100%; min-width: 0; align-items: center; gap: 6px; }
-.orbit-inline .orbit-input { flex: 1; min-width: 0; }
+:is(.orbit-note, .orbit-launchnote, .orbit-launchempty, .orbit-edit-hint) { max-width: 68ch; color: var(--c-muted); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.orbit-note.is-error { color: #f0808c; }
+.orbit-inline { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
+.orbit-inline .orbit-input { flex: 1; }
 .orbit-unit { display: flex; align-items: center; gap: 8px; }
-.orbit-unit span { font-size: 10.5px; font-weight: 600;color: var(--c-muted); }
-.orbit-unit .orbit-input { width: 6rem; }
-.orbit-chip {
-  padding: 1px 7px;
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--c-text) 9%, transparent);
-  font-family: ui-monospace, monospace;
-  font-size: 11px;
-  color: var(--c-muted);
-}
-.orbit-suggestions { display: flex; flex-direction: column; gap: 3px; }
-.orbit-suggestions button {
-  padding: 6px 9px;
-  border-radius: 7px;
-  color: var(--c-text);
-  font-family: ui-monospace, monospace;
-  font-size: 10.5px;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-.orbit-suggestions button:hover { background: var(--c-panel); }
+.orbit-unit .orbit-input { width: 96px; }
+.orbit-unit span { color: var(--c-muted); }
+.orbit-chip { padding: 1px 7px; border-radius: 5px; background: var(--raise-strong); color: var(--c-muted); font-size: 14px; }
+.orbit-suggestions button { display: block; width: 100%; padding: 8px; border: 0; border-radius: 6px; background: none; font-size: 14px; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.orbit-suggestions button:hover { background: var(--raise); }
 
-@media (max-width: 720px) {
-  .orbit-gameart { grid-template-columns: 6rem minmax(0, 1fr); height: 8rem; }
-  .orbit-row2 { grid-template-columns: minmax(0, 1fr); gap: 5px; }
-  .orbit-times { grid-template-columns: minmax(0, 1fr); }
+.orbit-matchpicker { display: grid; gap: 8px; padding-bottom: 12px; }
+.orbit-matchlist { max-height: 16rem; overflow-y: auto; }
+.orbit-matchlist button { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 6px 8px; border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer; }
+.orbit-matchlist button:hover { background: var(--raise); }
+.orbit-matchlist :is(img, button > span) { width: 30px; height: 40px; border-radius: 4px; background: var(--raise-strong); object-fit: cover; }
+.orbit-matchlist b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.orbit-matchlist small { color: var(--c-muted); font-size: 13px; }
+
+/* How a game starts: the usual way, other ways, and what opens beside it. */
+.orbit-launchpanel + .orbit-launchpanel { margin-top: 32px; }
+.orbit-launchpanel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.orbit-launchpanel-title { font-size: 17px; font-weight: 600; }
+.orbit-launchbadge { color: var(--c-muted); font-weight: 400; }
+.orbit-launchkinds { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.orbit-launchkind { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 1px solid var(--hairline-strong); border-radius: 8px; background: none; color: var(--c-muted); font-size: 15px; cursor: pointer; }
+.orbit-launchkind:hover { color: var(--c-text); }
+.orbit-launchkind.is-on { border-color: transparent; background: var(--raise-strong); color: var(--c-text); }
+.orbit-launchrow-control.is-column { flex-direction: column; align-items: stretch; }
+.orbit-launchadds { display: flex; flex: none; flex-wrap: wrap; gap: 4px; }
+.orbit-launchentry { padding: 12px 0; border-top: 1px solid var(--hairline-strong); }
+.orbit-launchentry-head { display: flex; align-items: center; gap: 10px; }
+.orbit-launchentry-icon { color: var(--c-muted); }
+.orbit-launchentry-head h4, .orbit-launchentry-name { flex: 1; min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.orbit-launchentry-name .orbit-input { font-weight: 600; }
+.orbit-launch-advanced { padding: 8px 0; }
+.orbit-launch-advanced > summary { width: fit-content; color: var(--c-muted); font-size: 15px; cursor: pointer; }
+.orbit-launch-advanced > summary:hover { color: var(--c-text); }
+.orbit-launchfooter { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.orbit-launcherrors { margin-top: 12px; color: #f0808c; font-size: 14px; line-height: 20px; }
+
+.orbit-proton-tweaks { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 4px 24px; margin: 12px 0; }
+.orbit-proton-selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.orbit-proton-field { display: grid; gap: 6px; min-width: 0; }
+.orbit-proton-field.is-span-2 { grid-column: 1 / -1; }
+.orbit-proton-env { display: grid; gap: 8px; margin-top: 20px; }
+.orbit-proton-envhead { display: flex; align-items: center; justify-content: space-between; }
+
+/* What is left to save, then the two ways out. */
+.orbit-edit-footer { display: flex; align-items: center; gap: 8px; width: 100%; }
+.orbit-edit-status { margin-right: 8px; margin-left: auto; color: var(--c-muted); font-size: 14px; }
+
+@media (max-width: 760px) {
+  .orbit-settings { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .orbit-settings > aside { position: static; }
+  .orbit-gameart { grid-template-columns: 90px minmax(0, 1fr); height: 120px; }
+  .orbit-gameart button { aspect-ratio: auto; height: 100%; }
+  .orbit-settings-tabs { display: flex; overflow-x: auto; }
+  :is(.orbit-row, .orbit-row2, .orbit-launchrow) { grid-template-columns: minmax(0, 1fr); }
+  .orbit-proton-selects { grid-template-columns: minmax(0, 1fr); }
 }

@@ -12,9 +12,7 @@
   display: flex;
   align-items: center;
   /* Full height of the bar, not of its content box: a hover target an inch
-     shorter than the others reads as a second, smaller button. The bar's own
-     hairline is drawn by a fading pseudo-element instead of a border (see
-     `.orbit-topbar::after`), so nothing sits under this group to paint over. */
+     shorter than the others reads as a second, smaller button. */
   flex: 0 0 auto;
   height: 62px;
   margin-right: -16px;

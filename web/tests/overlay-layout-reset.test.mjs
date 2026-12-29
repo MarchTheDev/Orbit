@@ -1,10 +1,11 @@
+import { componentText } from './source.mjs';
 /** A damaged per-box arrangement can be discarded without resetting overlay preferences. */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const settings = readFileSync(path.join(root, 'src/components/SettingsView.tsx'), 'utf8');
+const settings = componentText('settings');
 const overlay = readFileSync(path.join(root, 'src/components/OverlayView.tsx'), 'utf8');
 let failures = 0;
 function check(label, ok) {
@@ -32,4 +33,4 @@ const boxes = settings.indexOf('Overlay boxes', paths);
 check('capture paths stay grouped under Capture folders before Overlay boxes', settingsOrder >= 0 && paths > settingsOrder && boxes > paths);
 check('the diagnostic card is removed from Overlay settings', !settings.includes('What the overlay did') && !settings.includes('function PanelDiag()'));
 
-if (failures) process.exitCode = 1;
+globalThis.__orbitFailures = (globalThis.__orbitFailures ?? 0) + failures;

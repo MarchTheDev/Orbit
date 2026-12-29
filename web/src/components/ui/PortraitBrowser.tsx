@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, LoaderCircle, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Images, LoaderCircle } from 'lucide-react';
 import type { ArtworkFound, ArtworkPick } from '../../services/native';
-import { btnGhost } from './Modal';
 import { cn } from '../../utils/cn';
 
 /**
@@ -41,7 +40,7 @@ export function PortraitBrowser({
   onFound,
   onChoose,
   shape = 'portrait',
-  actionLabel = 'Browse covers',
+  actionLabel = 'Find covers',
   emptyLabel = 'No covers found for this game.',
 }: {
   resetKey: string;
@@ -103,12 +102,12 @@ export function PortraitBrowser({
         type="button"
         disabled={disabled || finding}
         onClick={() => void ask(0)}
-        className={`${btnGhost} flex items-center gap-2 text-xs disabled:opacity-50`}
+        className="orbit-btn-solid"
       >
-        {finding ? <LoaderCircle className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />}
-        {finding ? 'Looking…' : actionLabel}
+        {finding ? <LoaderCircle className="size-3.5 animate-spin" /> : <Images />}
+        {finding ? 'Looking' : actionLabel}
       </button>
-      {error && <p className="mt-2 text-[11px] text-rose-300">{error}</p>}
+      {error && <p className="mt-2 orbit-setproblem">{error}</p>}
       {open && picks.length > 0 && (
         <ul
           className="mt-3 grid gap-2"
@@ -122,7 +121,7 @@ export function PortraitBrowser({
                 onClick={() => onChoose(pick)}
                 className={cn(
                   shape === 'wide' ? 'aspect-[16/9] w-full overflow-hidden rounded-lg border-2 bg-black' : 'aspect-[2/3] w-full overflow-hidden rounded-lg border-2 bg-black',
-                  selected === pick.url ? 'border-fg/25' : 'border-transparent hover:border-muted',
+                  selected === pick.url ? 'border-fg' : 'border-transparent hover:border-muted',
                 )}
               >
                 <img src={pick.url} alt={pick.label} loading="lazy" className={cn('w-full object-cover', shape === 'wide' ? 'aspect-[16/9]' : 'aspect-[2/3]')} />
@@ -137,17 +136,17 @@ export function PortraitBrowser({
             type="button"
             disabled={finding || page === 0}
             onClick={() => void ask(page - 1)}
-            className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-[11px] text-muted hover:border-muted/55 hover:text-fg disabled:opacity-40"
+            className="orbit-btn-plain"
           >
             <ChevronLeft className="size-3.5" />
             Previous
           </button>
-          <span className="text-[11px] text-muted">Page {page + 1}</span>
+          <span className="text-sm text-muted">Page {page + 1}</span>
           <button
             type="button"
             disabled={finding || !hasMore}
             onClick={() => void ask(page + 1)}
-            className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-[11px] text-muted hover:border-muted/55 hover:text-fg disabled:opacity-40"
+            className="orbit-btn-plain"
           >
             More covers
             <ChevronRight className="size-3.5" />

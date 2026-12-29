@@ -32,16 +32,16 @@ console.log('decorative loops while a game has the window');
 
 const css = cssText();
 const idle = css.match(
-  /\.orbit-idle \.orbit-spin-outer,[\s\S]*?\.orbit-idle \.orbit-pulse\s*\{[^}]*\}/,
+  /\.orbit-idle \.orbit-spin-outer,[\s\S]*?\.orbit-idle \.orbit-twinkle\s*\{[^}]*\}/,
 );
 
-check('one rule covers the four loops', idle !== null);
+check('one rule covers the three loops', idle !== null);
 check(
   'the pause is a hard stop',
   !!idle && /animation:\s*none !important/.test(idle[0]),
   idle ? idle[0] : 'rule not found',
 );
-for (const selector of ['.orbit-spin-outer', '.orbit-spin-inner', '.orbit-twinkle', '.orbit-pulse']) {
+for (const selector of ['.orbit-spin-outer', '.orbit-spin-inner', '.orbit-twinkle']) {
   check(`it stops ${selector}`, !!idle && idle[0].includes(`.orbit-idle ${selector}`));
 }
 
